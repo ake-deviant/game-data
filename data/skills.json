@@ -55,7 +55,7 @@
     {
       "id": "heavy-charge",
       "displayName": "Charge lourde",
-      "visualKey": "icone-default",
+      "visualKey": "heavy-charge",
       "triggerPhase": "attack",
       "displayNameKey": "skills.heavy-charge.name",
       "descriptionKey": "skills.heavy-charge.description",
@@ -94,7 +94,7 @@
     {
       "id": "penetrating-charge",
       "displayName": "Charge pénétrante",
-      "visualKey": "icone-default",
+      "visualKey": "penetrating-charge",
       "triggerPhase": "attack",
       "displayNameKey": "skills.penetrating-charge.name",
       "descriptionKey": "skills.penetrating-charge.description",
@@ -133,7 +133,7 @@
     {
       "id": "anti-charge",
       "displayName": "Anti-charge",
-      "visualKey": "icone-default",
+      "visualKey": "anti-charge",
       "triggerPhase": "attack",
       "displayNameKey": "skills.anti-charge.name",
       "descriptionKey": "skills.anti-charge.description",
@@ -150,7 +150,7 @@
     {
       "id": "piercing-arrows",
       "displayName": "Flèches perçantes",
-      "visualKey": "icone-default",
+      "visualKey": "piercing-arrows",
       "triggerPhase": "attack",
       "displayNameKey": "skills.piercing-arrows.name",
       "descriptionKey": "skills.piercing-arrows.description",
