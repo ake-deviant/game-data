@@ -8,6 +8,7 @@ const pawnParameters = {
   freeWallDestructsOnDecrement: true,
   liaisonBonusPercent: true,
   spGrowthBonus: true,
+  targetedShotBonusPercent: true,
   heavyChargePercent: true,
   penetratingChargePercent: true,
 } satisfies Record<keyof PawnImplicitSkillParams, true>;

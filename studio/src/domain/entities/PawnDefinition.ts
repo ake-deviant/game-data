@@ -14,6 +14,7 @@ export interface PawnImplicitSkillParams {
   freeWallDestructsOnDecrement?: number;
   liaisonBonusPercent?: number;
   spGrowthBonus?: number;
+  targetedShotBonusPercent?: number;
   heavyChargePercent?: number;
   penetratingChargePercent?: number;
 }
