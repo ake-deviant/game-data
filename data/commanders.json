@@ -878,7 +878,14 @@
           "moveCount": 2,
           "visualKey": "Officer_222",
           "weaponKey": "arrow",
-          "requiredInfluencePoints": 8
+          "requiredInfluencePoints": 8,
+          "skills": [
+            {
+              "id": "targeted-shot",
+              "initialLevel": 1,
+              "maxLevel": 3
+            }
+          ]
         }
       ],
       "skills": [

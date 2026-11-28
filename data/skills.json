@@ -452,8 +452,8 @@
       "levels": [
         {
           "level": 1,
-          "skillPointCost": 15,
-          "requiredInfluencePoints": 25,
+          "skillPointCost": 12,
+          "requiredInfluencePoints": 20,
           "movementCost": 0
         }
       ]
