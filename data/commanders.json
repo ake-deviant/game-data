@@ -863,6 +863,22 @@
               "maxLevel": 1
             }
           ]
+        },
+        {
+          "id": "Officer_222",
+          "displayName": "Nala",
+          "color": "blue",
+          "type": "ranged",
+          "turnCount": 4,
+          "power": {
+            "startPower": 10,
+            "powerBonusPerDecrement": 10
+          },
+          "countPawns": 3,
+          "moveCount": 2,
+          "visualKey": "Officer_222",
+          "weaponKey": "arrow",
+          "requiredInfluencePoints": 8
         }
       ],
       "skills": [
