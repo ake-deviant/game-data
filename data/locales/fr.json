@@ -11,6 +11,8 @@
   "skills.penetrating-charge.description": "Gagne {percent} % de power de charge avant le premier combat dans la grille ennemie. Le reliquat reste utilisable jusqu’à la backline.",
   "skills.anti-charge.name": "Anti-charge",
   "skills.anti-charge.description": "Supprime les charges de l’élite adverse avant le combat au corps à corps, jusqu’à sa disparition.",
+  "skills.targeted-shot.name": "Tir ciblé",
+  "skills.targeted-shot.description": "Tire avant les attaques ranged normales sur la frontline adverse dans ses columns, avec +{percent} % de power. Le projectile se dissipe après un seul impact.",
   "skills.piercing-arrows.name": "Flèches perçantes",
   "skills.piercing-arrows.description": "Supprime les charges de l’élite touché si le tir inflige au moins un dégât après absorption.",
   "skills.sp-growth.name": "Gain de Compétence",

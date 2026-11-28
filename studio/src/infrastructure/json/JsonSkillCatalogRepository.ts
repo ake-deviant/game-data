@@ -33,6 +33,7 @@ const documentSchema = z.object({
         spBonusPerAttackPawn: z.number().nonnegative().optional(),
         freeWallDestructsOnDecrement: z.number().nonnegative().optional(),
         liaisonBonusPercent: z.number().nonnegative().optional(),
+        targetedShotBonusPercent: z.number().positive().max(100).optional(),
         heavyChargePercent: z.number().positive().max(100).optional(),
         penetratingChargePercent: z.number().positive().max(100).optional(),
         spGrowthBonus: z.number().nonnegative().optional(),

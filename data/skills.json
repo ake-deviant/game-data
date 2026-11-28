@@ -148,6 +148,44 @@
       ]
     },
     {
+      "id": "targeted-shot",
+      "displayName": "Tir ciblé",
+      "visualKey": "targeted-shot",
+      "triggerPhase": "attack",
+      "displayNameKey": "skills.targeted-shot.name",
+      "descriptionKey": "skills.targeted-shot.description",
+      "descriptionParams": {
+        "percent": "pawn.implicitSkillParams.targetedShotBonusPercent"
+      },
+      "activationType": "progressive",
+      "levels": [
+        {
+          "level": 1,
+          "skillPointCost": 4,
+          "requiredInfluencePoints": 4,
+          "implicitSkillParams": {
+            "targetedShotBonusPercent": 30
+          }
+        },
+        {
+          "level": 2,
+          "skillPointCost": 8,
+          "requiredInfluencePoints": 8,
+          "implicitSkillParams": {
+            "targetedShotBonusPercent": 60
+          }
+        },
+        {
+          "level": 3,
+          "skillPointCost": 12,
+          "requiredInfluencePoints": 12,
+          "implicitSkillParams": {
+            "targetedShotBonusPercent": 100
+          }
+        }
+      ]
+    },
+    {
       "id": "piercing-arrows",
       "displayName": "Flèches perçantes",
       "visualKey": "piercing-arrows",
