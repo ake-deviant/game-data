@@ -179,12 +179,12 @@
         "Commander_155"
       ],
       "officerPawnDefinitionIds": [
-        "Aegis_officer_2",
         "Officer_421",
         "Officer_425",
         "Officer_701",
         "Officer_222",
-        "Officer140"
+        "Officer140",
+        "Officer277"
       ],
       "movementsPerTurn": 3,
       "skills": [
