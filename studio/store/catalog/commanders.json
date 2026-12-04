@@ -173,10 +173,10 @@
       },
       "commanderPawnDefinitionIds": [
         "Commander_DFR",
-        "SJ_Gregory",
         "Commander_755",
         "Commander_429",
-        "Commander_155"
+        "Commander_155",
+        "Commander580"
       ],
       "officerPawnDefinitionIds": [
         "Officer_421",

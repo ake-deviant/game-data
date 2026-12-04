@@ -639,33 +639,6 @@
           ]
         },
         {
-          "id": "SJ_Gregory",
-          "displayName": "Gregory",
-          "color": "green",
-          "type": "melee",
-          "turnCount": 6,
-          "power": {
-            "startPower": 95
-          },
-          "countPawns": 3,
-          "moveCount": 3,
-          "visualKey": "SJ_Gregory",
-          "weaponKey": "spear",
-          "requiredInfluencePoints": 12,
-          "skills": [
-            {
-              "id": "increase-SP-by-attack-linked-when-preparing",
-              "initialLevel": 1,
-              "maxLevel": 1
-            },
-            {
-              "id": "anti-charge",
-              "initialLevel": 1,
-              "maxLevel": 1
-            }
-          ]
-        },
-        {
           "id": "Commander_755",
           "displayName": "Safia",
           "color": "red",
@@ -750,6 +723,28 @@
               "id": "heavy-charge",
               "initialLevel": 1,
               "maxLevel": 1
+            }
+          ]
+        },
+        {
+          "id": "Commander580",
+          "displayName": "Ryuzo",
+          "color": "red",
+          "type": "melee",
+          "turnCount": 5,
+          "power": {
+            "startPower": 60
+          },
+          "countPawns": 4,
+          "moveCount": 3,
+          "visualKey": "Commander580",
+          "weaponKey": "spear",
+          "requiredInfluencePoints": 10,
+          "skills": [
+            {
+              "id": "sp-growth",
+              "initialLevel": 1,
+              "maxLevel": 2
             }
           ]
         }
