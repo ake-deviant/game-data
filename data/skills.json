@@ -3,7 +3,7 @@
     {
       "id": "defense-total-frontline",
       "displayName": "defense-total-frontline",
-      "visualKey": "icone-default",
+      "visualKey": "defense-total-frontline",
       "triggerPhase": "attack",
       "displayNameKey": "skills.defense-total-frontline.name",
       "descriptionKey": "skills.defense-total-frontline.description",
