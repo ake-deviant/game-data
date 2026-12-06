@@ -778,28 +778,6 @@
           ]
         },
         {
-          "id": "Officer_425",
-          "displayName": "Soprano",
-          "color": "green",
-          "type": "melee",
-          "turnCount": 3,
-          "power": {
-            "startPower": 24
-          },
-          "countPawns": 2,
-          "moveCount": 2,
-          "visualKey": "Officer_425",
-          "weaponKey": "spear",
-          "requiredInfluencePoints": 6,
-          "skills": [
-            {
-              "id": "increase-enemy-elite-cooldown-on-hit",
-              "initialLevel": 0,
-              "maxLevel": 1
-            }
-          ]
-        },
-        {
           "id": "Officer_701",
           "displayName": "Kaelan",
           "color": "blue",
@@ -906,6 +884,28 @@
               "id": "piercing-arrows",
               "initialLevel": 1,
               "maxLevel": 1
+            }
+          ]
+        },
+        {
+          "id": "Officer900",
+          "displayName": "Roman",
+          "color": "green",
+          "type": "melee",
+          "turnCount": 4,
+          "power": {
+            "startPower": 32
+          },
+          "countPawns": 3,
+          "moveCount": 2,
+          "visualKey": "Officer900",
+          "weaponKey": "spear",
+          "requiredInfluencePoints": 8,
+          "skills": [
+            {
+              "id": "defense-total-frontline",
+              "initialLevel": 2,
+              "maxLevel": 3
             }
           ]
         }

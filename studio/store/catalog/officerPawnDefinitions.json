@@ -424,5 +424,25 @@
     "implicitSkillParams": {
       "powerBonusPerDecrement": 4
     }
+  },
+  {
+    "id": "Officer900",
+    "displayName": "Roman",
+    "color": "green",
+    "type": "melee",
+    "turnCount": 4,
+    "power": 32,
+    "countPawns": 3,
+    "moveCount": 2,
+    "visualKey": "Officer900",
+    "weaponKey": "spear",
+    "requiredInfluencePoints": 8,
+    "skills": [
+      {
+        "id": "defense-total-frontline",
+        "initialLevel": 2,
+        "maxLevel": 3
+      }
+    ]
   }
 ]
