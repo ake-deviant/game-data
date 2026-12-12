@@ -172,25 +172,22 @@
         "green": "SJ_melee_green"
       },
       "commanderPawnDefinitionIds": [
-        "Commander_DFR",
         "Commander_755",
         "Commander_429",
         "Commander_155",
         "Commander580"
       ],
       "officerPawnDefinitionIds": [
-        "Officer_421",
-        "Officer_701",
         "Officer_222",
         "Officer140",
         "Officer277",
-        "Officer900"
+        "Aegis_officer_1"
       ],
       "movementsPerTurn": 3,
       "skills": [
         {
           "id": "free-recruits",
-          "initialLevel": 1,
+          "initialLevel": 0,
           "maxLevel": 2
         },
         {
@@ -204,10 +201,6 @@
         },
         {
           "id": "tactical-demolition",
-          "maxLevel": 1
-        },
-        {
-          "id": "melee-attack-fusion",
           "maxLevel": 1
         },
         {
