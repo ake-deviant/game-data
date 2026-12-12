@@ -148,6 +148,11 @@
               "id": "increase-enemy-elite-cooldown-on-hit",
               "initialLevel": 1,
               "maxLevel": 1
+            },
+            {
+              "id": "piercing-arrows",
+              "initialLevel": 1,
+              "maxLevel": 1
             }
           ]
         },
@@ -221,7 +226,7 @@
               "maxLevel": 1
             },
             {
-              "id": "sp-growth",
+              "id": "penetrating-charge",
               "initialLevel": 1,
               "maxLevel": 1
             }
@@ -243,14 +248,14 @@
           "requiredInfluencePoints": 6,
           "skills": [
             {
-              "id": "increase-power-column-when-decrementing",
+              "id": "penetrating-charge",
               "initialLevel": 1,
-              "maxLevel": 3
+              "maxLevel": 1
             },
             {
-              "id": "liaison-power-bonus",
+              "id": "heavy-charge",
               "initialLevel": 1,
-              "maxLevel": 2
+              "maxLevel": 1
             }
           ]
         }
@@ -421,7 +426,7 @@
       "officerPawns": [
         {
           "id": "Aegis_officer_1",
-          "displayName": "Porte étendart vert",
+          "displayName": "Esteban",
           "color": "green",
           "type": "melee",
           "turnCount": 4,
@@ -436,16 +441,11 @@
           "skills": [
             {
               "id": "increase-SP-by-attack-linked-when-preparing",
-              "initialLevel": 1,
+              "initialLevel": 0,
               "maxLevel": 1
             },
             {
               "id": "increase-SP-by-attack-group-when-spawning",
-              "initialLevel": 1,
-              "maxLevel": 1
-            },
-            {
-              "id": "liaison-power-bonus",
               "initialLevel": 1,
               "maxLevel": 1
             }
@@ -607,38 +607,6 @@
       ],
       "commanderPawns": [
         {
-          "id": "Commander_DFR",
-          "displayName": "Maximus",
-          "color": "red",
-          "type": "melee",
-          "turnCount": 4,
-          "power": {
-            "startPower": 50
-          },
-          "countPawns": 3,
-          "moveCount": 3,
-          "visualKey": "Commander_DFR",
-          "weaponKey": "spear",
-          "requiredInfluencePoints": 10,
-          "skills": [
-            {
-              "id": "defense-total-frontline",
-              "initialLevel": 1,
-              "maxLevel": 3
-            },
-            {
-              "id": "liaison-power-bonus",
-              "initialLevel": 0,
-              "maxLevel": 1
-            },
-            {
-              "id": "increase-SP-by-attack-linked-when-preparing",
-              "initialLevel": 0,
-              "maxLevel": 1
-            }
-          ]
-        },
-        {
           "id": "Commander_755",
           "displayName": "Safia",
           "color": "red",
@@ -751,65 +719,6 @@
       ],
       "officerPawns": [
         {
-          "id": "Officer_421",
-          "displayName": "Knight blue",
-          "color": "blue",
-          "type": "melee",
-          "turnCount": 4,
-          "power": {
-            "startPower": 30
-          },
-          "countPawns": 3,
-          "moveCount": 2,
-          "visualKey": "Officer_421",
-          "weaponKey": "spear",
-          "requiredInfluencePoints": 6,
-          "skills": [
-            {
-              "id": "penetrating-charge",
-              "initialLevel": 1,
-              "maxLevel": 1
-            },
-            {
-              "id": "heavy-charge",
-              "initialLevel": 1,
-              "maxLevel": 1
-            }
-          ]
-        },
-        {
-          "id": "Officer_701",
-          "displayName": "Kaelan",
-          "color": "blue",
-          "type": "melee",
-          "turnCount": 4,
-          "power": {
-            "startPower": 18
-          },
-          "countPawns": 2,
-          "moveCount": 2,
-          "visualKey": "Officer_701",
-          "weaponKey": "spear",
-          "requiredInfluencePoints": 2,
-          "skills": [
-            {
-              "id": "increase-SP-by-attack-linked-when-preparing",
-              "initialLevel": 0,
-              "maxLevel": 1
-            },
-            {
-              "id": "liaison-power-bonus",
-              "initialLevel": 1,
-              "maxLevel": 3
-            },
-            {
-              "id": "increase-SP-by-attack-group-when-spawning",
-              "initialLevel": 1,
-              "maxLevel": 1
-            }
-          ]
-        },
-        {
           "id": "Officer_222",
           "displayName": "Nala",
           "color": "blue",
@@ -888,24 +797,29 @@
           ]
         },
         {
-          "id": "Officer900",
-          "displayName": "Roman",
+          "id": "Aegis_officer_1",
+          "displayName": "Esteban",
           "color": "green",
           "type": "melee",
           "turnCount": 4,
           "power": {
-            "startPower": 32
+            "startPower": 16
           },
-          "countPawns": 3,
+          "countPawns": 1,
           "moveCount": 2,
-          "visualKey": "Officer900",
-          "weaponKey": "spear",
-          "requiredInfluencePoints": 8,
+          "visualKey": "Aegis_officer_melee_green",
+          "weaponKey": "sword",
+          "requiredInfluencePoints": 2,
           "skills": [
             {
-              "id": "defense-total-frontline",
-              "initialLevel": 2,
-              "maxLevel": 3
+              "id": "increase-SP-by-attack-linked-when-preparing",
+              "initialLevel": 0,
+              "maxLevel": 1
+            },
+            {
+              "id": "increase-SP-by-attack-group-when-spawning",
+              "initialLevel": 1,
+              "maxLevel": 1
             }
           ]
         }
@@ -913,7 +827,7 @@
       "skills": [
         {
           "id": "free-recruits",
-          "initialLevel": 1,
+          "initialLevel": 0,
           "maxLevel": 2
         },
         {
@@ -928,11 +842,6 @@
         },
         {
           "id": "tactical-demolition",
-          "initialLevel": 0,
-          "maxLevel": 1
-        },
-        {
-          "id": "melee-attack-fusion",
           "initialLevel": 0,
           "maxLevel": 1
         },
