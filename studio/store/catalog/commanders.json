@@ -5,20 +5,19 @@
     "description": "aucune",
     "icon": "Aegis-1",
     "baseStats": {
-      "pawnMax": 38,
+      "pawnMax": 42,
       "health": 100,
       "maxDefenseLevel": 2,
       "wallVisualSet": "default",
       "defensePowerPerLevel": 8,
       "pawnDefinitionIdByColor": {
         "red": "SJ_arrow_red",
-        "blue": "Aegis-soldier-melee-blue",
-        "green": "Aegis-soldier-melee-green"
+        "blue": "SJ-melee-blue",
+        "green": "SJ_melee_green"
       },
       "commanderPawnDefinitionIds": [
         "commander-1-1",
         "Aegis-commander-red",
-        "Aegis-commander-ranged-blue",
         "Commander_101"
       ],
       "officerPawnDefinitionIds": [

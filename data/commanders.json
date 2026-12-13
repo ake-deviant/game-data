@@ -5,7 +5,7 @@
     "description": "aucune",
     "icon": "Aegis-1",
     "baseStats": {
-      "pawnMax": 38,
+      "pawnMax": 42,
       "health": 100,
       "maxDefenseLevel": 2,
       "wallVisualSet": "default",
@@ -24,24 +24,26 @@
           "weaponKey": "arrow"
         },
         {
-          "id": "Aegis-soldier-melee-blue",
+          "id": "SJ-melee-blue",
+          "displayName": "lancier bleu",
           "color": "blue",
           "type": "melee",
           "turnCount": 2,
-          "power": 10,
+          "power": 9,
           "nonePower": 2,
-          "visualKey": "Aegis_soldier_melee_blue",
-          "weaponKey": "short_iron_katana"
+          "visualKey": "SJ-melee-blue",
+          "weaponKey": "spear"
         },
         {
-          "id": "Aegis-soldier-melee-green",
+          "id": "SJ_melee_green",
+          "displayName": "épéiste vert",
           "color": "green",
           "type": "melee",
           "turnCount": 2,
           "power": 10,
           "nonePower": 2,
-          "visualKey": "Aegis_soldier_melee_green",
-          "weaponKey": "wooden_spiked_club"
+          "visualKey": "SJ_melee_green",
+          "weaponKey": "spear"
         }
       ],
       "commanderPawns": [
@@ -85,29 +87,6 @@
               "id": "increase-power-column-when-decrementing",
               "initialLevel": 0,
               "maxLevel": 3
-            }
-          ]
-        },
-        {
-          "id": "Aegis-commander-ranged-blue",
-          "displayName": "Arrow blue",
-          "color": "blue",
-          "type": "ranged",
-          "turnCount": 4,
-          "power": {
-            "startPower": 10,
-            "powerBonusPerDecrement": 10
-          },
-          "countPawns": 2,
-          "moveCount": 2,
-          "visualKey": "Aegis_commander_ranged_blue",
-          "weaponKey": "arrow",
-          "requiredInfluencePoints": 6,
-          "skills": [
-            {
-              "id": "increase-SP-by-attack-linked-when-preparing",
-              "initialLevel": 1,
-              "maxLevel": 1
             }
           ]
         },
