@@ -143,6 +143,7 @@ export function PawnsView({ createComposition, editComposition }: Props) {
       {drawer && (
         <div className="w-[460px] shrink-0 overflow-hidden rounded-2xl border border-white/[0.07] bg-slate-900/80">
           <PawnFormPanel
+            key={drawer.mode === 'edit' ? drawer.item.id : 'create'}
             mode={drawer.mode}
             initialRole={drawer.mode === 'create' ? drawer.role : drawer.item.role}
             initialItem={drawer.mode === 'edit' ? drawer.item : undefined}
