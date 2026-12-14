@@ -619,39 +619,6 @@
       ],
       "commanderPawns": [
         {
-          "id": "Commander_755",
-          "displayName": "Safia",
-          "color": "red",
-          "type": "ranged",
-          "turnCount": 6,
-          "power": {
-            "startPower": 20,
-            "powerBonusPerDecrement": 10
-          },
-          "countPawns": 3,
-          "moveCount": 3,
-          "visualKey": "Commander_755",
-          "weaponKey": "arrow",
-          "requiredInfluencePoints": 10,
-          "skills": [
-            {
-              "id": "liaison-power-bonus",
-              "initialLevel": 0,
-              "maxLevel": 3
-            },
-            {
-              "id": "increase-enemy-elite-cooldown-on-hit",
-              "initialLevel": 0,
-              "maxLevel": 1
-            },
-            {
-              "id": "increase-SP-by-attack-linked-when-preparing",
-              "initialLevel": 1,
-              "maxLevel": 1
-            }
-          ]
-        },
-        {
           "id": "Commander_429",
           "displayName": "Daryl",
           "color": "blue",
@@ -780,6 +747,33 @@
               "id": "increase-SP-by-attack-linked-when-preparing",
               "initialLevel": 0,
               "maxLevel": 1
+            }
+          ]
+        },
+        {
+          "id": "General377",
+          "displayName": "Sakari",
+          "color": "blue",
+          "type": "melee",
+          "turnCount": 6,
+          "power": {
+            "startPower": 110
+          },
+          "countPawns": 4,
+          "moveCount": 3,
+          "visualKey": "General377",
+          "weaponKey": "spear",
+          "requiredInfluencePoints": 10,
+          "skills": [
+            {
+              "id": "heavy-charge",
+              "initialLevel": 1,
+              "maxLevel": 3
+            },
+            {
+              "id": "penetrating-charge",
+              "initialLevel": 1,
+              "maxLevel": 2
             }
           ]
         }
