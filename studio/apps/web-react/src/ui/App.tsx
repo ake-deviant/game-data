@@ -4,6 +4,7 @@ import { updateCommanderComposition } from '../composition/updateCommanderCompos
 import { createPawnComposition } from '../composition/createPawnComposition';
 import { updatePawnComposition } from '../composition/updatePawnComposition';
 import { gameStatsComposition } from '../composition/gameStatsComposition';
+import { audioComposition } from '../composition/audioComposition';
 import { CommanderForm } from './CommanderForm';
 import { EditCommanderForm } from './EditCommanderForm';
 import { PublishView } from './PublishView';
@@ -11,11 +12,12 @@ import { SkillCatalogView } from './SkillCatalogView';
 import { GridStudioView } from './GridStudioView';
 import { GameStatsView } from './GameStatsView';
 import { BotComparisonView } from './BotComparisonView';
+import { AudioView, type AudioSubView } from './AudioView';
 import { PawnsView } from './PawnsView';
 import { gridCatalogComposition } from '../composition/gridCatalogComposition';
 import { Icon, type IconName } from './ui-kit';
 
-type Module = 'commanders' | 'pawns' | 'skills' | 'grids' | 'stats';
+type Module = 'commanders' | 'pawns' | 'skills' | 'grids' | 'stats' | 'audio';
 type StatsView = 'games' | 'compare';
 type CommanderView = 'create' | 'edit' | 'publish';
 type GridView = 'new' | 'load';
@@ -32,6 +34,7 @@ const modules: ModuleDef[] = [
   { id: 'skills',     label: 'Compétences', icon: 'skills' },
   { id: 'grids',      label: 'Grilles',     icon: 'grid' },
   { id: 'stats',      label: 'Statistiques',icon: 'stats' },
+  { id: 'audio',      label: 'Audio',       icon: 'audio' },
 ];
 
 const commanderViews: { id: CommanderView; label: string; icon: IconName }[] = [
@@ -64,12 +67,14 @@ export function App() {
   const [editPawnComposition]    = useState(updatePawnComposition);
   const [gridComposition]        = useState(gridCatalogComposition);
   const [statsComposition]       = useState(gameStatsComposition);
+  const [audioComp]              = useState(audioComposition);
   const [activeModule, setActiveModule] = useState<Module>('commanders');
   const [commanderView, setCommanderView] = useState<CommanderView>('create');
   const [gridView, setGridView]   = useState<GridView>('new');
   const [statsView, setStatsView] = useState<StatsView>('games');
+  const [audioView, setAudioView] = useState<AudioSubView>('generate');
 
-  const hasSubNav = activeModule === 'commanders' || activeModule === 'grids' || activeModule === 'stats';
+  const hasSubNav = activeModule === 'commanders' || activeModule === 'grids' || activeModule === 'stats' || activeModule === 'audio';
   const isWide = activeModule === 'grids' || activeModule === 'stats' || activeModule === 'pawns';
 
   return (
@@ -155,6 +160,18 @@ export function App() {
                   </button>
                 </>
               )}
+              {activeModule === 'audio' && (
+                <>
+                  <button type="button" onClick={() => setAudioView('generate')}
+                    className={`flex items-center gap-1.5 border-b-2 px-4 py-2.5 text-xs font-medium transition-colors ${audioView === 'generate' ? 'border-amber-400 text-white' : 'border-transparent text-slate-500 hover:text-slate-300'}`}>
+                    <Icon name="audio" className="size-3" /> Générer
+                  </button>
+                  <button type="button" onClick={() => setAudioView('credits')}
+                    className={`flex items-center gap-1.5 border-b-2 px-4 py-2.5 text-xs font-medium transition-colors ${audioView === 'credits' ? 'border-amber-400 text-white' : 'border-transparent text-slate-500 hover:text-slate-300'}`}>
+                    <Icon name="check" className="size-3" /> Crédits
+                  </button>
+                </>
+              )}
             </div>
           </div>
         )}
@@ -179,6 +196,9 @@ export function App() {
             {statsView === 'games'   && <GameStatsView statsController={statsComposition.statsController} statsPresenter={statsComposition.statsPresenter} />}
             {statsView === 'compare' && <BotComparisonView comparisonController={statsComposition.comparisonController} comparisonPresenter={statsComposition.comparisonPresenter} />}
           </>
+        )}
+        {activeModule === 'audio' && (
+          <AudioView audioController={audioComp.audioController} audioPresenter={audioComp.audioPresenter} view={audioView} />
         )}
       </main>
     </div>

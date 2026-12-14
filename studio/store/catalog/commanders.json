@@ -175,13 +175,16 @@
         "Commander_755",
         "Commander_429",
         "Commander_155",
-        "Commander580"
+        "Commander580",
+        "General987",
+        "Commander623"
       ],
       "officerPawnDefinitionIds": [
         "Officer_222",
         "Officer140",
         "Officer277",
-        "Aegis_officer_1"
+        "Aegis_officer_1",
+        "Officer900"
       ],
       "movementsPerTurn": 3,
       "skills": [
@@ -201,6 +204,7 @@
         },
         {
           "id": "tactical-demolition",
+          "initialLevel": 1,
           "maxLevel": 1
         },
         {
