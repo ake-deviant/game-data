@@ -439,5 +439,30 @@
         "maxLevel": 3
       }
     ]
+  },
+  {
+    "id": "Officer508",
+    "displayName": "Samia",
+    "color": "red",
+    "type": "melee",
+    "turnCount": 3,
+    "power": 26,
+    "countPawns": 2,
+    "moveCount": 2,
+    "visualKey": "Officer508",
+    "weaponKey": "spear",
+    "requiredInfluencePoints": 8,
+    "skills": [
+      {
+        "id": "increase-enemy-elite-cooldown-on-hit",
+        "initialLevel": 1,
+        "maxLevel": 1
+      },
+      {
+        "id": "sp-growth",
+        "initialLevel": 0,
+        "maxLevel": 1
+      }
+    ]
   }
 ]
