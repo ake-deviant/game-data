@@ -90,3 +90,15 @@ export type {
 export { ListRecordedGames } from './use-cases/ListRecordedGames.ts';
 export { GetRecordedGame } from './use-cases/GetRecordedGame.ts';
 export { CompareBots } from './use-cases/CompareBots.ts';
+export type {
+  TtsRequest,
+  TtsResult,
+  VoiceInfo,
+  LanguageInfo,
+  AudioServerClient,
+} from './ports/AudioServerClient.ts';
+export { AudioServerError } from './ports/AudioServerClient.ts';
+export { CheckAudioServer } from './use-cases/CheckAudioServer.ts';
+export { ListAudioLanguages } from './use-cases/ListAudioLanguages.ts';
+export { ListAudioVoices } from './use-cases/ListAudioVoices.ts';
+export { GenerateSpeech } from './use-cases/GenerateSpeech.ts';

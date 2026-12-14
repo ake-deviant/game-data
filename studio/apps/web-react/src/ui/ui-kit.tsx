@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 
 export type IconName =
   | 'spark' | 'identity' | 'stats' | 'colors' | 'skills'
-  | 'crown' | 'shield' | 'upload' | 'plus' | 'trash' | 'check' | 'warning' | 'grid';
+  | 'crown' | 'shield' | 'upload' | 'plus' | 'trash' | 'check' | 'warning' | 'grid'
+  | 'search' | 'close' | 'audio';
 
 export function Icon({ name, className = 'size-5' }: { name: IconName; className?: string }) {
   const paths: Record<IconName, ReactNode> = {
@@ -19,6 +20,9 @@ export function Icon({ name, className = 'size-5' }: { name: IconName; className
     trash:    <path d="M4 7h16M9 7V4h6v3m3 0-1 14H7L6 7m4 4v6m4-6v6" />,
     check:    <path d="m5 12 4 4L19 6" />,
     warning:  <><path d="M12 3 2.5 20h19L12 3Z" /><path d="M12 9v4m0 3h.01" /></>,
+    search:   <><circle cx="11" cy="11" r="7" /><path d="m21 21-4.35-4.35" /></>,
+    close:    <path d="M18 6 6 18M6 6l12 12" />,
+    audio:    <><path d="M12 2a3 3 0 0 1 3 3v7a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3Z" /><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3M8 22h8" /></>,
   };
   return (
     <svg aria-hidden="true" className={className} fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" viewBox="0 0 24 24">

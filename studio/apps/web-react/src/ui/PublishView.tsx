@@ -31,6 +31,14 @@ export function PublishView() {
     setSelected(selected.size === commanders.length ? new Set() : new Set(commanders.map((c) => c.id)));
   };
 
+  const reset = () => {
+    setStatus('idle');
+    setMessage('');
+    setBranchName('');
+    setSelected(new Set());
+    submissionStarted.current = false;
+  };
+
   const publish = async () => {
     if (selected.size === 0 || submissionStarted.current) return;
     submissionStarted.current = true;
@@ -129,23 +137,32 @@ export function PublishView() {
             </div>
 
             {status === 'success' && (
-              <div className="mb-4 flex items-start gap-2 rounded-xl border border-emerald-400/15 bg-emerald-400/[0.06] p-3 text-xs text-emerald-300">
-                <Icon className="size-4 shrink-0" name="check" />
-                <div className="min-w-0 flex-1">
-                  <span className="whitespace-pre-line">{message}</span>
-                  {branchName && (
-                    <div className="mt-2 flex items-center gap-2">
-                      <code className="select-all truncate rounded bg-black/20 px-2 py-1">{branchName}</code>
-                      <button
-                        className="rounded border border-emerald-300/20 px-2 py-1 font-semibold hover:bg-emerald-300/10"
-                        onClick={() => navigator.clipboard.writeText(branchName)}
-                        type="button"
-                      >
-                        Copier
-                      </button>
-                    </div>
-                  )}
+              <div className="mb-4 rounded-xl border border-emerald-400/15 bg-emerald-400/[0.06] p-3 text-xs text-emerald-300">
+                <div className="flex items-start gap-2">
+                  <Icon className="size-4 shrink-0" name="check" />
+                  <div className="min-w-0 flex-1">
+                    <span className="whitespace-pre-line">{message}</span>
+                    {branchName && (
+                      <div className="mt-2 flex items-center gap-2">
+                        <code className="select-all truncate rounded bg-black/20 px-2 py-1">{branchName}</code>
+                        <button
+                          className="rounded border border-emerald-300/20 px-2 py-1 font-semibold hover:bg-emerald-300/10"
+                          onClick={() => navigator.clipboard.writeText(branchName)}
+                          type="button"
+                        >
+                          Copier
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </div>
+                <button
+                  className="mt-3 w-full rounded-lg border border-emerald-400/20 py-2 font-semibold text-emerald-300 transition hover:bg-emerald-400/[0.08]"
+                  onClick={reset}
+                  type="button"
+                >
+                  Nouvelle proposition
+                </button>
               </div>
             )}
             {status === 'error' && (

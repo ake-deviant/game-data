@@ -105,6 +105,7 @@ const publishHandler = new PublishApiHandler(
 const savedGridHandler = new SavedGridApiHandler(new JsonSavedGridRepository(fileURLToPath(new URL('../../store/grids.json', import.meta.url))));
 
 const gameStatsTarget = process.env['GAME_STATS_SERVER_URL'] ?? 'http://localhost:3000';
+const audioAiTarget = process.env['AUDIO_AI_SERVER_URL'] ?? 'http://127.0.0.1:8000';
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), commanderCatalogApiPlugin(handler, pawnHandler, pawnApiHandler, wallVisualSetHandler, publishHandler, savedGridHandler, skillCatalogHandler)],
@@ -115,6 +116,11 @@ export default defineConfig({
       '/api/game-stats': {
         target: gameStatsTarget,
         changeOrigin: true,
+      },
+      '/api/audio': {
+        target: audioAiTarget,
+        changeOrigin: true,
+        rewrite: (path: string) => path.replace(/^\/api\/audio/, ''),
       },
     },
   },
