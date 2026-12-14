@@ -172,12 +172,12 @@
         "green": "SJ_melee_green"
       },
       "commanderPawnDefinitionIds": [
-        "Commander_755",
         "Commander_429",
         "Commander_155",
         "Commander580",
         "General987",
-        "Commander623"
+        "Commander623",
+        "General377"
       ],
       "officerPawnDefinitionIds": [
         "Officer_222",
