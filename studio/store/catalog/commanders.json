@@ -70,27 +70,20 @@
     "description": "aucune",
     "icon": "aucune",
     "baseStats": {
-      "pawnMax": 36,
+      "pawnMax": 46,
       "health": 100,
-      "maxDefenseLevel": 2,
+      "maxDefenseLevel": 3,
       "wallVisualSet": "default",
-      "defensePowerPerLevel": 8,
+      "defensePowerPerLevel": 7,
       "pawnDefinitionIdByColor": {
         "red": "Aegis-soldier-melee-red",
         "blue": "Erwan_soldier_ranged_blue",
         "green": "Aegis-soldier-melee-green"
       },
-      "commanderPawnDefinitionIds": [
-        "commander-1-1",
-        "Aegis-commander-red",
-        "Aegis-commander-blue",
-        "arrow-red-girl"
-      ],
+      "commanderPawnDefinitionIds": [],
       "officerPawnDefinitionIds": [
         "Aegis_officer_1",
-        "Aegis_officer_4",
-        "Aegis_officer_3",
-        "Officer_202"
+        "Officer508"
       ],
       "movementsPerTurn": 3,
       "skills": [
@@ -172,12 +165,12 @@
         "green": "SJ_melee_green"
       },
       "commanderPawnDefinitionIds": [
+        "Commander_755",
         "Commander_429",
         "Commander_155",
         "Commander580",
         "General987",
-        "Commander623",
-        "General377"
+        "Commander623"
       ],
       "officerPawnDefinitionIds": [
         "Officer_222",
