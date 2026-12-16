@@ -105,7 +105,7 @@
     "displayName": "Esteban",
     "color": "green",
     "type": "melee",
-    "turnCount": 4,
+    "turnCount": 3,
     "power": 16,
     "countPawns": 1,
     "moveCount": 2,
@@ -115,13 +115,18 @@
     "skills": [
       {
         "id": "increase-SP-by-attack-linked-when-preparing",
-        "initialLevel": 0,
+        "initialLevel": 1,
         "maxLevel": 1
       },
       {
         "id": "increase-SP-by-attack-group-when-spawning",
         "initialLevel": 1,
         "maxLevel": 1
+      },
+      {
+        "id": "increase-power-column-when-decrementing",
+        "initialLevel": 1,
+        "maxLevel": 3
       }
     ]
   },
@@ -450,9 +455,9 @@
     "displayName": "Samia",
     "color": "red",
     "type": "melee",
-    "turnCount": 3,
-    "power": 26,
-    "countPawns": 2,
+    "turnCount": 4,
+    "power": 30,
+    "countPawns": 3,
     "moveCount": 2,
     "visualKey": "Officer508",
     "weaponKey": "spear",
@@ -464,9 +469,9 @@
         "maxLevel": 1
       },
       {
-        "id": "sp-growth",
-        "initialLevel": 0,
-        "maxLevel": 1
+        "id": "liaison-power-bonus",
+        "initialLevel": 1,
+        "maxLevel": 3
       }
     ]
   }
