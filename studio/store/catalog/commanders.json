@@ -68,21 +68,22 @@
     "id": "Erwan",
     "name": "Erwan",
     "description": "aucune",
-    "icon": "aucune",
+    "icon": "Erwan",
     "baseStats": {
-      "pawnMax": 46,
-      "health": 100,
-      "maxDefenseLevel": 3,
+      "pawnMax": 40,
+      "health": 50,
+      "maxDefenseLevel": 2,
       "wallVisualSet": "default",
-      "defensePowerPerLevel": 7,
+      "defensePowerPerLevel": 6,
       "pawnDefinitionIdByColor": {
-        "red": "Aegis-soldier-melee-red",
-        "blue": "Erwan_soldier_ranged_blue",
-        "green": "Aegis-soldier-melee-green"
+        "red": "SJ_arrow_red",
+        "blue": "SJ-melee-blue",
+        "green": "SJ_melee_green"
       },
       "commanderPawnDefinitionIds": [],
       "officerPawnDefinitionIds": [
         "Aegis_officer_1",
+        "Officer_421",
         "Officer508"
       ],
       "movementsPerTurn": 3,
@@ -165,12 +166,12 @@
         "green": "SJ_melee_green"
       },
       "commanderPawnDefinitionIds": [
-        "Commander_755",
         "Commander_429",
         "Commander_155",
         "Commander580",
         "General987",
-        "Commander623"
+        "Commander623",
+        "General377"
       ],
       "officerPawnDefinitionIds": [
         "Officer_222",

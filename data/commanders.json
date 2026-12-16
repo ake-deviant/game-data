@@ -311,45 +311,47 @@
     "id": "Erwan",
     "name": "Erwan",
     "description": "aucune",
-    "icon": "aucune",
+    "icon": "Erwan",
     "baseStats": {
-      "pawnMax": 46,
-      "health": 100,
-      "maxDefenseLevel": 3,
+      "pawnMax": 40,
+      "health": 50,
+      "maxDefenseLevel": 2,
       "wallVisualSet": "default",
-      "defensePowerPerLevel": 7,
+      "defensePowerPerLevel": 6,
       "movementsPerTurn": 3,
       "soldierPawns": [
         {
-          "id": "Aegis-soldier-melee-red",
+          "id": "SJ_arrow_red",
+          "displayName": "archer rouge",
           "color": "red",
           "type": "ranged",
           "turnCount": 2,
           "power": 8,
           "nonePower": 2,
-          "visualKey": "Aegis_soldier_ranged_red",
+          "visualKey": "SJ_arrow_red",
           "weaponKey": "arrow"
         },
         {
-          "id": "Erwan_soldier_ranged_blue",
-          "displayName": "Erwan_soldier_ranged_blue",
+          "id": "SJ-melee-blue",
+          "displayName": "lancier bleu",
           "color": "blue",
-          "type": "ranged",
+          "type": "melee",
           "turnCount": 2,
-          "power": 8,
+          "power": 9,
           "nonePower": 2,
-          "visualKey": "Erwan_soldier_ranged_blue",
-          "weaponKey": "arrow"
+          "visualKey": "SJ-melee-blue",
+          "weaponKey": "spear"
         },
         {
-          "id": "Aegis-soldier-melee-green",
+          "id": "SJ_melee_green",
+          "displayName": "épéiste vert",
           "color": "green",
           "type": "melee",
           "turnCount": 2,
           "power": 10,
           "nonePower": 2,
-          "visualKey": "Aegis_soldier_melee_green",
-          "weaponKey": "wooden_spiked_club"
+          "visualKey": "SJ_melee_green",
+          "weaponKey": "spear"
         }
       ],
       "commanderPawns": [],
@@ -359,7 +361,7 @@
           "displayName": "Esteban",
           "color": "green",
           "type": "melee",
-          "turnCount": 4,
+          "turnCount": 3,
           "power": {
             "startPower": 16
           },
@@ -371,11 +373,43 @@
           "skills": [
             {
               "id": "increase-SP-by-attack-linked-when-preparing",
-              "initialLevel": 0,
+              "initialLevel": 1,
               "maxLevel": 1
             },
             {
               "id": "increase-SP-by-attack-group-when-spawning",
+              "initialLevel": 1,
+              "maxLevel": 1
+            },
+            {
+              "id": "increase-power-column-when-decrementing",
+              "initialLevel": 1,
+              "maxLevel": 3
+            }
+          ]
+        },
+        {
+          "id": "Officer_421",
+          "displayName": "Knight blue",
+          "color": "blue",
+          "type": "melee",
+          "turnCount": 4,
+          "power": {
+            "startPower": 30
+          },
+          "countPawns": 3,
+          "moveCount": 2,
+          "visualKey": "Officer_421",
+          "weaponKey": "spear",
+          "requiredInfluencePoints": 6,
+          "skills": [
+            {
+              "id": "penetrating-charge",
+              "initialLevel": 1,
+              "maxLevel": 1
+            },
+            {
+              "id": "heavy-charge",
               "initialLevel": 1,
               "maxLevel": 1
             }
@@ -386,11 +420,11 @@
           "displayName": "Samia",
           "color": "red",
           "type": "melee",
-          "turnCount": 3,
+          "turnCount": 4,
           "power": {
-            "startPower": 26
+            "startPower": 30
           },
-          "countPawns": 2,
+          "countPawns": 3,
           "moveCount": 2,
           "visualKey": "Officer508",
           "weaponKey": "spear",
@@ -402,9 +436,9 @@
               "maxLevel": 1
             },
             {
-              "id": "sp-growth",
-              "initialLevel": 0,
-              "maxLevel": 1
+              "id": "liaison-power-bonus",
+              "initialLevel": 1,
+              "maxLevel": 3
             }
           ]
         }
@@ -491,39 +525,6 @@
         }
       ],
       "commanderPawns": [
-        {
-          "id": "Commander_755",
-          "displayName": "Safia",
-          "color": "red",
-          "type": "ranged",
-          "turnCount": 6,
-          "power": {
-            "startPower": 20,
-            "powerBonusPerDecrement": 10
-          },
-          "countPawns": 3,
-          "moveCount": 3,
-          "visualKey": "Commander_755",
-          "weaponKey": "arrow",
-          "requiredInfluencePoints": 10,
-          "skills": [
-            {
-              "id": "liaison-power-bonus",
-              "initialLevel": 0,
-              "maxLevel": 3
-            },
-            {
-              "id": "increase-enemy-elite-cooldown-on-hit",
-              "initialLevel": 0,
-              "maxLevel": 1
-            },
-            {
-              "id": "increase-SP-by-attack-linked-when-preparing",
-              "initialLevel": 1,
-              "maxLevel": 1
-            }
-          ]
-        },
         {
           "id": "Commander_429",
           "displayName": "Daryl",
@@ -620,6 +621,16 @@
               "id": "increase-power-column-when-decrementing",
               "initialLevel": 1,
               "maxLevel": 3
+            },
+            {
+              "id": "sp-growth",
+              "initialLevel": 1,
+              "maxLevel": 1
+            },
+            {
+              "id": "heavy-charge",
+              "initialLevel": 1,
+              "maxLevel": 3
             }
           ]
         },
@@ -652,6 +663,38 @@
             {
               "id": "increase-SP-by-attack-linked-when-preparing",
               "initialLevel": 0,
+              "maxLevel": 1
+            }
+          ]
+        },
+        {
+          "id": "General377",
+          "displayName": "General377",
+          "color": "blue",
+          "type": "melee",
+          "turnCount": 6,
+          "power": {
+            "startPower": 100
+          },
+          "countPawns": 4,
+          "moveCount": 3,
+          "visualKey": "General377",
+          "weaponKey": "spear",
+          "requiredInfluencePoints": 10,
+          "skills": [
+            {
+              "id": "heavy-charge",
+              "initialLevel": 1,
+              "maxLevel": 3
+            },
+            {
+              "id": "penetrating-charge",
+              "initialLevel": 1,
+              "maxLevel": 3
+            },
+            {
+              "id": "increase-power-column-when-decrementing",
+              "initialLevel": 1,
               "maxLevel": 1
             }
           ]
@@ -746,7 +789,7 @@
           "displayName": "Esteban",
           "color": "green",
           "type": "melee",
-          "turnCount": 4,
+          "turnCount": 3,
           "power": {
             "startPower": 16
           },
@@ -758,13 +801,18 @@
           "skills": [
             {
               "id": "increase-SP-by-attack-linked-when-preparing",
-              "initialLevel": 0,
+              "initialLevel": 1,
               "maxLevel": 1
             },
             {
               "id": "increase-SP-by-attack-group-when-spawning",
               "initialLevel": 1,
               "maxLevel": 1
+            },
+            {
+              "id": "increase-power-column-when-decrementing",
+              "initialLevel": 1,
+              "maxLevel": 3
             }
           ]
         },
@@ -795,11 +843,11 @@
           "displayName": "Samia",
           "color": "red",
           "type": "melee",
-          "turnCount": 3,
+          "turnCount": 4,
           "power": {
-            "startPower": 26
+            "startPower": 30
           },
-          "countPawns": 2,
+          "countPawns": 3,
           "moveCount": 2,
           "visualKey": "Officer508",
           "weaponKey": "spear",
@@ -811,9 +859,9 @@
               "maxLevel": 1
             },
             {
-              "id": "sp-growth",
-              "initialLevel": 0,
-              "maxLevel": 1
+              "id": "liaison-power-bonus",
+              "initialLevel": 1,
+              "maxLevel": 3
             }
           ]
         }
