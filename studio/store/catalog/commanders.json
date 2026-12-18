@@ -161,21 +161,19 @@
       "wallVisualSet": "default",
       "defensePowerPerLevel": 7,
       "pawnDefinitionIdByColor": {
-        "red": "SJ_arrow_red",
-        "blue": "SJ-melee-blue",
-        "green": "SJ_melee_green"
+        "red": "Pawn1002",
+        "blue": "Pawn1000",
+        "green": "Pawn1001"
       },
       "commanderPawnDefinitionIds": [
         "Commander_429",
         "Commander_155",
-        "Commander580",
         "General987",
         "Commander623",
         "General377"
       ],
       "officerPawnDefinitionIds": [
         "Officer_222",
-        "Officer277",
         "Aegis_officer_1",
         "Officer900",
         "Officer508",
