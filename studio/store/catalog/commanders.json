@@ -175,11 +175,11 @@
       ],
       "officerPawnDefinitionIds": [
         "Officer_222",
-        "Officer140",
         "Officer277",
         "Aegis_officer_1",
         "Officer900",
-        "Officer508"
+        "Officer508",
+        "Officer1210"
       ],
       "movementsPerTurn": 3,
       "skills": [
