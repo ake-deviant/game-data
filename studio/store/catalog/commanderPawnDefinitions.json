@@ -364,5 +364,35 @@
         "maxLevel": 1
       }
     ]
+  },
+  {
+    "id": "General1217",
+    "displayName": "Igor",
+    "color": "red",
+    "type": "melee",
+    "turnCount": 7,
+    "power": 110,
+    "countPawns": 5,
+    "moveCount": 4,
+    "visualKey": "General1217",
+    "weaponKey": "spear",
+    "requiredInfluencePoints": 12,
+    "skills": [
+      {
+        "id": "heavy-charge",
+        "initialLevel": 1,
+        "maxLevel": 3
+      },
+      {
+        "id": "penetrating-charge",
+        "initialLevel": 1,
+        "maxLevel": 3
+      },
+      {
+        "id": "increase-SP-by-attack-group-when-spawning",
+        "initialLevel": 1,
+        "maxLevel": 1
+      }
+    ]
   }
 ]
