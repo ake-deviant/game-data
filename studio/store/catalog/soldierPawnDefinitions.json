@@ -93,5 +93,38 @@
     "nonePower": 2,
     "visualKey": "SJ_melee_green",
     "weaponKey": "spear"
+  },
+  {
+    "id": "Pawn1000",
+    "displayName": "arrow blue",
+    "color": "blue",
+    "type": "ranged",
+    "turnCount": 2,
+    "power": 9,
+    "nonePower": 2,
+    "visualKey": "Pawn1000",
+    "weaponKey": "arrow"
+  },
+  {
+    "id": "Pawn1001",
+    "displayName": "soldier green",
+    "color": "green",
+    "type": "melee",
+    "turnCount": 2,
+    "power": 10,
+    "nonePower": 2,
+    "visualKey": "Pawn1001",
+    "weaponKey": "spear"
+  },
+  {
+    "id": "Pawn1002",
+    "displayName": "spearer red",
+    "color": "red",
+    "type": "melee",
+    "turnCount": 2,
+    "power": 9,
+    "nonePower": 2,
+    "visualKey": "Pawn1002",
+    "weaponKey": "spear"
   }
 ]

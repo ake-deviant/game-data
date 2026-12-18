@@ -491,36 +491,36 @@
       "movementsPerTurn": 3,
       "soldierPawns": [
         {
-          "id": "SJ_arrow_red",
-          "displayName": "archer rouge",
+          "id": "Pawn1002",
+          "displayName": "spearer red",
           "color": "red",
-          "type": "ranged",
-          "turnCount": 2,
-          "power": 8,
-          "nonePower": 2,
-          "visualKey": "SJ_arrow_red",
-          "weaponKey": "arrow"
-        },
-        {
-          "id": "SJ-melee-blue",
-          "displayName": "lancier bleu",
-          "color": "blue",
           "type": "melee",
           "turnCount": 2,
           "power": 9,
           "nonePower": 2,
-          "visualKey": "SJ-melee-blue",
+          "visualKey": "Pawn1002",
           "weaponKey": "spear"
         },
         {
-          "id": "SJ_melee_green",
-          "displayName": "épéiste vert",
+          "id": "Pawn1000",
+          "displayName": "arrow blue",
+          "color": "blue",
+          "type": "ranged",
+          "turnCount": 2,
+          "power": 9,
+          "nonePower": 2,
+          "visualKey": "Pawn1000",
+          "weaponKey": "arrow"
+        },
+        {
+          "id": "Pawn1001",
+          "displayName": "soldier green",
           "color": "green",
           "type": "melee",
           "turnCount": 2,
           "power": 10,
           "nonePower": 2,
-          "visualKey": "SJ_melee_green",
+          "visualKey": "Pawn1001",
           "weaponKey": "spear"
         }
       ],
@@ -577,28 +577,6 @@
               "id": "heavy-charge",
               "initialLevel": 1,
               "maxLevel": 1
-            }
-          ]
-        },
-        {
-          "id": "Commander580",
-          "displayName": "Ryuzo",
-          "color": "red",
-          "type": "melee",
-          "turnCount": 5,
-          "power": {
-            "startPower": 60
-          },
-          "countPawns": 4,
-          "moveCount": 3,
-          "visualKey": "Commander580",
-          "weaponKey": "spear",
-          "requiredInfluencePoints": 10,
-          "skills": [
-            {
-              "id": "sp-growth",
-              "initialLevel": 1,
-              "maxLevel": 2
             }
           ]
         },
@@ -721,34 +699,6 @@
               "id": "targeted-shot",
               "initialLevel": 1,
               "maxLevel": 3
-            }
-          ]
-        },
-        {
-          "id": "Officer277",
-          "displayName": "Stephan",
-          "color": "green",
-          "type": "ranged",
-          "turnCount": 3,
-          "power": {
-            "startPower": 10,
-            "powerBonusPerDecrement": 4
-          },
-          "countPawns": 2,
-          "moveCount": 2,
-          "visualKey": "Officer277",
-          "weaponKey": "arrow",
-          "requiredInfluencePoints": 6,
-          "skills": [
-            {
-              "id": "increase-enemy-elite-cooldown-on-hit",
-              "initialLevel": 0,
-              "maxLevel": 1
-            },
-            {
-              "id": "piercing-arrows",
-              "initialLevel": 1,
-              "maxLevel": 1
             }
           ]
         },
