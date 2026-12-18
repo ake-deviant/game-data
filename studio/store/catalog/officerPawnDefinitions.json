@@ -474,5 +474,35 @@
         "maxLevel": 3
       }
     ]
+  },
+  {
+    "id": "Officer1210",
+    "displayName": "Sybille",
+    "color": "green",
+    "type": "ranged",
+    "turnCount": 4,
+    "power": 35,
+    "countPawns": 3,
+    "moveCount": 2,
+    "visualKey": "Officer1210",
+    "weaponKey": "arrow",
+    "requiredInfluencePoints": 8,
+    "skills": [
+      {
+        "id": "increase-enemy-elite-cooldown-on-hit",
+        "initialLevel": 1,
+        "maxLevel": 1
+      },
+      {
+        "id": "piercing-arrows",
+        "initialLevel": 1,
+        "maxLevel": 1
+      },
+      {
+        "id": "sp-growth",
+        "initialLevel": 0,
+        "maxLevel": 2
+      }
+    ]
   }
 ]
