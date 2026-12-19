@@ -504,5 +504,35 @@
         "maxLevel": 2
       }
     ]
+  },
+  {
+    "id": "Officer3000",
+    "displayName": "David",
+    "color": "blue",
+    "type": "melee",
+    "turnCount": 4,
+    "power": 14,
+    "countPawns": 2,
+    "moveCount": 2,
+    "visualKey": "Officer3000",
+    "weaponKey": "spear",
+    "requiredInfluencePoints": 4,
+    "skills": [
+      {
+        "id": "increase-SP-by-attack-linked-when-preparing",
+        "initialLevel": 0,
+        "maxLevel": 1
+      },
+      {
+        "id": "increase-SP-by-attack-group-when-spawning",
+        "initialLevel": 1,
+        "maxLevel": 1
+      },
+      {
+        "id": "liaison-power-bonus",
+        "initialLevel": 0,
+        "maxLevel": 3
+      }
+    ]
   }
 ]
