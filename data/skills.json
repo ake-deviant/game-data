@@ -2,7 +2,7 @@
   "pawnSkillVisuals": [
     {
       "id": "defense-total-frontline",
-      "displayName": "defense-total-frontline",
+      "displayName": "Défense de première ligne",
       "visualKey": "defense-total-frontline",
       "triggerPhase": "attack",
       "displayNameKey": "skills.defense-total-frontline.name",

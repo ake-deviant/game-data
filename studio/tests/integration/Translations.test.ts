@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { commanderTextKeys, pawnNameKey, TranslationCatalog, translationGroups, textProblem, type TranslationCatalogData } from '@game-data/domain';
-import { CompileTranslations, ManageTranslations, TranslationConflict } from '@game-data/application';
+import { linkProductionTranslations, CompileTranslations, ManageTranslations, TranslationConflict } from '@game-data/application';
 import { JsonCommanderCatalogRepository, JsonSoldierPawnDefinitionRepository, JsonOfficerPawnDefinitionRepository,
   JsonCommanderPawnDefinitionRepository, JsonTranslationExporter, JsonTranslationRepository, JsonSkillCatalogRepository } from '@game-data/infrastructure';
 import { TranslationsPresenter } from '@game-data/presentation';
@@ -176,6 +176,15 @@ describe('Catalogue par groupe et export du jeu', () => {
       expect(JSON.parse(await readFile(join(folder, 'languages.json'), 'utf8'))).toEqual(bundle.manifest);
       const fr = JSON.parse(await readFile(join(folder, 'locales/fr.json'), 'utf8'));
       expect(fr).toEqual(bundle.locales.fr);
+      const documents = JSON.parse(await readFile(join(folder, 'commanders.json'), 'utf8'));
+      const { officerPawns } = documents[0].baseStats;
+      const key = pawnNameKey('officer', officerPawns[0].id);
+      expect(officerPawns[0].displayNameKey).toBe(key);
+      expect(fr[key]).toBeTruthy();
+      expect(() => linkProductionTranslations(documents, { ...bundle.locales, fr: { ...fr, [key]: '' } }))
+        .toThrow(key);
+      expect(() => linkProductionTranslations(documents, { ...bundle.locales, fr: { ...fr, 'skills.effectUnavailable': '' } }))
+        .toThrow('skills.effectUnavailable');
       const published = await new JsonSkillCatalogRepository(join(folder, 'skills.json')).findAll();
       for (const skill of published) expect(skill.displayName).toBe(fr[skill.displayNameKey]);
       delete bundle.locales.fr['skills.defense-total-frontline.name'];

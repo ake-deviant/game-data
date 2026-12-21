@@ -1,9 +1,11 @@
 import { execFile } from 'node:child_process';
-import { cp, mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { randomUUID } from 'node:crypto';
+import { JsonTranslationExporter } from '../json/JsonTranslationExporter.ts';
+import { linkProductionTranslations, type TranslationBundle } from '@game-data/application';
 import type {
   ProductionCommanderDocument,
   ProductionGameDataProposal,
@@ -21,7 +23,9 @@ export class GitProductionGameDataProposalGateway implements ProductionGameDataP
 
   public async create(
     commanders: readonly ProductionCommanderDocument[],
+    translations?: TranslationBundle,
   ): Promise<ProductionGameDataProposal> {
+    if (!commanders.length && !translations) throw new Error('Proposition vide.');
     const branchName = `studio/publish-${new Date().toISOString().replace(/[:.]/g, '-')}-${randomUUID().slice(0, 8)}`;
     const worktreePath = await mkdtemp(join(tmpdir(), 'game-data-proposal-'));
     let worktreeCreated = false;
@@ -31,28 +35,35 @@ export class GitProductionGameDataProposalGateway implements ProductionGameDataP
       await this.git(['worktree', 'add', '-b', branchName, worktreePath, 'origin/main']);
       worktreeCreated = true;
 
-      const catalogPath = join(worktreePath, 'data', 'commanders.json');
-      await mkdir(dirname(catalogPath), { recursive: true });
-      await writeFile(catalogPath, `${JSON.stringify(commanders, null, 2)}\n`, 'utf8');
+      const dataPath = join(worktreePath, 'data');
+      const exporter = new JsonTranslationExporter(dataPath);
+      const paths = ['data/commanders.json', 'data/skills.json'];
+      if (commanders.length) {
+        await cp(join(this.repositoryPath, 'data/skills.json'), join(dataPath, 'skills.json'));
+        const catalog = 'studio/store/catalog';
+        await cp(join(this.repositoryPath, catalog), join(worktreePath, catalog), { recursive: true });
+        paths.push(catalog);
+      }
 
-      const skillCatalogPath = join('data', 'skills.json');
-      await cp(join(this.repositoryPath, skillCatalogPath), join(worktreePath, skillCatalogPath));
-
-      const internalCatalogPath = 'studio/store/catalog';
-      await cp(
-        join(this.repositoryPath, internalCatalogPath),
-        join(worktreePath, internalCatalogPath),
-        { recursive: true },
-      );
+      if (translations) {
+        // With no commander selection, keep the gameplay data from origin/main.
+        await exporter.write(translations, dataPath, commanders.length ? commanders : undefined);
+        const drafts = 'studio/store/localization';
+        await cp(join(this.repositoryPath, drafts), join(worktreePath, drafts), {
+          recursive: true, filter: path => !path.endsWith('.tmp'),
+        });
+        paths.push(drafts, 'data/languages.json', ...Object.keys(translations.locales).map(code => 'data/locales/' + code + '.json'));
+      } else {
+        const linked = linkProductionTranslations(commanders, await exporter.readLocales());
+        await writeFile(join(dataPath, 'commanders.json'), JSON.stringify(linked, null, 2) + '\n', 'utf8');
+      }
       await this.bumpPatchVersion(worktreePath);
       await this.git([
         '-C',
         worktreePath,
         'add',
         '--',
-        'data/commanders.json',
-        skillCatalogPath,
-        internalCatalogPath,
+        ...paths,
         'package.json',
         'package-lock.json',
       ]);
@@ -65,7 +76,7 @@ export class GitProductionGameDataProposalGateway implements ProductionGameDataP
         'user.email=studio@game-data.local',
         'commit',
         '-m',
-        'feat(data): propose production commanders',
+        translations ? 'feat(data): export localized game data' : 'feat(data): propose production commanders',
       ]);
       await this.git(['-C', worktreePath, 'push', '--set-upstream', 'origin', branchName]);
       return { branchName };

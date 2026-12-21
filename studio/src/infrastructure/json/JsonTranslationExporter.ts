@@ -1,6 +1,6 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { TranslationBundle } from '@game-data/application';
+import { linkProductionTranslations, type TranslationBundle, type ProductionCommanderDocument } from '@game-data/application';
 import { writeTranslationFiles } from './writeTranslationFiles.ts';
 
 export class JsonTranslationExporter {
@@ -12,7 +12,15 @@ export class JsonTranslationExporter {
       .filter(file => file.endsWith('.json')).map(file => file.slice(0, -5));
   }
 
-  public async write(bundle: TranslationBundle, destination: string) {
+  public async readLocales() {
+    const values: TranslationBundle['locales'] = {};
+    for (const code of await this.publishedLanguages()) {
+      values[code] = JSON.parse(await readFile(join(this.source, 'locales', code + '.json'), 'utf8'));
+    }
+    return values;
+  }
+
+  public async write(bundle: TranslationBundle, destination: string, commanders?: readonly ProductionCommanderDocument[]) {
     const files = new Map<string, unknown>();
     for (const code of await this.publishedLanguages()) {
       const current = JSON.parse(await readFile(join(this.source, 'locales', code + '.json'), 'utf8'));
@@ -31,6 +39,8 @@ export class JsonTranslationExporter {
       skill.displayName = name;
     }
     files.set(join(destination, 'skills.json'), skills);
+    const currentCommanders = commanders ?? JSON.parse(await readFile(join(this.source, 'commanders.json'), 'utf8'));
+    files.set(join(destination, 'commanders.json'), linkProductionTranslations(currentCommanders, bundle.locales));
     files.set(join(destination, 'languages.json'), bundle.manifest);
     await writeTranslationFiles(files);
   }
