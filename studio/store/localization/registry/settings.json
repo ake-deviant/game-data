@@ -1,0 +1,54 @@
+{
+  "settings.botOpponent": {
+    "context": "Options de partie et bots · PreGameSettingsView",
+    "variables": [
+      "name"
+    ]
+  },
+  "settings.controlsHelp": {
+    "context": "Commandes et manettes · InputConfigView",
+    "variables": []
+  },
+  "settings.gameOptions": {
+    "context": "Options de partie et bots · CommanderSelection",
+    "variables": []
+  },
+  "settings.independent": {
+    "context": "Options de partie et bots · CommanderSelection",
+    "variables": []
+  },
+  "settings.level": {
+    "context": "Options de partie et bots · BotCatalog",
+    "variables": [
+      "level"
+    ]
+  },
+  "settings.normal": {
+    "context": "Options de partie et bots · CommanderSelection",
+    "variables": []
+  },
+  "settings.off": {
+    "context": "Options de partie et bots · CommanderSelection",
+    "variables": []
+  },
+  "settings.on": {
+    "context": "Options de partie et bots · CommanderSelection",
+    "variables": []
+  },
+  "settings.shared": {
+    "context": "Options de partie et bots · CommanderSelection",
+    "variables": []
+  },
+  "settings.slow": {
+    "context": "Options de partie et bots · CommanderSelection",
+    "variables": []
+  },
+  "settings.speed": {
+    "context": "Options de partie et bots · CommanderSelection",
+    "variables": []
+  },
+  "settings.title": {
+    "context": "Commandes et manettes / Menu et options / Pause et sortie · InputConfigScene, InputConfigView, MenuView, GameScene",
+    "variables": []
+  }
+}

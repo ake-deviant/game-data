@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { ManageTranslations } from '@game-data/application';
 import type { Plugin } from 'vite';
 import type { CommanderCatalogApiHandler } from './CommanderCatalogApiHandler.ts';
 import type { PawnCatalogApiHandler } from './PawnCatalogApiHandler.ts';
@@ -21,18 +22,31 @@ export function commanderCatalogApiPlugin(
   publishHandler: PublishApiHandler,
   savedGridHandler: SavedGridApiHandler,
   skillCatalogHandler: SkillCatalogApiHandler,
+  translations?: ManageTranslations,
 ): Plugin {
   const middleware = async (
     request: IncomingMessage,
     response: ServerResponse,
     next: () => void,
   ) => {
+    const sync = async (status: number, pawn?: { role: 'soldier' | 'officer' | 'commander'; id: string; previousId?: string }) => {
+      if (!translations || status >= 300 || !['POST', 'PUT'].includes(request.method ?? '')) return;
+      try {
+        await translations.synchronize(request.method === 'PUT' && pawn?.previousId && pawn.previousId !== pawn.id
+          ? { role: pawn.role, id: pawn.id, previousId: pawn.previousId } : undefined);
+      } catch (error) {
+        // The entity is already saved. Do not invite a second creation if the drafts are temporarily unavailable.
+        response.setHeader('X-Translation-Sync', 'pending');
+        console.error('Synchronisation des traductions à reprendre', error);
+      }
+    };
     if (request.url === '/api/catalog/skills' && (request.method === 'GET' || request.method === 'PUT')) {
       response.setHeader('content-type', 'application/json; charset=utf-8');
       try {
         const result = request.method === 'GET'
           ? await skillCatalogHandler.handleList()
           : await skillCatalogHandler.handleUpdate(JSON.parse(await readBody(request)));
+        await sync(result.status);
         response.statusCode = result.status;
         response.end(JSON.stringify(result.body));
       } catch (error) {
@@ -76,6 +90,7 @@ export function commanderCatalogApiPlugin(
         const result = request.method === 'PUT'
           ? await pawnApiHandler.handleUpdate(body)
           : await pawnApiHandler.handleCreate(body);
+        await sync(result.status, body);
         response.statusCode = result.status;
         response.setHeader('content-type', 'application/json; charset=utf-8');
         response.end(JSON.stringify(result.body));
@@ -109,6 +124,7 @@ export function commanderCatalogApiPlugin(
       const result = request.method === 'PUT'
         ? await handler.handleUpdate(body)
         : await handler.handleCreate(body);
+      await sync(result.status);
       response.statusCode = result.status;
       response.setHeader('content-type', 'application/json; charset=utf-8');
       response.end(JSON.stringify(result.body));

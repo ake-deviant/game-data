@@ -1,0 +1,10 @@
+{
+  "errors.invalidMatch": "Cette partie est indisponible.",
+  "errors.loadPuzzles": "Impossible de charger les puzzles.",
+  "errors.loadSavedGames": "Impossible de charger les parties sauvegardées.",
+  "errors.loginRequired": "Connectez-vous pour continuer.",
+  "errors.notParticipant": "Vous ne participez pas à cette partie.",
+  "errors.online": "Impossible de poursuivre la partie en ligne. Réessayez.",
+  "errors.puzzlesUnavailable": "Les puzzles sont indisponibles pour le moment.",
+  "errors.savedGamesUnavailable": "Les parties sauvegardées sont indisponibles pour le moment."
+}

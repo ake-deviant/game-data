@@ -1,0 +1,34 @@
+{
+  "menu.botVsBot": {
+    "context": "Menu et options · MenuView",
+    "variables": []
+  },
+  "menu.configuration": {
+    "context": "Menu et options · OptionsView",
+    "variables": []
+  },
+  "menu.localGame": {
+    "context": "Menu et options · MenuView",
+    "variables": []
+  },
+  "menu.onlineGame": {
+    "context": "Menu et options · MenuView",
+    "variables": []
+  },
+  "menu.puzzle": {
+    "context": "Menu et options · MenuView",
+    "variables": []
+  },
+  "menu.quit": {
+    "context": "Pause et sortie · GameScene",
+    "variables": []
+  },
+  "menu.resume": {
+    "context": "Menu et options / Pause et sortie · MenuView, GameScene",
+    "variables": []
+  },
+  "menu.vsBot": {
+    "context": "Menu et options · MenuView",
+    "variables": []
+  }
+}

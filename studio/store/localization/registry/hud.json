@@ -1,0 +1,84 @@
+{
+  "hud.armyCapacity": {
+    "context": "HUD et ressources · LeftPanelNew",
+    "variables": []
+  },
+  "hud.blueShort": {
+    "context": "Liaisons · LiaisonMultiplicatorPanel, UI_PhaseAnnouncer",
+    "variables": []
+  },
+  "hud.greenShort": {
+    "context": "Liaisons · LiaisonMultiplicatorPanel, UI_PhaseAnnouncer",
+    "variables": []
+  },
+  "hud.healthValue": {
+    "context": "HUD et ressources / Pause et sortie · PlayerInfoPanelView, PauseModeView",
+    "variables": [
+      "amount"
+    ]
+  },
+  "hud.influence": {
+    "context": "HUD et ressources / Panneau tactique · Resources, ResourcesPanel, UI_TacticalPanel",
+    "variables": []
+  },
+  "hud.influenceValue": {
+    "context": "HUD et ressources · PlayerInfoPanelView",
+    "variables": [
+      "amount"
+    ]
+  },
+  "hud.maxPawnsValue": {
+    "context": "HUD et ressources · PlayerInfoPanelView",
+    "variables": [
+      "amount"
+    ]
+  },
+  "hud.moves": {
+    "context": "HUD et ressources · ResourcesPanel",
+    "variables": []
+  },
+  "hud.movesValue": {
+    "context": "HUD et ressources · PlayerInfoPanelView",
+    "variables": [
+      "amount"
+    ]
+  },
+  "hud.playerShort": {
+    "context": "Phases et tours · CitadelHudRenderer, ReplayStatusDisplayService",
+    "variables": [
+      "number"
+    ]
+  },
+  "hud.recruits": {
+    "context": "HUD et ressources · LeftPanelNew",
+    "variables": []
+  },
+  "hud.recruitsValue": {
+    "context": "HUD et ressources · PlayerInfoPanelView",
+    "variables": [
+      "amount"
+    ]
+  },
+  "hud.redShort": {
+    "context": "Liaisons · LiaisonMultiplicatorPanel, UI_PhaseAnnouncer",
+    "variables": []
+  },
+  "hud.skillPoints": {
+    "context": "HUD et ressources · Resources, ResourcesPanel",
+    "variables": []
+  },
+  "hud.skillValue": {
+    "context": "HUD et ressources · PlayerInfoPanelView",
+    "variables": [
+      "skill"
+    ]
+  },
+  "hud.troops": {
+    "context": "HUD et ressources / Panneau tactique · Resources, ResourcesPanel, UI_TacticalPanel",
+    "variables": []
+  },
+  "hud.wallBreaks": {
+    "context": "HUD et ressources · Resources, ResourcesPanel",
+    "variables": []
+  }
+}

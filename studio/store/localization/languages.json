@@ -1,0 +1,14 @@
+{
+  "revision": 3,
+  "defaultLanguage": "en",
+  "languages": [
+    {
+      "code": "en",
+      "name": "English"
+    },
+    {
+      "code": "fr",
+      "name": "Français"
+    }
+  ]
+}

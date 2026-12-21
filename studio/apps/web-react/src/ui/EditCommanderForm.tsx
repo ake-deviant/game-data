@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { commanderListItemToForm, type CommanderFormModel, type UpdateCommanderController, type UpdateCommanderPresenter } from '@game-data/presentation';
 import type { CommanderListItem } from '@game-data/application';
+import { CommanderTranslations } from './translations/ContentTranslations';
 import { CommanderFormBody, type Pawn } from './CommanderFormBody';
 import { Icon, Field, inputClass } from './ui-kit';
 
@@ -47,7 +48,7 @@ export function EditCommanderForm({ controller, presenter }: Props) {
             <p className="mt-1 text-sm leading-6 text-slate-400">Choisissez un commandant existant pour éditer sa configuration.</p>
           </div>
         </div>
-        <div className="p-6">
+        <div className="flex items-end gap-3 p-6 [&>label]:flex-1">
           {commanders.length === 0 ? (
             <p className="text-sm text-slate-500">Aucun commandant dans le catalogue.</p>
           ) : (
@@ -58,6 +59,7 @@ export function EditCommanderForm({ controller, presenter }: Props) {
               </select>
             </Field>
           )}
+          {form && <CommanderTranslations id={selectedId} name={form.name} />}
         </div>
       </div>
 

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import type { createPawnComposition } from '../composition/createPawnComposition';
 import type { updatePawnComposition } from '../composition/updatePawnComposition';
 import type { PawnRole } from '@game-data/presentation';
+import { pawnNameKey } from '@game-data/domain';
+import { ContentTranslations } from './translations/ContentTranslations';
 import { PawnFormPanel, type FullPawnItem } from './PawnFormPanel';
 import { Icon, inputClass } from './ui-kit';
 
@@ -42,7 +44,12 @@ export function PawnsView({ createComposition, editComposition }: Props) {
         p.id.toLowerCase().includes(search.toLowerCase())),
   );
 
-  const afterSave = () => { load(); setDrawer(null); };
+  const [saved, setSaved] = useState<{ role: PawnRole; id: string; name: string }>();
+  const afterSave = (role: PawnRole, id: string, name: string) => {
+    load();
+    setDrawer(null);
+    setSaved({ role, id, name: name || id });
+  };
 
   return (
     <div className="flex gap-5 h-[calc(100vh-9.5rem)]">
@@ -50,6 +57,11 @@ export function PawnsView({ createComposition, editComposition }: Props) {
       {/* Catalog */}
       <div className="flex flex-1 min-w-0 flex-col">
 
+        {saved && !drawer && <div className="mb-3 flex items-center gap-3 rounded-xl border border-emerald-400/20 bg-emerald-400/5 px-4 py-2">
+          <span role="status" className="mr-auto truncate text-sm text-emerald-300">{saved.name} · Pion enregistré</span>
+          <ContentTranslations title={saved.name} fields={[{ key: pawnNameKey(saved.role, saved.id), label: 'Nom' }]} />
+          <button type="button" aria-label="Masquer" onClick={() => setSaved(undefined)}><Icon name="close" /></button>
+        </div>}
         {/* Toolbar */}
         <div className="mb-5 flex shrink-0 items-center gap-2">
           {(['all', 'soldier', 'officer', 'commander'] as const).map((r) => (

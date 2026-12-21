@@ -1,0 +1,86 @@
+{
+  "audio.change": {
+    "context": "Audio · AudioConfigView",
+    "variables": []
+  },
+  "audio.effects": {
+    "context": "Audio · InputConfigScene",
+    "variables": []
+  },
+  "audio.effectsHelp": {
+    "context": "Audio · AudioConfigView",
+    "variables": []
+  },
+  "audio.effectsOff": {
+    "context": "Audio · AudioConfigView",
+    "variables": []
+  },
+  "audio.effectsOn": {
+    "context": "Audio · InputConfigScene, AudioConfigView",
+    "variables": []
+  },
+  "audio.effectsVolumeHelp": {
+    "context": "Audio · AudioConfigView",
+    "variables": []
+  },
+  "audio.inPlaylist": {
+    "context": "Audio · InputConfigScene",
+    "variables": []
+  },
+  "audio.listen": {
+    "context": "Audio · AudioTrackRowView",
+    "variables": []
+  },
+  "audio.music": {
+    "context": "Audio · InputConfigScene",
+    "variables": []
+  },
+  "audio.musicOff": {
+    "context": "Audio · AudioConfigView",
+    "variables": []
+  },
+  "audio.musicOn": {
+    "context": "Audio · InputConfigScene, AudioConfigView",
+    "variables": []
+  },
+  "audio.musicVolumeHelp": {
+    "context": "Audio · AudioConfigView",
+    "variables": []
+  },
+  "audio.muteHelp": {
+    "context": "Audio · AudioConfigView",
+    "variables": []
+  },
+  "audio.playlistHelp": {
+    "context": "Audio · InputConfigView",
+    "variables": []
+  },
+  "audio.preview": {
+    "context": "Audio · InputConfigScene",
+    "variables": []
+  },
+  "audio.previewHelp": {
+    "context": "Audio · AudioConfigView",
+    "variables": []
+  },
+  "audio.stop": {
+    "context": "Audio · AudioTrackRowView",
+    "variables": []
+  },
+  "audio.subtitle": {
+    "context": "Audio · InputConfigScene",
+    "variables": []
+  },
+  "audio.title": {
+    "context": "Audio · InputConfigScene, InputConfigView",
+    "variables": []
+  },
+  "audio.track": {
+    "context": "Audio · InputConfigScene",
+    "variables": []
+  },
+  "audio.trackHelp": {
+    "context": "Audio · AudioConfigView",
+    "variables": []
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "hud.armyCapacity": "Capacité de l’armée",
+  "hud.blueShort": "B",
+  "hud.greenShort": "V",
+  "hud.healthValue": "PV : {amount}",
+  "hud.influence": "Influence",
+  "hud.influenceValue": "Influence : {amount}",
+  "hud.maxPawnsValue": "Pions max. : {amount}",
+  "hud.moves": "Mouvements",
+  "hud.movesValue": "Mouvements : {amount}",
+  "hud.playerShort": "J{number}",
+  "hud.recruits": "Recrues",
+  "hud.recruitsValue": "Recrues : {amount}",
+  "hud.redShort": "R",
+  "hud.skillPoints": "Points de compétence",
+  "hud.skillValue": "Compétence : {skill}",
+  "hud.troops": "Troupes",
+  "hud.wallBreaks": "Destructions de murs"
+}

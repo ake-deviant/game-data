@@ -1,0 +1,30 @@
+{
+  "tactical.chargeBlocked": {
+    "context": "Compétences · Interface · FloatingSuppressedCharge, FloatingSuppressedChargeView",
+    "variables": []
+  },
+  "tactical.chargeRemoved": {
+    "context": "Compétences · Interface · ElitePawnSkillsPanelView",
+    "variables": []
+  },
+  "tactical.noSkill": {
+    "context": "Compétences · Interface · UI_ElitePawnSkillsPanel",
+    "variables": []
+  },
+  "tactical.removed": {
+    "context": "Compétences · Interface · ElitePawnSkillCard",
+    "variables": []
+  },
+  "tactical.requiredIp": {
+    "context": "Compétences · Interface · UI_ElitePawnSkillsPanel",
+    "variables": []
+  },
+  "tactical.spCost": {
+    "context": "Compétences · Interface · UI_ElitePawnSkillsPanel",
+    "variables": []
+  },
+  "tactical.upgrade": {
+    "context": "Compétences · Interface · UI_ElitePawnSkillsPanel",
+    "variables": []
+  }
+}

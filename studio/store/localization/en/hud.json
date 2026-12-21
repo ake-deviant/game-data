@@ -1,0 +1,19 @@
+{
+  "hud.armyCapacity": "Army capacity",
+  "hud.blueShort": "B",
+  "hud.greenShort": "G",
+  "hud.healthValue": "HP: {amount}",
+  "hud.influence": "Influence",
+  "hud.influenceValue": "Influence: {amount}",
+  "hud.maxPawnsValue": "Max pawns: {amount}",
+  "hud.moves": "Moves",
+  "hud.movesValue": "Moves: {amount}",
+  "hud.playerShort": "P{number}",
+  "hud.recruits": "Recruits",
+  "hud.recruitsValue": "Recruits: {amount}",
+  "hud.redShort": "R",
+  "hud.skillPoints": "Skill points",
+  "hud.skillValue": "Skill: {skill}",
+  "hud.troops": "Troops",
+  "hud.wallBreaks": "Wall breaks"
+}

@@ -1,0 +1,100 @@
+{
+  "puzzles.failed": {
+    "context": "Puzzles · PuzzleProgressPanelView",
+    "variables": []
+  },
+  "puzzles.failureTitle": {
+    "context": "Puzzles · PuzzleResultPanelView",
+    "variables": []
+  },
+  "puzzles.fullSuccess": {
+    "context": "Puzzles · PuzzleResultPanelView",
+    "variables": []
+  },
+  "puzzles.objectives.destroy-attacks": {
+    "context": "Puzzles · puzzle-1, puzzle-4",
+    "variables": [
+      "amount"
+    ]
+  },
+  "puzzles.objectives.end-turn-with-movements": {
+    "context": "Puzzles · puzzle-4, puzzle-3",
+    "variables": [
+      "amount"
+    ]
+  },
+  "puzzles.objectives.form-liaisons": {
+    "context": "Puzzles · puzzle-1",
+    "variables": [
+      "amount"
+    ]
+  },
+  "puzzles.objectives.place-pawn": {
+    "context": "Puzzles · puzzle-6",
+    "variables": []
+  },
+  "puzzles.objectives.survive": {
+    "context": "Puzzles · puzzle-1",
+    "variables": []
+  },
+  "puzzles.partial": {
+    "context": "Puzzles · PuzzleProgressPanelView",
+    "variables": []
+  },
+  "puzzles.partialSuccess": {
+    "context": "Puzzles · PuzzleResultPanelView",
+    "variables": []
+  },
+  "puzzles.primary": {
+    "context": "Puzzles · PuzzleObjectiveItemView",
+    "variables": []
+  },
+  "puzzles.puzzle-1.name": {
+    "context": "Puzzles · puzzle-1",
+    "variables": []
+  },
+  "puzzles.puzzle-2.name": {
+    "context": "Puzzles · puzzle-2",
+    "variables": []
+  },
+  "puzzles.puzzle-3.name": {
+    "context": "Puzzles · puzzle-3",
+    "variables": []
+  },
+  "puzzles.puzzle-4.name": {
+    "context": "Puzzles · puzzle-4",
+    "variables": []
+  },
+  "puzzles.puzzle-5.name": {
+    "context": "Puzzles · puzzle-5",
+    "variables": []
+  },
+  "puzzles.puzzle-6.name": {
+    "context": "Puzzles · puzzle-6",
+    "variables": []
+  },
+  "puzzles.puzzle-7.name": {
+    "context": "Puzzles · puzzle-7",
+    "variables": []
+  },
+  "puzzles.puzzle-8.name": {
+    "context": "Puzzles · puzzle-8",
+    "variables": []
+  },
+  "puzzles.puzzle-bot.name": {
+    "context": "Puzzles · Commandant puzzle",
+    "variables": []
+  },
+  "puzzles.puzzle-player.name": {
+    "context": "Puzzles · Commandant puzzle",
+    "variables": []
+  },
+  "puzzles.secondary": {
+    "context": "Puzzles · PuzzleObjectiveItemView",
+    "variables": []
+  },
+  "puzzles.success": {
+    "context": "Puzzles · PuzzleProgressPanelView",
+    "variables": []
+  }
+}

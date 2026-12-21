@@ -1,0 +1,38 @@
+{
+  "combat.attackSynergy": {
+    "context": "Liaisons · GameHudView",
+    "variables": []
+  },
+  "combat.combo.excellent": {
+    "context": "Combos et récompenses · CascadeConfig, CascadeConfig_Fast, CascadeConfig_Slow, Excellent",
+    "variables": []
+  },
+  "combat.combo.good": {
+    "context": "Combos et récompenses · CascadeConfig, CascadeConfig_Fast, CascadeConfig_Slow, Good",
+    "variables": []
+  },
+  "combat.combo.great": {
+    "context": "Combos et récompenses · CascadeConfig, CascadeConfig_Fast, CascadeConfig_Slow",
+    "variables": []
+  },
+  "combat.combo.hyper": {
+    "context": "Combos et récompenses · CascadeConfig, CascadeConfig_Fast, CascadeConfig_Slow",
+    "variables": []
+  },
+  "combat.combo.legendary": {
+    "context": "Combos et récompenses · Legendary",
+    "variables": []
+  },
+  "combat.combo.onFire": {
+    "context": "Combos et récompenses · OnFire",
+    "variables": []
+  },
+  "combat.combo.super": {
+    "context": "Combos et récompenses · CascadeConfig, CascadeConfig_Fast, CascadeConfig_Slow, Super",
+    "variables": []
+  },
+  "combat.linkBonus": {
+    "context": "Liaisons · UI_PhaseAnnouncer",
+    "variables": []
+  }
+}

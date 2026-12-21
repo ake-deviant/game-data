@@ -1,0 +1,14 @@
+{
+  "settings.botOpponent": "Opponent bot: {name}",
+  "settings.controlsHelp": "Configure keyboard and controller bindings.",
+  "settings.gameOptions": "Choose your game options",
+  "settings.independent": "Independent",
+  "settings.level": "Level {level}",
+  "settings.normal": "Normal",
+  "settings.off": "Off",
+  "settings.on": "On",
+  "settings.shared": "Shared",
+  "settings.slow": "Slow",
+  "settings.speed": "Speed",
+  "settings.title": "Options"
+}

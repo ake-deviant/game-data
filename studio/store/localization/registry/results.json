@@ -1,0 +1,14 @@
+{
+  "results.draw": {
+    "context": "Fin de partie · GameEndedView",
+    "variables": []
+  },
+  "results.forfeit": {
+    "context": "Fin de partie · GameEndedView",
+    "variables": []
+  },
+  "results.victory": {
+    "context": "Fin de partie · GameEndedView",
+    "variables": []
+  }
+}

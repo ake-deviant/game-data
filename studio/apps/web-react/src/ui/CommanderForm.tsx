@@ -1,11 +1,13 @@
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { createEmptyCommanderForm, type CommanderFormModel, type CreateCommanderController, type CreateCommanderPresenter } from '@game-data/presentation';
+import { CommanderTranslations } from './translations/ContentTranslations';
 import { CommanderFormBody, type Pawn } from './CommanderFormBody';
 import { Icon } from './ui-kit';
 
 interface Props { readonly controller: CreateCommanderController; readonly presenter: CreateCommanderPresenter; }
 
 export function CommanderForm({ controller, presenter }: Props) {
+  const [created, setCreated] = useState<{ id: string; name: string }>();
   const [form, setForm] = useState<CommanderFormModel>(createEmptyCommanderForm);
   const [pawns, setPawns] = useState<readonly Pawn[]>([]);
   const [wallVisualSets, setWallVisualSets] = useState<readonly string[]>([]);
@@ -17,7 +19,11 @@ export function CommanderForm({ controller, presenter }: Props) {
   const setField = <K extends keyof CommanderFormModel>(field: K, value: CommanderFormModel[K]) =>
     setForm((current) => ({ ...current, [field]: value }));
 
-  const submit = async (event: FormEvent) => { event.preventDefault(); await controller.submit(form); };
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    await controller.submit(form);
+    if (presenter.getViewModel().status === 'success') setCreated({ id: form.id, name: form.name });
+  };
 
   return (
     <form onSubmit={submit}>
@@ -37,6 +43,7 @@ export function CommanderForm({ controller, presenter }: Props) {
                 </p>
               )}
             </div>
+            {created && created.id === form.id && <CommanderTranslations id={created.id} name={created.name} />}
             <button
               className="flex items-center gap-2 rounded-xl bg-amber-400 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-amber-500/15 transition hover:bg-amber-300 active:translate-y-px disabled:opacity-50"
               disabled={viewModel.status === 'saving'}

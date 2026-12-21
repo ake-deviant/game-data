@@ -1,3 +1,5 @@
+import { PuzzleTranslations } from './translations/PuzzleTranslations';
+import { TranslationsView } from './translations/TranslationsView';
 import { useState } from 'react';
 import { createCommanderComposition } from '../composition/createCommanderComposition';
 import { updateCommanderComposition } from '../composition/updateCommanderComposition';
@@ -17,7 +19,7 @@ import { PawnsView } from './PawnsView';
 import { gridCatalogComposition } from '../composition/gridCatalogComposition';
 import { Icon, type IconName } from './ui-kit';
 
-type Module = 'commanders' | 'pawns' | 'skills' | 'grids' | 'stats' | 'audio';
+type Module = 'commanders' | 'pawns' | 'skills' | 'grids' | 'stats' | 'audio' | 'translations' | 'puzzles';
 type StatsView = 'games' | 'compare';
 type CommanderView = 'create' | 'edit' | 'publish';
 type GridView = 'new' | 'load';
@@ -32,6 +34,8 @@ const modules: ModuleDef[] = [
   { id: 'commanders', label: 'Commandants', icon: 'spark' },
   { id: 'pawns',      label: 'Pions',       icon: 'shield' },
   { id: 'skills',     label: 'Compétences', icon: 'skills' },
+  { id: 'puzzles', label: 'Puzzles', icon: 'grid' },
+  { id: 'translations', label: 'Traductions', icon: 'languages' },
   { id: 'grids',      label: 'Grilles',     icon: 'grid' },
   { id: 'stats',      label: 'Statistiques',icon: 'stats' },
   { id: 'audio',      label: 'Audio',       icon: 'audio' },
@@ -68,14 +72,17 @@ export function App() {
   const [gridComposition]        = useState(gridCatalogComposition);
   const [statsComposition]       = useState(gameStatsComposition);
   const [audioComp]              = useState(audioComposition);
-  const [activeModule, setActiveModule] = useState<Module>('commanders');
+  const [translationDirty, setTranslationDirty] = useState(false);
+  const [activeModule, setActiveModule] = useState<Module>(() =>
+    typeof window !== 'undefined' && window.location.hash === '#translations' ? 'translations' : 'commanders',
+  );
   const [commanderView, setCommanderView] = useState<CommanderView>('create');
   const [gridView, setGridView]   = useState<GridView>('new');
   const [statsView, setStatsView] = useState<StatsView>('games');
   const [audioView, setAudioView] = useState<AudioSubView>('generate');
 
   const hasSubNav = activeModule === 'commanders' || activeModule === 'grids' || activeModule === 'stats' || activeModule === 'audio';
-  const isWide = activeModule === 'grids' || activeModule === 'stats' || activeModule === 'pawns';
+  const isWide = activeModule === 'translations' || activeModule === 'grids' || activeModule === 'stats' || activeModule === 'pawns';
 
   return (
     <div className="min-h-screen bg-[#090d18] text-slate-200">
@@ -83,12 +90,12 @@ export function App() {
 
       {/* Top navbar */}
       <header className="sticky top-0 z-20 border-b border-white/[0.06] bg-[#090d18]/90 backdrop-blur-xl">
-        <div className="flex h-14 items-center gap-6 px-6">
+        <div className="flex h-14 items-center gap-3 px-3 sm:gap-6 sm:px-6">
           <div className="flex shrink-0 items-center gap-3">
             <div className="grid size-8 place-items-center rounded-lg bg-gradient-to-br from-amber-300 to-amber-500 text-slate-950 shadow-lg shadow-amber-500/20">
               <Icon name="spark" className="size-3.5" />
             </div>
-            <div>
+            <div className="hidden sm:block">
               <h1 className="text-sm font-bold leading-none tracking-tight text-white">Game Data Studio</h1>
               <p className="mt-0.5 text-[10px] leading-none text-slate-500">Outil local · données de jeu</p>
             </div>
@@ -96,14 +103,19 @@ export function App() {
 
           <div className="h-5 w-px shrink-0 bg-white/[0.08]" />
 
-          <nav className="flex items-center gap-1">
+          <nav className="flex min-w-0 items-center gap-1 overflow-x-auto">
             {modules.map((mod) => {
               const isActive = activeModule === mod.id;
               return (
                 <button
                   key={mod.id}
                   type="button"
-                  onClick={() => setActiveModule(mod.id)}
+                  onClick={() => {
+                    if (activeModule === 'translations' && mod.id !== 'translations' &&
+                      translationDirty && !window.confirm('Quitter sans enregistrer le texte en cours ?')) return;
+                    if (mod.id !== 'translations') setTranslationDirty(false);
+                    setActiveModule(mod.id);
+                  }}
                   aria-current={isActive ? 'page' : undefined}
                   className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm font-semibold transition ${
                     isActive
@@ -179,7 +191,9 @@ export function App() {
 
       {/* Content */}
       <main className={`px-6 py-8 ${isWide ? '' : 'max-w-4xl'}`}>
+        {activeModule === 'translations' && <TranslationsView dirty={translationDirty} onDirty={setTranslationDirty} />}
         {activeModule === 'skills' && <SkillCatalogView />}
+        {activeModule === 'puzzles' && <PuzzleTranslations />}
         {activeModule === 'pawns' && (
           <PawnsView createComposition={pawnComposition} editComposition={editPawnComposition} />
         )}

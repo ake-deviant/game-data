@@ -10,11 +10,14 @@
   "files": [
     "data/commanders.json",
     "data/skills.json",
+    "data/languages.json",
     "data/locales/*.json",
     "data/weaponKeys.json",
     "data/wallVisualSets.json"
   ],
   "scripts": {
+    "translations:preview": "node studio/apps/translations.ts preview",
+    "translations:export": "node studio/apps/translations.ts export",
     "editor": "vite --config tools/commander-editor/vite.config.ts",
     "editor:build": "tsc -p tools/commander-editor/tsconfig.json && vite build --config tools/commander-editor/vite.config.ts",
     "editor:preview": "vite preview --config tools/commander-editor/vite.config.ts",

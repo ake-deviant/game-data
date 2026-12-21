@@ -1,0 +1,62 @@
+{
+  "multiplayer.chooseUser": {
+    "context": "Compte et connexion · Menu, UserSelectionPopupView",
+    "variables": []
+  },
+  "multiplayer.connected": {
+    "context": "Partie en ligne · Lobby, LobbyView",
+    "variables": []
+  },
+  "multiplayer.disconnected": {
+    "context": "Partie en ligne · LobbyController",
+    "variables": []
+  },
+  "multiplayer.found": {
+    "context": "Partie en ligne · WaitingRoom, WaitingRoomViewController",
+    "variables": []
+  },
+  "multiplayer.login": {
+    "context": "Compte et connexion · Menu, UserConnectionView",
+    "variables": []
+  },
+  "multiplayer.logout": {
+    "context": "Compte et connexion · Menu",
+    "variables": []
+  },
+  "multiplayer.noOpponent": {
+    "context": "Partie en ligne · LobbyView",
+    "variables": []
+  },
+  "multiplayer.opponent": {
+    "context": "Partie en ligne · WaitingRoomViewController, LobbyView",
+    "variables": [
+      "name"
+    ]
+  },
+  "multiplayer.ready": {
+    "context": "Partie en ligne · OnlineCommanderSelectionController",
+    "variables": []
+  },
+  "multiplayer.searching": {
+    "context": "Partie en ligne · WaitingRoom, WaitingRoomViewController",
+    "variables": []
+  },
+  "multiplayer.selectCommander": {
+    "context": "Partie en ligne · OnlineCommanderSelectionController",
+    "variables": []
+  },
+  "multiplayer.self": {
+    "context": "Partie en ligne · LobbyView",
+    "variables": [
+      "name"
+    ]
+  },
+  "multiplayer.waitingForMatch": {
+    "context": "Partie en ligne · Lobby, LobbyView",
+    "variables": []
+  },
+  "multiplayer.waitingForOpponent": {
+    "context": "Partie en ligne / Phases et tours · OnlineCommanderSelectionController, CitadelHudRenderer",
+    "variables": []
+  }
+}

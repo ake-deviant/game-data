@@ -1,0 +1,10 @@
+{
+  "errors.invalidMatch": "This match is unavailable.",
+  "errors.loadPuzzles": "Could not load puzzles.",
+  "errors.loadSavedGames": "Could not load saved games.",
+  "errors.loginRequired": "Log in to continue.",
+  "errors.notParticipant": "You are not a participant in this match.",
+  "errors.online": "Unable to continue the online game. Please try again.",
+  "errors.puzzlesUnavailable": "Puzzles are currently unavailable.",
+  "errors.savedGamesUnavailable": "Saved games are currently unavailable."
+}

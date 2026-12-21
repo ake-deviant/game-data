@@ -1,7 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { PrepareTranslations } from './translations/PrepareTranslations';
+import { ContentTranslations } from './translations/ContentTranslations';
 import { Field, Section, inputClass } from './ui-kit';
 
 interface SkillLevel {
+  descriptionKey?: string;
   level: number;
   skillPointCost?: number;
   requiredInfluencePoints?: number;
@@ -12,6 +15,8 @@ interface SkillLevel {
 interface Skill {
   id: string;
   displayName: string;
+  displayNameKey: string;
+  descriptionKey: string;
   activationType?: string;
   triggerPhase?: string;
   visualKey: string;
@@ -147,6 +152,7 @@ export function SkillCatalogView() {
       {catalog && (
         <div className="grid gap-6 md:grid-cols-[minmax(220px,1fr)_minmax(0,2fr)]">
           <aside className="space-y-3">
+            <PrepareTranslations skill />
             <Field label="Rechercher une compétence">
               <input className={inputClass} type="search" value={query} onChange={event => setQuery(event.target.value)} />
             </Field>
@@ -180,7 +186,17 @@ export function SkillCatalogView() {
           <div className="min-w-0">
             {skill && (
               <>
-                <h3 className="text-lg font-semibold text-slate-100">{skill.displayName}</h3>
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="text-lg font-semibold text-slate-100">{skill.displayName}</h3>
+                  <ContentTranslations title={skill.displayName} fields={[
+                    { key: skill.displayNameKey, label: 'Nom' },
+                    { key: skill.descriptionKey, label: 'Description' },
+                    ...(skill.levels ?? []).flatMap((level, index, levels) =>
+                      level.descriptionKey && level.descriptionKey !== skill.descriptionKey &&
+                      levels.findIndex(item => item.descriptionKey === level.descriptionKey) === index
+                        ? [{ key: level.descriptionKey, label: 'Niveau ' + level.level }] : []),
+                  ]} />
+                </div>
                 <p className="mb-3 break-all text-xs text-slate-400">{skill.id}</p>
                 <dl className="grid gap-2 rounded-xl border border-white/10 p-3 text-sm sm:grid-cols-2">
                   <div><dt className="text-slate-400">Clé visuelle</dt><dd className="break-all">{skill.visualKey}</dd></div>
