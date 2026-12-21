@@ -320,12 +320,7 @@
     "skills": [
       {
         "id": "increase-power-column-when-decrementing",
-        "initialLevel": 1,
-        "maxLevel": 3
-      },
-      {
-        "id": "sp-growth",
-        "initialLevel": 1,
+        "initialLevel": 0,
         "maxLevel": 1
       },
       {

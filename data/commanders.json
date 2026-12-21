@@ -542,12 +542,12 @@
           "requiredInfluencePoints": 10,
           "skills": [
             {
-              "id": "increase-power-column-when-decrementing",
-              "initialLevel": 0,
-              "maxLevel": 3
+              "id": "gain-FWD-on-decrement",
+              "initialLevel": 1,
+              "maxLevel": 1
             },
             {
-              "id": "gain-FWD-on-decrement",
+              "id": "increase-SP-by-attack-group-when-spawning",
               "initialLevel": 1,
               "maxLevel": 1
             }
@@ -570,12 +570,7 @@
           "skills": [
             {
               "id": "increase-power-column-when-decrementing",
-              "initialLevel": 1,
-              "maxLevel": 3
-            },
-            {
-              "id": "sp-growth",
-              "initialLevel": 1,
+              "initialLevel": 0,
               "maxLevel": 1
             },
             {
@@ -586,41 +581,8 @@
           ]
         },
         {
-          "id": "Commander623",
-          "displayName": "Aberto",
-          "color": "blue",
-          "type": "ranged",
-          "turnCount": 6,
-          "power": {
-            "startPower": 30,
-            "powerBonusPerDecrement": 15
-          },
-          "countPawns": 4,
-          "moveCount": 3,
-          "visualKey": "Commander623",
-          "weaponKey": "arrow",
-          "requiredInfluencePoints": 10,
-          "skills": [
-            {
-              "id": "increase-enemy-elite-cooldown-on-hit",
-              "initialLevel": 1,
-              "maxLevel": 1
-            },
-            {
-              "id": "piercing-arrows",
-              "initialLevel": 0,
-              "maxLevel": 1
-            },
-            {
-              "id": "increase-SP-by-attack-linked-when-preparing",
-              "initialLevel": 0,
-              "maxLevel": 1
-            }
-          ]
-        },
-        {
           "id": "General1217",
-          "displayName": "Igor",
+          "displayName": "Soprano",
           "color": "red",
           "type": "melee",
           "turnCount": 7,
@@ -713,21 +675,16 @@
           "displayName": "Esteban",
           "color": "green",
           "type": "melee",
-          "turnCount": 3,
+          "turnCount": 4,
           "power": {
             "startPower": 16
           },
-          "countPawns": 1,
+          "countPawns": 2,
           "moveCount": 2,
           "visualKey": "Aegis_officer_melee_green",
           "weaponKey": "sword",
           "requiredInfluencePoints": 2,
           "skills": [
-            {
-              "id": "increase-SP-by-attack-linked-when-preparing",
-              "initialLevel": 1,
-              "maxLevel": 1
-            },
             {
               "id": "increase-SP-by-attack-group-when-spawning",
               "initialLevel": 1,
@@ -736,28 +693,6 @@
             {
               "id": "increase-power-column-when-decrementing",
               "initialLevel": 1,
-              "maxLevel": 3
-            }
-          ]
-        },
-        {
-          "id": "Officer900",
-          "displayName": "Roman",
-          "color": "green",
-          "type": "melee",
-          "turnCount": 4,
-          "power": {
-            "startPower": 32
-          },
-          "countPawns": 3,
-          "moveCount": 2,
-          "visualKey": "Officer900",
-          "weaponKey": "spear",
-          "requiredInfluencePoints": 8,
-          "skills": [
-            {
-              "id": "defense-total-frontline",
-              "initialLevel": 2,
               "maxLevel": 3
             }
           ]
@@ -796,7 +731,8 @@
           "type": "ranged",
           "turnCount": 4,
           "power": {
-            "startPower": 35
+            "startPower": 6,
+            "powerBonusPerDecrement": 5
           },
           "countPawns": 3,
           "moveCount": 2,
@@ -806,50 +742,13 @@
           "skills": [
             {
               "id": "increase-enemy-elite-cooldown-on-hit",
-              "initialLevel": 1,
+              "initialLevel": 0,
               "maxLevel": 1
             },
             {
               "id": "piercing-arrows",
               "initialLevel": 1,
               "maxLevel": 1
-            },
-            {
-              "id": "sp-growth",
-              "initialLevel": 0,
-              "maxLevel": 2
-            }
-          ]
-        },
-        {
-          "id": "Officer3000",
-          "displayName": "David",
-          "color": "blue",
-          "type": "melee",
-          "turnCount": 4,
-          "power": {
-            "startPower": 14
-          },
-          "countPawns": 2,
-          "moveCount": 2,
-          "visualKey": "Officer3000",
-          "weaponKey": "spear",
-          "requiredInfluencePoints": 4,
-          "skills": [
-            {
-              "id": "increase-SP-by-attack-linked-when-preparing",
-              "initialLevel": 0,
-              "maxLevel": 1
-            },
-            {
-              "id": "increase-SP-by-attack-group-when-spawning",
-              "initialLevel": 1,
-              "maxLevel": 1
-            },
-            {
-              "id": "liaison-power-bonus",
-              "initialLevel": 0,
-              "maxLevel": 3
             }
           ]
         }
@@ -858,25 +757,30 @@
         {
           "id": "free-recruits",
           "initialLevel": 0,
-          "maxLevel": 2
+          "maxLevel": 3
         },
         {
           "id": "expand-pawn-capacity",
           "initialLevel": 0,
-          "maxLevel": 2
+          "maxLevel": 3
         },
         {
           "id": "defense-upgrade",
-          "initialLevel": 1,
+          "initialLevel": 0,
           "maxLevel": 2
         },
         {
           "id": "tactical-demolition",
-          "initialLevel": 1,
+          "initialLevel": 0,
           "maxLevel": 1
         },
         {
           "id": "destroy-defense-pawns",
+          "initialLevel": 0,
+          "maxLevel": 1
+        },
+        {
+          "id": "melee-attack-fusion",
           "initialLevel": 0,
           "maxLevel": 1
         }

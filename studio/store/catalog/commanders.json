@@ -168,41 +168,42 @@
       "commanderPawnDefinitionIds": [
         "Commander_429",
         "General987",
-        "Commander623",
         "General1217",
         "General3333"
       ],
       "officerPawnDefinitionIds": [
         "Officer_222",
         "Aegis_officer_1",
-        "Officer900",
         "Officer508",
-        "Officer1210",
-        "Officer3000"
+        "Officer1210"
       ],
       "movementsPerTurn": 3,
       "skills": [
         {
           "id": "free-recruits",
           "initialLevel": 0,
-          "maxLevel": 2
+          "maxLevel": 3
         },
         {
           "id": "expand-pawn-capacity",
-          "maxLevel": 2
+          "maxLevel": 3
         },
         {
           "id": "defense-upgrade",
-          "initialLevel": 1,
+          "initialLevel": 0,
           "maxLevel": 2
         },
         {
           "id": "tactical-demolition",
-          "initialLevel": 1,
+          "initialLevel": 0,
           "maxLevel": 1
         },
         {
           "id": "destroy-defense-pawns",
+          "maxLevel": 1
+        },
+        {
+          "id": "melee-attack-fusion",
           "maxLevel": 1
         }
       ],
