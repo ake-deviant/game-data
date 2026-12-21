@@ -128,26 +128,19 @@
     "description": "utilisé pour les tutoriels",
     "icon": "tuto",
     "baseStats": {
-      "pawnMax": 20,
-      "health": 15,
+      "pawnMax": 9,
+      "health": 10,
       "maxDefenseLevel": 2,
       "wallVisualSet": "default",
       "defensePowerPerLevel": 5,
       "pawnDefinitionIdByColor": {
-        "red": "Aegis-soldier-melee-red",
-        "blue": "Aegis-soldier-melee-blue",
-        "green": "Aegis-soldier-melee-green"
+        "red": "tutoriel-melee-red",
+        "blue": "tutoriel-ranged-blue",
+        "green": "tutoriel-melee-green"
       },
       "commanderPawnDefinitionIds": [],
       "officerPawnDefinitionIds": [],
-      "movementsPerTurn": 3,
-      "skills": [
-        {
-          "id": "melee-attack-fusion",
-          "initialLevel": 0,
-          "maxLevel": 1
-        }
-      ]
+      "movementsPerTurn": 3
     }
   },
   {

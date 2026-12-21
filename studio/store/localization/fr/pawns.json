@@ -48,5 +48,8 @@
   "pawns.commander.General987.name": "Igor",
   "pawns.commander.General377.name": "Général bleu de mêlée",
   "pawns.commander.General1217.name": "Soprano",
-  "pawns.commander.General3333.name": "Général rouge à distance"
+  "pawns.commander.General3333.name": "Général rouge à distance",
+  "pawns.soldier.tutoriel-melee-red.name": "rouge",
+  "pawns.soldier.tutoriel-melee-green.name": "vert",
+  "pawns.soldier.tutoriel-ranged-blue.name": "bleu"
 }
