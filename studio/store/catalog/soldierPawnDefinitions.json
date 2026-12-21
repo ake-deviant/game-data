@@ -126,5 +126,38 @@
     "nonePower": 2,
     "visualKey": "Pawn1002",
     "weaponKey": "spear"
+  },
+  {
+    "id": "tutoriel-melee-red",
+    "displayName": "tutoriel-melee-red",
+    "color": "red",
+    "type": "melee",
+    "turnCount": 1,
+    "power": 5,
+    "nonePower": 1,
+    "visualKey": "tutoriel-melee-red",
+    "weaponKey": "spear"
+  },
+  {
+    "id": "tutoriel-melee-green",
+    "displayName": "tutoriel-melee-green",
+    "color": "green",
+    "type": "melee",
+    "turnCount": 2,
+    "power": 6,
+    "nonePower": 2,
+    "visualKey": "tutoriel-melee-green",
+    "weaponKey": "sword"
+  },
+  {
+    "id": "tutoriel-ranged-blue",
+    "displayName": "tutoriel-ranged-blue",
+    "color": "blue",
+    "type": "ranged",
+    "turnCount": 1,
+    "power": 5,
+    "nonePower": 1,
+    "visualKey": "tutoriel-ranged-blue",
+    "weaponKey": "arrow"
   }
 ]

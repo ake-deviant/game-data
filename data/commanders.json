@@ -828,56 +828,52 @@
     "nameKey": "commanders.tutorial.name",
     "descriptionKey": "commanders.tutorial.description",
     "baseStats": {
-      "pawnMax": 20,
-      "health": 15,
+      "pawnMax": 9,
+      "health": 10,
       "maxDefenseLevel": 2,
       "wallVisualSet": "default",
       "defensePowerPerLevel": 5,
       "movementsPerTurn": 3,
       "soldierPawns": [
         {
-          "id": "Aegis-soldier-melee-red",
+          "id": "tutoriel-melee-red",
+          "displayName": "tutoriel-melee-red",
           "color": "red",
-          "type": "ranged",
-          "turnCount": 2,
-          "power": 8,
-          "nonePower": 2,
-          "visualKey": "Aegis_soldier_ranged_red",
-          "weaponKey": "arrow",
-          "displayNameKey": "pawns.soldier.Aegis-soldier-melee-red.name"
-        },
-        {
-          "id": "Aegis-soldier-melee-blue",
-          "color": "blue",
           "type": "melee",
-          "turnCount": 2,
-          "power": 10,
-          "nonePower": 2,
-          "visualKey": "Aegis_soldier_melee_blue",
-          "weaponKey": "short_iron_katana",
-          "displayNameKey": "pawns.soldier.Aegis-soldier-melee-blue.name"
+          "turnCount": 1,
+          "power": 5,
+          "nonePower": 1,
+          "visualKey": "tutoriel-melee-red",
+          "weaponKey": "spear",
+          "displayNameKey": "pawns.soldier.tutoriel-melee-red.name"
         },
         {
-          "id": "Aegis-soldier-melee-green",
+          "id": "tutoriel-ranged-blue",
+          "displayName": "tutoriel-ranged-blue",
+          "color": "blue",
+          "type": "ranged",
+          "turnCount": 1,
+          "power": 5,
+          "nonePower": 1,
+          "visualKey": "tutoriel-ranged-blue",
+          "weaponKey": "arrow",
+          "displayNameKey": "pawns.soldier.tutoriel-ranged-blue.name"
+        },
+        {
+          "id": "tutoriel-melee-green",
+          "displayName": "tutoriel-melee-green",
           "color": "green",
           "type": "melee",
           "turnCount": 2,
-          "power": 10,
+          "power": 6,
           "nonePower": 2,
-          "visualKey": "Aegis_soldier_melee_green",
-          "weaponKey": "wooden_spiked_club",
-          "displayNameKey": "pawns.soldier.Aegis-soldier-melee-green.name"
+          "visualKey": "tutoriel-melee-green",
+          "weaponKey": "sword",
+          "displayNameKey": "pawns.soldier.tutoriel-melee-green.name"
         }
       ],
       "commanderPawns": [],
-      "officerPawns": [],
-      "skills": [
-        {
-          "id": "melee-attack-fusion",
-          "initialLevel": 0,
-          "maxLevel": 1
-        }
-      ]
+      "officerPawns": []
     }
   }
 ]

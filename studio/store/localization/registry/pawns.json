@@ -198,5 +198,59 @@
   "pawns.commander.General3333.name": {
     "context": "Général · General3333",
     "variables": []
+  },
+  "pawns.soldier.tutoriel-melee-red.name": {
+    "context": "Soldat · tutoriel-melee-red",
+    "variables": [],
+    "states": {
+      "en": {
+        "reviewed": false,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      },
+      "fr": {
+        "reviewed": false,
+        "locked": true,
+        "origin": "manual",
+        "version": 1
+      }
+    }
+  },
+  "pawns.soldier.tutoriel-melee-green.name": {
+    "context": "Soldat · tutoriel-melee-green",
+    "variables": [],
+    "states": {
+      "en": {
+        "reviewed": false,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      },
+      "fr": {
+        "reviewed": false,
+        "locked": true,
+        "origin": "manual",
+        "version": 1
+      }
+    }
+  },
+  "pawns.soldier.tutoriel-ranged-blue.name": {
+    "context": "Soldat · tutoriel-ranged-blue",
+    "variables": [],
+    "states": {
+      "en": {
+        "reviewed": false,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      },
+      "fr": {
+        "reviewed": false,
+        "locked": true,
+        "origin": "manual",
+        "version": 1
+      }
+    }
   }
 }
