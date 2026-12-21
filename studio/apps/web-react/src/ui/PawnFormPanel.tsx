@@ -1,3 +1,5 @@
+import { pawnNameKey } from '@game-data/domain';
+import { ContentTranslations } from './translations/ContentTranslations';
 import { useState, useSyncExternalStore, type FormEvent } from 'react';
 import type { ReactNode } from 'react';
 import {
@@ -117,7 +119,7 @@ interface Props {
   editController: UpdatePawnDefinitionController;
   editPresenter: UpdatePawnDefinitionPresenter;
   onClose: () => void;
-  onSaved: () => void;
+  onSaved: (role: PawnRole, id: string, name: string) => void;
 }
 
 export function PawnFormPanel({
@@ -162,10 +164,10 @@ export function PawnFormPanel({
     e.preventDefault();
     if (mode === 'create') {
       await createController.submit(form);
-      if (createPresenter.getViewModel().status === 'success') onSaved();
+      if (createPresenter.getViewModel().status === 'success') onSaved(role, form.id, form.displayName);
     } else {
       await editController.submit(form);
-      if (editPresenter.getViewModel().status === 'success') onSaved();
+      if (editPresenter.getViewModel().status === 'success') onSaved(role, form.id, form.displayName);
     }
   };
 
@@ -264,6 +266,8 @@ export function PawnFormPanel({
                 />
               </Field>
             </div>
+            {initialItem && <ContentTranslations title={title}
+              fields={[{ key: pawnNameKey(initialItem.role, initialItem.id), label: 'Nom' }]} />}
             <Field label="Couleur" required>
               <div className="flex flex-wrap gap-1.5">
                 {colors.map((c) => (

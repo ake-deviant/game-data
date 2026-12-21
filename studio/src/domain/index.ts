@@ -31,3 +31,5 @@ export { GridPosition } from './value-objects/GridPosition.ts';
 export { PawnFootprint, type GridPawnRank } from './value-objects/PawnFootprint.ts';
 export { GridRuleError, type GridRuleCode } from './errors/GridRuleError.ts';
 export { buildPawnSkillsFromParams } from './services/BuildPawnSkills.ts';
+export * from './entities/TranslationCatalog.ts';
+export * from './services/ContentTranslationKeys.ts';

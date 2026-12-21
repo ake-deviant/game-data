@@ -1,0 +1,236 @@
+{
+  "controls.alreadyAssigned": {
+    "context": "Commandes et manettes · InputConfigController",
+    "variables": []
+  },
+  "controls.assignHelp": {
+    "context": "Commandes et manettes · InputConfigView",
+    "variables": []
+  },
+  "controls.bindingsHelp": {
+    "context": "Commandes et manettes · InputConfigView",
+    "variables": []
+  },
+  "controls.boardHelp": {
+    "context": "Commandes et manettes · InputConfigController",
+    "variables": []
+  },
+  "controls.cancelHelp": {
+    "context": "Commandes et manettes · InputConfigController",
+    "variables": []
+  },
+  "controls.cancelPrompt": {
+    "context": "Commandes et manettes · InputConfigScene",
+    "variables": []
+  },
+  "controls.change": {
+    "context": "Commandes et manettes · InputConfigScene, InputConfigView",
+    "variables": []
+  },
+  "controls.chooseStick": {
+    "context": "Commandes et manettes · InputConfigController",
+    "variables": []
+  },
+  "controls.closeHelp": {
+    "context": "Commandes et manettes · InputConfigView",
+    "variables": []
+  },
+  "controls.configure": {
+    "context": "Commandes et manettes · Menu",
+    "variables": []
+  },
+  "controls.confirm": {
+    "context": "Commandes et manettes · PlayerInputPanelView",
+    "variables": []
+  },
+  "controls.connect": {
+    "context": "Commandes et manettes · InputConfigController",
+    "variables": []
+  },
+  "controls.controller": {
+    "context": "Commandes et manettes · InputConfigScene, InputConfigController",
+    "variables": []
+  },
+  "controls.controllerName": {
+    "context": "Commandes et manettes · InputConfigController",
+    "variables": [
+      "name",
+      "number"
+    ]
+  },
+  "controls.current": {
+    "context": "Commandes et manettes · InputConfigScene",
+    "variables": []
+  },
+  "controls.devices": {
+    "context": "Commandes et manettes · InputConfigScene",
+    "variables": []
+  },
+  "controls.down": {
+    "context": "Commandes et manettes · InputConfigController",
+    "variables": []
+  },
+  "controls.endTurn": {
+    "context": "Commandes et manettes · InputConfigController",
+    "variables": []
+  },
+  "controls.endTurnHelp": {
+    "context": "Commandes et manettes · InputConfigController",
+    "variables": []
+  },
+  "controls.freeEither": {
+    "context": "Commandes et manettes · InputConfigController",
+    "variables": []
+  },
+  "controls.freeFirst": {
+    "context": "Commandes et manettes · InputConfigController",
+    "variables": []
+  },
+  "controls.keyboard": {
+    "context": "Commandes et manettes · InputConfigScene, InputConfigController, GamepadAssignmentView",
+    "variables": []
+  },
+  "controls.left": {
+    "context": "Commandes et manettes · InputConfigController",
+    "variables": []
+  },
+  "controls.moveHelp": {
+    "context": "Commandes et manettes · InputConfigController",
+    "variables": []
+  },
+  "controls.navigation": {
+    "context": "Commandes et manettes · InputConfigController",
+    "variables": []
+  },
+  "controls.none": {
+    "context": "Commandes et manettes · InputConfigScene",
+    "variables": []
+  },
+  "controls.numpad": {
+    "context": "Commandes et manettes · InputConfigController",
+    "variables": [
+      "digit"
+    ]
+  },
+  "controls.openTacticalPanel": {
+    "context": "Commandes et manettes · InputConfigController",
+    "variables": []
+  },
+  "controls.pause": {
+    "context": "Commandes et manettes · InputConfigController",
+    "variables": []
+  },
+  "controls.pauseHelp": {
+    "context": "Commandes et manettes · InputConfigController",
+    "variables": []
+  },
+  "controls.playerOne": {
+    "context": "Commandes et manettes · InputConfigScene, InputConfigController",
+    "variables": []
+  },
+  "controls.playerOneBottom": {
+    "context": "Commandes et manettes · InputConfigScene",
+    "variables": []
+  },
+  "controls.playerTwo": {
+    "context": "Commandes et manettes · InputConfigScene, InputConfigController",
+    "variables": []
+  },
+  "controls.playerTwoTop": {
+    "context": "Commandes et manettes · InputConfigScene",
+    "variables": []
+  },
+  "controls.pressButton": {
+    "context": "Commandes et manettes · InputConfigController",
+    "variables": []
+  },
+  "controls.pressDirection": {
+    "context": "Commandes et manettes · InputConfigController",
+    "variables": [
+      "current",
+      "direction",
+      "total"
+    ]
+  },
+  "controls.pressKey": {
+    "context": "Commandes et manettes · InputConfigScene, InputConfigController",
+    "variables": []
+  },
+  "controls.recruit": {
+    "context": "Commandes et manettes · InputConfigController",
+    "variables": []
+  },
+  "controls.recruitHelp": {
+    "context": "Commandes et manettes · InputConfigController",
+    "variables": []
+  },
+  "controls.reset": {
+    "context": "Commandes et manettes · InputConfigScene, InputConfigView",
+    "variables": []
+  },
+  "controls.restoreHelp": {
+    "context": "Commandes et manettes · InputConfigView",
+    "variables": []
+  },
+  "controls.restored": {
+    "context": "Commandes et manettes · InputConfigController",
+    "variables": []
+  },
+  "controls.returnHelp": {
+    "context": "Commandes et manettes · InputConfigView",
+    "variables": []
+  },
+  "controls.right": {
+    "context": "Commandes et manettes · InputConfigController",
+    "variables": []
+  },
+  "controls.select": {
+    "context": "Commandes et manettes · InputConfigController",
+    "variables": []
+  },
+  "controls.selectHelp": {
+    "context": "Commandes et manettes · InputConfigController",
+    "variables": []
+  },
+  "controls.selectToStart": {
+    "context": "Commandes et manettes · Panel",
+    "variables": []
+  },
+  "controls.shared": {
+    "context": "Commandes et manettes · InputConfigController",
+    "variables": [
+      "actions"
+    ]
+  },
+  "controls.show": {
+    "context": "Commandes et manettes · InputConfigView",
+    "variables": []
+  },
+  "controls.swapped": {
+    "context": "Commandes et manettes · InputConfigController",
+    "variables": [
+      "action",
+      "others"
+    ]
+  },
+  "controls.tacticalHelp": {
+    "context": "Commandes et manettes · InputConfigController",
+    "variables": []
+  },
+  "controls.title": {
+    "context": "Commandes et manettes · InputConfigScene, InputConfigView",
+    "variables": []
+  },
+  "controls.toggleBoard": {
+    "context": "Commandes et manettes · InputConfigController",
+    "variables": []
+  },
+  "controls.unassigned": {
+    "context": "Commandes et manettes · InputConfigScene",
+    "variables": []
+  },
+  "controls.up": {
+    "context": "Commandes et manettes · InputConfigController",
+    "variables": []
+  }
+}

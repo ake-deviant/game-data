@@ -1,0 +1,23 @@
+{
+  "audio.change": "Changer",
+  "audio.effects": "Effets sonores (SFX)",
+  "audio.effectsHelp": "Activer ou couper les effets sonores du jeu et des menus.",
+  "audio.effectsOff": "Désactivés",
+  "audio.effectsOn": "Activés",
+  "audio.effectsVolumeHelp": "Gauche et droite règlent le volume des effets sonores.",
+  "audio.inPlaylist": "Dans la liste",
+  "audio.listen": "Écouter",
+  "audio.music": "Musique de fond",
+  "audio.musicOff": "Désactivée",
+  "audio.musicOn": "Activée",
+  "audio.musicVolumeHelp": "Gauche et droite règlent le volume de la musique et de la préécoute.",
+  "audio.muteHelp": "Couper la musique de fond conserve la sélection des morceaux.",
+  "audio.playlistHelp": "Choisir et écouter les musiques de fond.",
+  "audio.preview": "Préécoute",
+  "audio.previewHelp": "Écouter ou arrêter ce morceau sans modifier la liste de lecture.",
+  "audio.stop": "Arrêter",
+  "audio.subtitle": "Musique de fond, effets sonores et liste de lecture",
+  "audio.title": "Audio",
+  "audio.track": "Morceau",
+  "audio.trackHelp": "Inclure ce morceau dans la liste de lecture ou l’en retirer."
+}

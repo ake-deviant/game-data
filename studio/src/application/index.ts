@@ -102,3 +102,6 @@ export { CheckAudioServer } from './use-cases/CheckAudioServer.ts';
 export { ListAudioLanguages } from './use-cases/ListAudioLanguages.ts';
 export { ListAudioVoices } from './use-cases/ListAudioVoices.ts';
 export { GenerateSpeech } from './use-cases/GenerateSpeech.ts';
+export * from './ports/TranslationRepository.ts';
+export { ManageTranslations } from './use-cases/ManageTranslations.ts';
+export * from './use-cases/CompileTranslations.ts';

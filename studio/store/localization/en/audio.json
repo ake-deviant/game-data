@@ -1,0 +1,23 @@
+{
+  "audio.change": "Change",
+  "audio.effects": "Sound effects (SFX)",
+  "audio.effectsHelp": "Turn game and menu sound effects on or off.",
+  "audio.effectsOff": "Off",
+  "audio.effectsOn": "On",
+  "audio.effectsVolumeHelp": "Use left and right to adjust the sound effects volume.",
+  "audio.inPlaylist": "In playlist",
+  "audio.listen": "Listen",
+  "audio.music": "Background music",
+  "audio.musicOff": "Off",
+  "audio.musicOn": "On",
+  "audio.musicVolumeHelp": "Use left and right to adjust the music and preview volume.",
+  "audio.muteHelp": "Turning off background music keeps your track selection.",
+  "audio.playlistHelp": "Choose and preview background music.",
+  "audio.preview": "Preview",
+  "audio.previewHelp": "Play or stop this track without changing the playlist.",
+  "audio.stop": "Stop",
+  "audio.subtitle": "Background music, sound effects and playlist",
+  "audio.title": "Audio",
+  "audio.track": "Track",
+  "audio.trackHelp": "Add this track to the playlist or remove it."
+}

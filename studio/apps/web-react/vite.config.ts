@@ -1,3 +1,6 @@
+import { translationsPlugin } from './vite/translationsPlugin.ts';
+import { ManageTranslations } from '@game-data/application';
+import { JsonTranslationRepository } from '@game-data/infrastructure';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
@@ -64,6 +67,11 @@ const productionCommanderCatalogPath = fileURLToPath(
   new URL('../../../data/commanders.json', import.meta.url),
 );
 const skillCatalog = new JsonSkillCatalogRepository(fileURLToPath(new URL('../../../data/skills.json', import.meta.url)));
+const translations = new ManageTranslations(
+  new JsonTranslationRepository(fileURLToPath(new URL('../../store/localization', import.meta.url))),
+  skillCatalog,
+  { commanders: repository, pawns: { soldier: soldierRepo, officer: officerPawnRepo, commander: commanderPawnRepo } },
+);
 const productionCommanders = new JsonProductionCommanderCatalogRepository(productionCommanderCatalogPath);
 const skillCatalogHandler = new SkillCatalogApiHandler(skillCatalog, async (id, maximum) => {
   const [pawns, commanders, production] = await Promise.all([
@@ -108,7 +116,7 @@ const gameStatsTarget = process.env['GAME_STATS_SERVER_URL'] ?? 'http://localhos
 const audioAiTarget = process.env['AUDIO_AI_SERVER_URL'] ?? 'http://127.0.0.1:8000';
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), commanderCatalogApiPlugin(handler, pawnHandler, pawnApiHandler, wallVisualSetHandler, publishHandler, savedGridHandler, skillCatalogHandler)],
+  plugins: [react(), tailwindcss(), translationsPlugin(translations), commanderCatalogApiPlugin(handler, pawnHandler, pawnApiHandler, wallVisualSetHandler, publishHandler, savedGridHandler, skillCatalogHandler, translations)],
   server: {
     host: '127.0.0.1',
     port: 5174,

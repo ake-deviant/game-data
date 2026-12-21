@@ -1,0 +1,202 @@
+{
+  "pawns.commander.Aegis-commander-blue.name": {
+    "context": "Général · Aegis-commander-blue · Knight blue",
+    "variables": []
+  },
+  "pawns.commander.Aegis-commander-ranged-blue.name": {
+    "context": "Général · Aegis-commander-ranged-blue · Arrow blue",
+    "variables": []
+  },
+  "pawns.commander.Aegis-commander-red.name": {
+    "context": "Général · Aegis-commander-red · Elephant Red",
+    "variables": []
+  },
+  "pawns.commander.Commander_101.name": {
+    "context": "Général · Commander_101 · Garde d'élite",
+    "variables": []
+  },
+  "pawns.commander.arrow-red-girl.name": {
+    "context": "Général · arrow-red-girl · Archer rouge",
+    "variables": []
+  },
+  "pawns.commander.commander-1-1.name": {
+    "context": "Général · commander-1-1 · Berseker Vert",
+    "variables": []
+  },
+  "pawns.officer.Aegis_officer_2.name": {
+    "context": "Officier · Aegis_officer_2 · Archer bleu",
+    "variables": []
+  },
+  "pawns.officer.Aegis_officer_3.name": {
+    "context": "Officier · Aegis_officer_3 · Archer vert",
+    "variables": []
+  },
+  "pawns.officer.Aegis_officer_4.name": {
+    "context": "Officier · Aegis_officer_4 · savant rouge",
+    "variables": []
+  },
+  "pawns.officer.Officer_202.name": {
+    "context": "Officier · Officer_202 · Archer rapide",
+    "variables": []
+  },
+  "pawns.officer.Officer_421.name": {
+    "context": "Officier · Officer_421 · Knight blue",
+    "variables": []
+  },
+  "pawns.officer.red-arrow-girl.name": {
+    "context": "Officier · red-arrow-girl · archer rouge",
+    "variables": []
+  },
+  "pawns.officer.sentinel-guard-officer.name": {
+    "context": "Officier · sentinel-guard-officer · Garde d'Élite",
+    "variables": []
+  },
+  "pawns.officer.sentinel-longbow-officer.name": {
+    "context": "Officier · sentinel-longbow-officer · Longbow",
+    "variables": []
+  },
+  "pawns.soldier.Commander_121.name": {
+    "context": "Soldat · Commander_121 · Garde d'élite",
+    "variables": []
+  },
+  "pawns.soldier.Pawn1000.name": {
+    "context": "Soldat · Pawn1000 · arrow blue",
+    "variables": []
+  },
+  "pawns.soldier.Pawn1001.name": {
+    "context": "Soldat · Pawn1001 · soldier green",
+    "variables": []
+  },
+  "pawns.soldier.Pawn1002.name": {
+    "context": "Soldat · Pawn1002 · spearer red",
+    "variables": []
+  },
+  "pawns.soldier.SJ-melee-blue.name": {
+    "context": "Soldat · SJ-melee-blue · lancier bleu",
+    "variables": []
+  },
+  "pawns.soldier.SJ_arrow_red.name": {
+    "context": "Soldat · SJ_arrow_red · archer rouge",
+    "variables": []
+  },
+  "pawns.soldier.SJ_melee_green.name": {
+    "context": "Soldat · SJ_melee_green · épéiste vert",
+    "variables": []
+  },
+  "pawns.soldier.Aegis-soldier-melee-green.name": {
+    "context": "Soldat · Aegis-soldier-melee-green",
+    "variables": []
+  },
+  "pawns.soldier.Aegis-soldier-melee-red.name": {
+    "context": "Soldat · Aegis-soldier-melee-red",
+    "variables": []
+  },
+  "pawns.soldier.Aegis-soldier-melee-blue.name": {
+    "context": "Soldat · Aegis-soldier-melee-blue",
+    "variables": []
+  },
+  "pawns.soldier.Aegis-soldier-ranged-red.name": {
+    "context": "Soldat · Aegis-soldier-ranged-red",
+    "variables": []
+  },
+  "pawns.soldier.Erwan_soldier_ranged_blue.name": {
+    "context": "Soldat · Erwan_soldier_ranged_blue",
+    "variables": []
+  },
+  "pawns.officer.officer-1-4.name": {
+    "context": "Officier · officer-1-4 · Hercule",
+    "variables": []
+  },
+  "pawns.officer.officer-1-3.name": {
+    "context": "Officier · officer-1-3 · Robin des bois",
+    "variables": []
+  },
+  "pawns.officer.Aegis_officer_1.name": {
+    "context": "Officier · Aegis_officer_1 · Esteban",
+    "variables": []
+  },
+  "pawns.officer.Officer_242.name": {
+    "context": "Officier · Officer_242 · Brad",
+    "variables": []
+  },
+  "pawns.officer.Officer_425.name": {
+    "context": "Officier · Officer_425 · Soprano",
+    "variables": []
+  },
+  "pawns.officer.Officer_701.name": {
+    "context": "Officier · Officer_701 · Kaelan",
+    "variables": []
+  },
+  "pawns.officer.Officer_222.name": {
+    "context": "Officier · Officer_222 · Nala",
+    "variables": []
+  },
+  "pawns.officer.Officer140.name": {
+    "context": "Officier · Officer140 · Clint",
+    "variables": []
+  },
+  "pawns.officer.Officer277.name": {
+    "context": "Officier · Officer277 · Stephan",
+    "variables": []
+  },
+  "pawns.officer.Officer900.name": {
+    "context": "Officier · Officer900 · Roman",
+    "variables": []
+  },
+  "pawns.officer.Officer508.name": {
+    "context": "Officier · Officer508 · Samia",
+    "variables": []
+  },
+  "pawns.officer.Officer1210.name": {
+    "context": "Officier · Officer1210 · Sybille",
+    "variables": []
+  },
+  "pawns.officer.Officer3000.name": {
+    "context": "Officier · Officer3000 · David",
+    "variables": []
+  },
+  "pawns.commander.Commander_DFR.name": {
+    "context": "Général · Commander_DFR · Maximus",
+    "variables": []
+  },
+  "pawns.commander.SJ_Gregory.name": {
+    "context": "Général · SJ_Gregory · Gregory",
+    "variables": []
+  },
+  "pawns.commander.Commander_755.name": {
+    "context": "Général · Commander_755 · Safia",
+    "variables": []
+  },
+  "pawns.commander.Commander_429.name": {
+    "context": "Général · Commander_429 · Daryl",
+    "variables": []
+  },
+  "pawns.commander.Commander_155.name": {
+    "context": "Général · Commander_155 · Cyprien",
+    "variables": []
+  },
+  "pawns.commander.Commander580.name": {
+    "context": "Général · Commander580 · Ryuzo",
+    "variables": []
+  },
+  "pawns.commander.Commander623.name": {
+    "context": "Général · Commander623 · Aberto",
+    "variables": []
+  },
+  "pawns.commander.General987.name": {
+    "context": "Général · General987 · Igor",
+    "variables": []
+  },
+  "pawns.commander.General377.name": {
+    "context": "Général · General377",
+    "variables": []
+  },
+  "pawns.commander.General1217.name": {
+    "context": "Général · General1217 · Soprano",
+    "variables": []
+  },
+  "pawns.commander.General3333.name": {
+    "context": "Général · General3333",
+    "variables": []
+  }
+}

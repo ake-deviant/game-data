@@ -1,0 +1,34 @@
+{
+  "errors.invalidMatch": {
+    "context": "Partie en ligne · OnlineCommanderSelectionOrchestrator",
+    "variables": []
+  },
+  "errors.loadPuzzles": {
+    "context": "Puzzles · MenuController",
+    "variables": []
+  },
+  "errors.loadSavedGames": {
+    "context": "Sauvegardes · MenuController",
+    "variables": []
+  },
+  "errors.loginRequired": {
+    "context": "Partie en ligne · WaitingRoomOrchestrator",
+    "variables": []
+  },
+  "errors.notParticipant": {
+    "context": "Partie en ligne · WaitingRoomOrchestrator",
+    "variables": []
+  },
+  "errors.online": {
+    "context": "Partie en ligne · OnlineCommanderSelectionController, WaitingRoomViewController",
+    "variables": []
+  },
+  "errors.puzzlesUnavailable": {
+    "context": "Puzzles · MenuController",
+    "variables": []
+  },
+  "errors.savedGamesUnavailable": {
+    "context": "Sauvegardes · MenuController",
+    "variables": []
+  }
+}

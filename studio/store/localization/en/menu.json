@@ -1,0 +1,10 @@
+{
+  "menu.botVsBot": "Bot vs. bot",
+  "menu.configuration": "Configuration",
+  "menu.localGame": "Local game",
+  "menu.onlineGame": "Online game",
+  "menu.puzzle": "Puzzle",
+  "menu.quit": "Quit",
+  "menu.resume": "Resume",
+  "menu.vsBot": "Play against a bot"
+}

@@ -1,0 +1,16 @@
+{
+  "multiplayer.chooseUser": "Choisir un utilisateur",
+  "multiplayer.connected": "Adversaire connecté !",
+  "multiplayer.disconnected": "Non connecté",
+  "multiplayer.found": "Adversaire trouvé !",
+  "multiplayer.login": "Se connecter",
+  "multiplayer.logout": "Se déconnecter",
+  "multiplayer.noOpponent": "Adversaire : —",
+  "multiplayer.opponent": "Adversaire : {name}",
+  "multiplayer.ready": "Prêt ! Lancement de la partie…",
+  "multiplayer.searching": "Recherche d’un adversaire…",
+  "multiplayer.selectCommander": "Veuillez sélectionner un commandant.",
+  "multiplayer.self": "Vous : {name}",
+  "multiplayer.waitingForMatch": "En attente d’un adversaire…",
+  "multiplayer.waitingForOpponent": "En attente de l’adversaire…"
+}

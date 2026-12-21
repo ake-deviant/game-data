@@ -1,0 +1,167 @@
+{
+  "phases.actions": {
+    "context": "Phases et tours · CitadelHudRenderer, GameHudView",
+    "variables": []
+  },
+  "phases.attack": {
+    "context": "Phases et tours · PhaseAnnouncerConfig, CitadelHudRenderer",
+    "variables": []
+  },
+  "phases.byUnit": {
+    "context": "Phases et tours · CitadelHudRenderer",
+    "variables": []
+  },
+  "phases.countdown": {
+    "context": "Phases et tours · EndTurnButton",
+    "variables": [
+      "remainingSeconds"
+    ]
+  },
+  "phases.decrement": {
+    "context": "Phases et tours · CitadelHudRenderer, GameHudView",
+    "variables": []
+  },
+  "phases.deployment": {
+    "context": "Phases et tours · CitadelHudRenderer, GameHudView",
+    "variables": []
+  },
+  "phases.done": {
+    "context": "Phases et tours · CitadelHudRenderer, GameHudView",
+    "variables": []
+  },
+  "phases.doneFeminine": {
+    "context": "Phases et tours · CitadelHudRenderer",
+    "variables": []
+  },
+  "phases.doneFemininePlural": {
+    "context": "Phases et tours · CitadelHudRenderer",
+    "variables": []
+  },
+  "phases.donePlural": {
+    "context": "Phases et tours · CitadelHudRenderer",
+    "variables": []
+  },
+  "phases.endTurn": {
+    "context": "Phases et tours · EndTurnButton",
+    "variables": []
+  },
+  "phases.executingAttack": {
+    "context": "Phases et tours · AttackPhaseConfig, CitadelHudRenderer, GameHudView",
+    "variables": []
+  },
+  "phases.gainIp": {
+    "context": "Phases et tours · GameHudView",
+    "variables": []
+  },
+  "phases.ipSummary": {
+    "context": "Phases et tours · CitadelHudRenderer",
+    "variables": []
+  },
+  "phases.linkSynergy": {
+    "context": "Phases et tours · CitadelHudRenderer, GameHudView",
+    "variables": []
+  },
+  "phases.melee": {
+    "context": "Phases et tours · CitadelHudRenderer",
+    "variables": []
+  },
+  "phases.meleeAttack": {
+    "context": "Phases et tours · GameHudView",
+    "variables": []
+  },
+  "phases.movements": {
+    "context": "Phases et tours · CitadelHudRenderer, UI_PhaseAnnouncer, GameHudView",
+    "variables": []
+  },
+  "phases.movesCompleted": {
+    "context": "Phases et tours · MovesCompletedPhaseConfig, CitadelHudRenderer, UI_PhaseAnnouncer, PhaseAnnouncerConfig",
+    "variables": []
+  },
+  "phases.newTurn": {
+    "context": "Phases et tours · NewTurnPhaseConfig, CitadelHudRenderer, GameHudView",
+    "variables": []
+  },
+  "phases.pastFeminine": {
+    "context": "Phases et tours · CitadelHudRenderer",
+    "variables": []
+  },
+  "phases.pastPlural": {
+    "context": "Phases et tours · CitadelHudRenderer",
+    "variables": []
+  },
+  "phases.pending": {
+    "context": "Phases et tours · EndTurnButton",
+    "variables": []
+  },
+  "phases.prepare": {
+    "context": "Phases et tours · PhaseAnnouncerConfig",
+    "variables": []
+  },
+  "phases.preparingAttack": {
+    "context": "Phases et tours · SetupAttackPhaseConfig, CitadelHudRenderer, GameHudView",
+    "variables": []
+  },
+  "phases.ranged": {
+    "context": "Phases et tours · CitadelHudRenderer",
+    "variables": []
+  },
+  "phases.rangedAttack": {
+    "context": "Phases et tours · GameHudView",
+    "variables": []
+  },
+  "phases.recordedActions": {
+    "context": "Phases et tours · CitadelHudRenderer",
+    "variables": []
+  },
+  "phases.replay": {
+    "context": "Phases et tours · ReplayPhaseConfig, ReplayPhaseConfig_Fast, ReplayPhaseConfig_Slow, CitadelHudRenderer, GameHudView",
+    "variables": []
+  },
+  "phases.reveal": {
+    "context": "Phases et tours · PhaseAnnouncerConfig",
+    "variables": []
+  },
+  "phases.setup": {
+    "context": "Phases et tours · CitadelHudRenderer",
+    "variables": []
+  },
+  "phases.turn": {
+    "context": "Phases et tours · GameHudPanel, UI_PhaseAnnouncer",
+    "variables": []
+  },
+  "phases.turnNumber": {
+    "context": "Phases et tours · PhaseAnnouncerConfig",
+    "variables": [
+      "number"
+    ]
+  },
+  "phases.turnSetup": {
+    "context": "Phases et tours · CitadelHudRenderer",
+    "variables": []
+  },
+  "phases.unknown": {
+    "context": "Phases et tours · GameHudView",
+    "variables": []
+  },
+  "phases.upcoming": {
+    "context": "Phases et tours · CitadelHudRenderer",
+    "variables": []
+  },
+  "phases.waiting": {
+    "context": "Phases et tours · CitadelHudRenderer",
+    "variables": []
+  },
+  "phases.waitingForPlayers": {
+    "context": "Phases et tours · GameHudView",
+    "variables": [
+      "players"
+    ]
+  },
+  "phases.wave": {
+    "context": "Phases et tours · CitadelHudRenderer, GameHudView",
+    "variables": [
+      "wave",
+      "waveCount"
+    ]
+  }
+}

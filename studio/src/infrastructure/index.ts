@@ -9,3 +9,5 @@ export { JsonProductionCommanderCatalogRepository } from './json/JsonProductionC
 export { GitProductionGameDataProposalGateway } from './git/GitProductionGameDataProposalGateway.ts';
 export { CryptoPlacementIdGenerator } from './browser/CryptoPlacementIdGenerator.ts';
 export { JsonSavedGridRepository } from './json/JsonSavedGridRepository.ts';
+export { JsonTranslationRepository } from './json/JsonTranslationRepository.ts';
+export { JsonTranslationExporter } from './json/JsonTranslationExporter.ts';

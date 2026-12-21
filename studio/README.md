@@ -10,7 +10,9 @@ Nouveau socle isolé pendant la migration de l'éditeur existant.
 - `src/presentation` : modèles de vue et contrôleurs sans React.
 - `apps/web-react` : adaptateur React et composition des couches.
 
-Les données existantes et les JSON de production ne sont pas connectés au nouveau socle.
+## Traductions
+
+Consulter le [guide des traductions](../data/locales/README.md) pour corriger un texte, ajouter une langue, confier un lot à un agent et préparer un export. Le [catalogue de travail](store/localization/) est organisé par domaine et par langue. L’enregistrement dans le Studio conserve les brouillons séparément des fichiers distribués.
 
 ## Commandes
 

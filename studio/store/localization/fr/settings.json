@@ -1,0 +1,14 @@
+{
+  "settings.botOpponent": "Bot adverse : {name}",
+  "settings.controlsHelp": "Configurer les touches et les manettes.",
+  "settings.gameOptions": "Choisissez vos options de partie",
+  "settings.independent": "Indépendant",
+  "settings.level": "Niveau {level}",
+  "settings.normal": "Normal",
+  "settings.off": "Désactivé",
+  "settings.on": "Activé",
+  "settings.shared": "Partagé",
+  "settings.slow": "Lent",
+  "settings.speed": "Vitesse",
+  "settings.title": "Options"
+}

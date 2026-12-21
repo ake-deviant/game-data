@@ -1,0 +1,16 @@
+{
+  "multiplayer.chooseUser": "Choose a user",
+  "multiplayer.connected": "Opponent connected!",
+  "multiplayer.disconnected": "Not connected",
+  "multiplayer.found": "Opponent found!",
+  "multiplayer.login": "Log in",
+  "multiplayer.logout": "Log out",
+  "multiplayer.noOpponent": "Opponent: —",
+  "multiplayer.opponent": "Opponent: {name}",
+  "multiplayer.ready": "Ready! Starting the game…",
+  "multiplayer.searching": "Searching for an opponent…",
+  "multiplayer.selectCommander": "Please select a commander.",
+  "multiplayer.self": "You: {name}",
+  "multiplayer.waitingForMatch": "Waiting for an opponent…",
+  "multiplayer.waitingForOpponent": "Waiting for your opponent…"
+}

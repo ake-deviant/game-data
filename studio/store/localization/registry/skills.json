@@ -1,0 +1,204 @@
+{
+  "skills.anti-charge.description": {
+    "context": "Pion · anti-charge · Description",
+    "variables": []
+  },
+  "skills.anti-charge.name": {
+    "context": "Pion · anti-charge · Nom",
+    "variables": []
+  },
+  "skills.defense-total-frontline.description": {
+    "context": "Pion · defense-total-frontline · Description",
+    "variables": []
+  },
+  "skills.defense-total-frontline.name": {
+    "context": "Pion · defense-total-frontline · Nom",
+    "variables": []
+  },
+  "skills.defense-upgrade.description": {
+    "context": "Joueur · defense-upgrade · Description",
+    "variables": []
+  },
+  "skills.defense-upgrade.level.description": {
+    "context": "Joueur · defense-upgrade · Niveau 2",
+    "variables": [
+      "maxDefenseLevelBonus"
+    ]
+  },
+  "skills.defense-upgrade.name": {
+    "context": "Joueur · defense-upgrade · Nom",
+    "variables": []
+  },
+  "skills.defense-upgrade.power.description": {
+    "context": "Joueur · defense-upgrade · Niveau 1",
+    "variables": [
+      "defensePowerPerLevelBonus"
+    ]
+  },
+  "skills.destroy-defense-pawns.description": {
+    "context": "Joueur · destroy-defense-pawns · Description",
+    "variables": [
+      "freeWallDestructs"
+    ]
+  },
+  "skills.destroy-defense-pawns.name": {
+    "context": "Joueur · destroy-defense-pawns · Nom",
+    "variables": []
+  },
+  "skills.effectUnavailable": {
+    "context": "Compétences · Interface · SkillTextResolver",
+    "variables": []
+  },
+  "skills.expand-pawn-capacity.description": {
+    "context": "Joueur · expand-pawn-capacity · Description",
+    "variables": [
+      "extraPawnSlots"
+    ]
+  },
+  "skills.expand-pawn-capacity.name": {
+    "context": "Joueur · expand-pawn-capacity · Nom",
+    "variables": []
+  },
+  "skills.free-recruits.description": {
+    "context": "Joueur · free-recruits · Description",
+    "variables": [
+      "freeRecruitThresholdReduction"
+    ]
+  },
+  "skills.free-recruits.name": {
+    "context": "Joueur · free-recruits · Nom",
+    "variables": []
+  },
+  "skills.gain-FWD-on-decrement.description": {
+    "context": "Pion · gain-FWD-on-decrement · Description",
+    "variables": [
+      "freeWallDestructsOnDecrement"
+    ]
+  },
+  "skills.gain-FWD-on-decrement.name": {
+    "context": "Pion · gain-FWD-on-decrement · Nom",
+    "variables": []
+  },
+  "skills.heavy-charge.description": {
+    "context": "Pion · heavy-charge · Description",
+    "variables": [
+      "percent"
+    ]
+  },
+  "skills.heavy-charge.name": {
+    "context": "Pion · heavy-charge · Nom",
+    "variables": []
+  },
+  "skills.increase-SP-by-attack-group-when-spawning.description": {
+    "context": "Pion · increase-SP-by-attack-group-when-spawning · Description",
+    "variables": [
+      "spBonusPerAttackPawn"
+    ]
+  },
+  "skills.increase-SP-by-attack-group-when-spawning.name": {
+    "context": "Pion · increase-SP-by-attack-group-when-spawning · Nom",
+    "variables": []
+  },
+  "skills.increase-SP-by-attack-linked-when-preparing.description": {
+    "context": "Pion · increase-SP-by-attack-linked-when-preparing · Description",
+    "variables": [
+      "spBonusPerLiaison"
+    ]
+  },
+  "skills.increase-SP-by-attack-linked-when-preparing.name": {
+    "context": "Pion · increase-SP-by-attack-linked-when-preparing · Nom",
+    "variables": []
+  },
+  "skills.increase-enemy-elite-cooldown-on-hit.description": {
+    "context": "Pion · increase-enemy-elite-cooldown-on-hit · Description",
+    "variables": []
+  },
+  "skills.increase-enemy-elite-cooldown-on-hit.name": {
+    "context": "Pion · increase-enemy-elite-cooldown-on-hit · Nom",
+    "variables": []
+  },
+  "skills.increase-power-column-when-decrementing.description": {
+    "context": "Pion · increase-power-column-when-decrementing · Description",
+    "variables": [
+      "columnPowerBonusPerDecrement"
+    ]
+  },
+  "skills.increase-power-column-when-decrementing.name": {
+    "context": "Pion · increase-power-column-when-decrementing · Nom",
+    "variables": []
+  },
+  "skills.liaison-power-bonus.description": {
+    "context": "Pion · liaison-power-bonus · Description",
+    "variables": [
+      "liaisonBonusPercent"
+    ]
+  },
+  "skills.liaison-power-bonus.name": {
+    "context": "Pion · liaison-power-bonus · Nom",
+    "variables": []
+  },
+  "skills.melee-attack-fusion.description": {
+    "context": "Joueur · melee-attack-fusion · Description",
+    "variables": []
+  },
+  "skills.melee-attack-fusion.name": {
+    "context": "Joueur · melee-attack-fusion · Nom",
+    "variables": []
+  },
+  "skills.penetrating-charge.description": {
+    "context": "Pion · penetrating-charge · Description",
+    "variables": [
+      "percent"
+    ]
+  },
+  "skills.penetrating-charge.name": {
+    "context": "Pion · penetrating-charge · Nom",
+    "variables": []
+  },
+  "skills.piercing-arrows.description": {
+    "context": "Pion · piercing-arrows · Description",
+    "variables": []
+  },
+  "skills.piercing-arrows.name": {
+    "context": "Pion · piercing-arrows · Nom",
+    "variables": []
+  },
+  "skills.power-growth.description": {
+    "context": "Ancienne compétence · hors skills.json",
+    "variables": [
+      "powerBonusPerDecrement"
+    ]
+  },
+  "skills.power-growth.name": {
+    "context": "Ancienne compétence · hors skills.json",
+    "variables": []
+  },
+  "skills.sp-growth.description": {
+    "context": "Pion · sp-growth · Description",
+    "variables": [
+      "spGrowthBonus"
+    ]
+  },
+  "skills.sp-growth.name": {
+    "context": "Pion · sp-growth · Nom",
+    "variables": []
+  },
+  "skills.tactical-demolition.description": {
+    "context": "Joueur · tactical-demolition · Description",
+    "variables": []
+  },
+  "skills.tactical-demolition.name": {
+    "context": "Joueur · tactical-demolition · Nom",
+    "variables": []
+  },
+  "skills.targeted-shot.description": {
+    "context": "Pion · targeted-shot · Description",
+    "variables": [
+      "percent"
+    ]
+  },
+  "skills.targeted-shot.name": {
+    "context": "Pion · targeted-shot · Nom",
+    "variables": []
+  }
+}

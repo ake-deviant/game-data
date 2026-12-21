@@ -1,0 +1,38 @@
+{
+  "common.back": {
+    "context": "Commandes et manettes / Menu et options / Partie en ligne · InputConfigScene, OptionsView, Lobby",
+    "variables": []
+  },
+  "common.cancel": {
+    "context": "Commandes et manettes / Partie en ligne · InputConfigController, WaitingRoom",
+    "variables": []
+  },
+  "common.confirm": {
+    "context": "Audio / Menu et options / Options de partie et bots · AudioConfigView, Menu, CommanderSelection",
+    "variables": []
+  },
+  "common.inProgress": {
+    "context": "Phases et tours / Puzzles · CitadelHudRenderer, GameHudView, PuzzleProgressPanelView",
+    "variables": []
+  },
+  "common.loading": {
+    "context": "Compte et connexion · Menu",
+    "variables": []
+  },
+  "common.no": {
+    "context": "Audio · AudioTrackRowView",
+    "variables": []
+  },
+  "common.retry": {
+    "context": "Puzzles · GameScene",
+    "variables": []
+  },
+  "common.start": {
+    "context": "Partie en ligne · Lobby",
+    "variables": []
+  },
+  "common.yes": {
+    "context": "Audio · AudioTrackRowView",
+    "variables": []
+  }
+}

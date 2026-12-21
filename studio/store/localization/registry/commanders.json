@@ -1,0 +1,116 @@
+{
+  "commanders.actionsPerTurn": {
+    "context": "Sélection du commandant · CommanderMenu",
+    "variables": []
+  },
+  "commanders.blueAttack": {
+    "context": "Pause et sortie · PauseModeView",
+    "variables": [
+      "power"
+    ]
+  },
+  "commanders.choose": {
+    "context": "Sélection du commandant · CommanderMenu",
+    "variables": []
+  },
+  "commanders.defenseLevel": {
+    "context": "Sélection du commandant · CommanderMenu",
+    "variables": []
+  },
+  "commanders.defenseLevelValue": {
+    "context": "Pause et sortie · PauseModeView",
+    "variables": [
+      "level"
+    ]
+  },
+  "commanders.defensePowerValue": {
+    "context": "Pause et sortie · PauseModeView",
+    "variables": [
+      "power"
+    ]
+  },
+  "commanders.generals": {
+    "context": "Panneau tactique · UI_TacticalPanel",
+    "variables": []
+  },
+  "commanders.greenAttack": {
+    "context": "Pause et sortie · PauseModeView",
+    "variables": [
+      "power"
+    ]
+  },
+  "commanders.maxHealth": {
+    "context": "Sélection du commandant · CommanderMenu",
+    "variables": []
+  },
+  "commanders.maxTroops": {
+    "context": "Sélection du commandant · CommanderMenu",
+    "variables": []
+  },
+  "commanders.movements": {
+    "context": "Panneau tactique · UI_TacticalPanel",
+    "variables": []
+  },
+  "commanders.officers": {
+    "context": "Panneau tactique · UI_TacticalPanel",
+    "variables": []
+  },
+  "commanders.power": {
+    "context": "Panneau tactique · UI_TacticalPanel",
+    "variables": []
+  },
+  "commanders.redAttack": {
+    "context": "Pause et sortie · PauseModeView",
+    "variables": [
+      "power"
+    ]
+  },
+  "commanders.selectCharacter": {
+    "context": "Panneau tactique · UI_TacticalPanel",
+    "variables": []
+  },
+  "commanders.selectSkill": {
+    "context": "Panneau tactique · UI_TacticalPanel",
+    "variables": []
+  },
+  "commanders.skill": {
+    "context": "Panneau tactique · UI_TacticalPanel",
+    "variables": []
+  },
+  "commanders.skills": {
+    "context": "Panneau tactique · UI_TacticalPanel",
+    "variables": []
+  },
+  "commanders.tactic": {
+    "context": "Panneau tactique · UI_TacticalPanel",
+    "variables": []
+  },
+  "commanders.tacticHelp": {
+    "context": "Panneau tactique · UI_TacticalPanel",
+    "variables": []
+  },
+  "commanders.turnCount": {
+    "context": "Panneau tactique · UI_TacticalPanel",
+    "variables": []
+  },
+  "commanders.12.name": {
+    "context": "Commandant · Aegis (12) · Nom",
+    "variables": []
+  },
+  "commanders.Erwan.name": {
+    "context": "Commandant · Erwan (Erwan) · Nom",
+    "variables": []
+  },
+  "commanders.tutorial.name": {
+    "context": "Commandant · Warden (tutorial) · Nom",
+    "variables": []
+  },
+  "commanders.tutorial.description": {
+    "context": "Commandant · Warden (tutorial) · Description · utilisé pour les tutoriels",
+    "variables": []
+  },
+  "commanders.Safari.name": {
+    "context": "Commandant · Safari (Safari) · Nom",
+    "variables": []
+  }
+}

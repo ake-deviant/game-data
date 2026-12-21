@@ -1,0 +1,313 @@
+id;group;key;occurrences;source
+R0001;audio;audio.effectsHelp;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/AudioConfigView.cs:100
+R0002;audio;audio.musicOn;2;1.SBA-unity-client/Assets/Scenes/InputConfigScene.unity:11803 | 1.SBA-unity-client/Assets/Scripts/Presentation/Views/AudioConfigView.cs:133
+R0003;audio;audio.effectsOn;2;1.SBA-unity-client/Assets/Scenes/InputConfigScene.unity:10015 | 1.SBA-unity-client/Assets/Scripts/Presentation/Views/AudioConfigView.cs:134
+R0004;audio;audio.stop;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/AudioTrackRowView.cs:32
+R0005;audio;audio.title;2;1.SBA-unity-client/Assets/Scenes/InputConfigScene.unity:12893 | 1.SBA-unity-client/Assets/Scripts/Presentation/Views/InputConfigView.cs:144
+R0006;audio;audio.change;3;1.SBA-unity-client/Assets/Scripts/Presentation/Views/AudioConfigView.cs:100 | 1.SBA-unity-client/Assets/Scripts/Presentation/Views/AudioConfigView.cs:117 | 1.SBA-unity-client/Assets/Scripts/Presentation/Views/AudioConfigView.cs:98
+R0007;audio;audio.playlistHelp;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/InputConfigView.cs:309
+R0008;audio;audio.muteHelp;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/AudioConfigView.cs:98
+R0009;audio;audio.inPlaylist;1;1.SBA-unity-client/Assets/Scenes/InputConfigScene.unity:14329
+R0010;audio;audio.musicOff;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/AudioConfigView.cs:133
+R0011;audio;audio.effectsOff;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/AudioConfigView.cs:134
+R0012;audio;audio.effects;1;1.SBA-unity-client/Assets/Scenes/InputConfigScene.unity:11591
+R0013;audio;audio.musicVolumeHelp;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/AudioConfigView.cs:102
+R0014;audio;audio.effectsVolumeHelp;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/AudioConfigView.cs:104
+R0015;audio;audio.trackHelp;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/AudioConfigView.cs:117
+R0016;audio;audio.track;1;1.SBA-unity-client/Assets/Scenes/InputConfigScene.unity:12168
+R0017;audio;audio.music;1;1.SBA-unity-client/Assets/Scenes/InputConfigScene.unity:12756
+R0018;audio;audio.subtitle;1;1.SBA-unity-client/Assets/Scenes/InputConfigScene.unity:11304
+R0019;common;common.no;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/AudioTrackRowView.cs:36
+R0020;common;common.yes;2;1.SBA-unity-client/Assets/Prefabs/2.UI/Scene/InputConfig/AudioTrackRowView.prefab:418 | 1.SBA-unity-client/Assets/Scripts/Presentation/Views/AudioTrackRowView.cs:36
+R0021;audio;audio.preview;1;1.SBA-unity-client/Assets/Scenes/InputConfigScene.unity:10152
+R0022;common;common.confirm;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/AudioConfigView.cs:112
+R0023;audio;audio.listen;2;1.SBA-unity-client/Assets/Prefabs/2.UI/Scene/InputConfig/AudioTrackRowView.prefab:824 | 1.SBA-unity-client/Assets/Scripts/Presentation/Views/AudioTrackRowView.cs:32
+R0024;audio;audio.previewHelp;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/AudioConfigView.cs:112
+R0153;combat;combat.combo.excellent;6;1.SBA-unity-client/Assets/Configs/Animations/CascadeConfig.asset:57 | 1.SBA-unity-client/Assets/Configs/Animations/CascadeConfig.asset:63 | 1.SBA-unity-client/Assets/Configs/Animations/CascadeConfig_Fast.asset:57 | 1.SBA-unity-client/Assets/Configs/Animations/CascadeConfig_Fast.asset:63 | 1.SBA-unity-client/Assets/Configs/Animations/CascadeConfig_Slow.asset:57 | 1.SBA-unity-client/Assets/Configs/Animations/CascadeConfig_Slow.asset:63
+R0154;combat;combat.combo.excellent;1;1.SBA-unity-client/Assets/Prefabs/Components/Floatings/ResourcesAndCommon/MatchsProgressiveSpeaker/Progression/Excellent.prefab:142
+R0155;combat;combat.combo.good;3;1.SBA-unity-client/Assets/Configs/Animations/CascadeConfig.asset:33 | 1.SBA-unity-client/Assets/Configs/Animations/CascadeConfig_Fast.asset:33 | 1.SBA-unity-client/Assets/Configs/Animations/CascadeConfig_Slow.asset:33
+R0156;combat;combat.combo.good;1;1.SBA-unity-client/Assets/Prefabs/Components/Floatings/ResourcesAndCommon/MatchsProgressiveSpeaker/Progression/Good.prefab:109
+R0157;combat;combat.combo.great;3;1.SBA-unity-client/Assets/Configs/Animations/CascadeConfig.asset:39 | 1.SBA-unity-client/Assets/Configs/Animations/CascadeConfig_Fast.asset:39 | 1.SBA-unity-client/Assets/Configs/Animations/CascadeConfig_Slow.asset:39
+R0158;combat;combat.combo.hyper;3;1.SBA-unity-client/Assets/Configs/Animations/CascadeConfig.asset:51 | 1.SBA-unity-client/Assets/Configs/Animations/CascadeConfig_Fast.asset:51 | 1.SBA-unity-client/Assets/Configs/Animations/CascadeConfig_Slow.asset:51
+R0159;combat;combat.combo.legendary;1;1.SBA-unity-client/Assets/Prefabs/Components/Floatings/ResourcesAndCommon/MatchsProgressiveSpeaker/Progression/Legendary.prefab:199
+R0160;combat;combat.combo.onFire;1;1.SBA-unity-client/Assets/Prefabs/Components/Floatings/ResourcesAndCommon/MatchsProgressiveSpeaker/OnFire/OnFire.prefab:323
+R0161;combat;combat.combo.super;3;1.SBA-unity-client/Assets/Configs/Animations/CascadeConfig.asset:45 | 1.SBA-unity-client/Assets/Configs/Animations/CascadeConfig_Fast.asset:45 | 1.SBA-unity-client/Assets/Configs/Animations/CascadeConfig_Slow.asset:45
+R0162;combat;combat.combo.super;1;1.SBA-unity-client/Assets/Prefabs/Components/Floatings/ResourcesAndCommon/MatchsProgressiveSpeaker/Progression/Super.prefab:232
+R0178;controls;controls.current;1;1.SBA-unity-client/Assets/Scenes/InputConfigScene.unity:9454
+R0179;controls;controls.show;3;1.SBA-unity-client/Assets/Scripts/Presentation/Views/InputConfigView.cs:308 | 1.SBA-unity-client/Assets/Scripts/Presentation/Views/InputConfigView.cs:309 | 1.SBA-unity-client/Assets/Scripts/Presentation/Views/InputConfigView.cs:314
+R0180;controls;controls.cancelHelp;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/InputConfigController.cs:102
+R0181;controls;controls.pressKey;2;1.SBA-unity-client/Assets/Scenes/InputConfigScene.unity:3840 | 1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/InputConfigController.cs:624
+R0182;controls;controls.pressDirection;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/InputConfigController.cs:622
+R0183;controls;controls.pressButton;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/InputConfigController.cs:627
+R0184;controls;controls.none;1;1.SBA-unity-client/Assets/Scenes/InputConfigScene.unity:2548
+R0185;controls;controls.shared;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/InputConfigController.cs:549
+R0186;controls;controls.down;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/InputConfigController.cs:113
+R0187;controls;controls.connect;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/InputConfigController.cs:558
+R0188;common;common.cancel;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/InputConfigController.cs:52
+R0189;controls;controls.alreadyAssigned;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/InputConfigController.cs:286
+R0190;controls;controls.change;2;1.SBA-unity-client/Assets/Scenes/InputConfigScene.unity:2391 | 1.SBA-unity-client/Assets/Scripts/Presentation/Views/InputConfigView.cs:317
+R0191;controls;controls.boardHelp;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/InputConfigController.cs:106
+R0192;controls;controls.keyboard;4;1.SBA-unity-client/Assets/Scenes/InputConfigScene.unity:9242 | 1.SBA-unity-client/Assets/Scenes/InputConfigScene.unity:9591 | 1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/InputConfigController.cs:615 | 1.SBA-unity-client/Assets/Scripts/Presentation/Views/GamepadAssignmentView.cs:10
+R0193;controls;controls.devices;1;1.SBA-unity-client/Assets/Scenes/InputConfigScene.unity:12305
+R0194;controls;controls.configure;2;1.SBA-unity-client/Assets/Scenes/Menu.unity:3177 | 1.SBA-unity-client/Assets/Scenes/Menu.unity:4022
+R0195;controls;controls.configure;1;1.SBA-unity-client/Assets/Scenes/Menu.unity:1017
+R0196;settings;settings.controlsHelp;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/InputConfigView.cs:308
+R0197;controls;controls.confirm;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/PlayerInputPanelView.cs:13
+R0198;controls;controls.right;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/InputConfigController.cs:115
+R0199;controls;controls.moveHelp;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/InputConfigController.cs:100
+R0200;controls;controls.endTurn;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/InputConfigController.cs:80
+R0201;controls;controls.closeHelp;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/InputConfigView.cs:16
+R0202;controls;controls.endTurnHelp;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/InputConfigController.cs:104
+R0203;controls;controls.left;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/InputConfigController.cs:114
+R0204;controls;controls.up;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/InputConfigController.cs:112
+R0205;controls;controls.playerOne;3;1.SBA-unity-client/Assets/Scenes/InputConfigScene.unity:3277 | 1.SBA-unity-client/Assets/Scenes/InputConfigScene.unity:8626 | 1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/InputConfigController.cs:614
+R0206;controls;controls.playerOneBottom;1;1.SBA-unity-client/Assets/Scenes/InputConfigScene.unity:528
+R0207;controls;controls.playerTwo;2;1.SBA-unity-client/Assets/Scenes/InputConfigScene.unity:1568 | 1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/InputConfigController.cs:614
+R0208;controls;controls.playerTwoTop;1;1.SBA-unity-client/Assets/Scenes/InputConfigScene.unity:1705
+R0209;controls;controls.freeFirst;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/InputConfigController.cs:304
+R0210;controls;controls.freeEither;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/InputConfigController.cs:302
+R0211;controls;controls.restored;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/InputConfigController.cs:701
+R0212;controls;controls.controller;3;1.SBA-unity-client/Assets/Scenes/InputConfigScene.unity:5520 | 1.SBA-unity-client/Assets/Scenes/InputConfigScene.unity:7979 | 1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/InputConfigController.cs:615
+R0213;controls;controls.controllerName;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/InputConfigController.cs:323
+R0214;controls;controls.unassigned;1;1.SBA-unity-client/Assets/Scenes/InputConfigScene.unity:5383
+R0215;controls;controls.navigation;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/InputConfigController.cs:50
+R0216;controls;controls.numpad;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/InputConfigController.cs:507
+R0217;controls;controls.openTacticalPanel;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/InputConfigController.cs:81
+R0218;settings;settings.title;2;1.SBA-unity-client/Assets/Scenes/InputConfigScene.unity:6946 | 1.SBA-unity-client/Assets/Scripts/Presentation/Views/InputConfigView.cs:130
+R0219;controls;controls.tacticalHelp;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/InputConfigController.cs:105
+R0220;controls;controls.pauseHelp;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/InputConfigController.cs:107
+R0221;controls;controls.pause;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/InputConfigController.cs:83
+R0222;controls;controls.chooseStick;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/InputConfigController.cs:626
+R0223;controls;controls.assignHelp;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/InputConfigView.cs:13
+R0224;controls;controls.selectToStart;1;1.SBA-unity-client/Assets/Prefabs/2.UI/TIPS/Panel.prefab:270
+R0225;controls;controls.recruit;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/InputConfigController.cs:79
+R0226;controls;controls.recruitHelp;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/InputConfigController.cs:103
+R0227;controls;controls.restoreHelp;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/InputConfigView.cs:15
+R0228;common;common.back;1;1.SBA-unity-client/Assets/Scenes/InputConfigScene.unity:6163
+R0229;controls;controls.returnHelp;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/InputConfigView.cs:307
+R0230;controls;controls.reset;3;1.SBA-unity-client/Assets/Scenes/InputConfigScene.unity:4202 | 1.SBA-unity-client/Assets/Scenes/InputConfigScene.unity:8859 | 1.SBA-unity-client/Assets/Scripts/Presentation/Views/InputConfigView.cs:315
+R0231;controls;controls.select;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/InputConfigController.cs:51
+R0232;controls;controls.selectHelp;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/InputConfigController.cs:101
+R0233;controls;controls.toggleBoard;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/InputConfigController.cs:82
+R0234;controls;controls.title;2;1.SBA-unity-client/Assets/Scenes/InputConfigScene.unity:10641 | 1.SBA-unity-client/Assets/Scripts/Presentation/Views/InputConfigView.cs:144
+R0235;controls;controls.swapped;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/InputConfigController.cs:646
+R0236;controls;controls.bindingsHelp;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/InputConfigView.cs:14
+R0237;controls;controls.cancelPrompt;1;1.SBA-unity-client/Assets/Scenes/InputConfigScene.unity:4339
+R0265;multiplayer;multiplayer.chooseUser;2;1.SBA-unity-client/Assets/Scenes/Menu.unity:1153 | 1.SBA-unity-client/Assets/Scripts/Presentation/Views/UserSelectionPopupView.cs:26
+R0266;multiplayer;multiplayer.chooseUser;1;1.SBA-unity-client/Assets/Scenes/Menu.unity:461
+R0267;common;common.loading;1;1.SBA-unity-client/Assets/Scenes/Menu.unity:2539
+R0268;multiplayer;multiplayer.login;2;1.SBA-unity-client/Assets/Scenes/Menu.unity:3559 | 1.SBA-unity-client/Assets/Scenes/Menu.unity:3657
+R0269;multiplayer;multiplayer.logout;1;1.SBA-unity-client/Assets/Scenes/Menu.unity:2676
+R0270;multiplayer;multiplayer.login;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/UserConnectionView.cs:22
+R0280;tactical;tactical.upgrade;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_ElitePawnSkillsPanel/UI_ElitePawnSkillsPanel.prefab:1420
+R0281;tactical;tactical.noSkill;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_ElitePawnSkillsPanel/UI_ElitePawnSkillsPanel.prefab:503
+R0282;tactical;tactical.chargeBlocked;3;1.SBA-unity-client/Assets/Prefabs/Components/Floatings/PawnSkills/SuppressedCharge/FloatingSuppressedCharge.prefab:265 | 1.SBA-unity-client/Assets/Scripts/Presentation/Views/FloatingSuppressedChargeView.cs:43
+R0283;tactical;tactical.spCost;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_ElitePawnSkillsPanel/UI_ElitePawnSkillsPanel.prefab:1071
+R0284;skills;skills.effectUnavailable;1;2.server-game-node/src/application/services/SkillTextResolver.ts:35
+R0285;tactical;tactical.requiredIp;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_ElitePawnSkillsPanel/UI_ElitePawnSkillsPanel.prefab:2663
+R0286;tactical;tactical.removed;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_ElitePawnSkillsPanel/ElitePawnSkillCard.prefab:219
+R0287;tactical;tactical.chargeRemoved;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/ElitePawnSkillsPanelView.cs:319
+R0434;results;results.forfeit;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/GameEndedView.cs:55
+R0435;results;results.draw;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/GameEndedView.cs:53
+R0436;results;results.victory;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/GameEndedView.cs:57
+R0445;hud;hud.armyCapacity;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PlayerInfos/LeftPanelNew.prefab:1341
+R0446;hud;hud.healthValue;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/PlayerInfoPanelView.cs:61
+R0447;hud;hud.influence;2;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/Resources.prefab:1755 | 1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/ResourcesPanel.prefab:2594
+R0448;hud;hud.influenceValue;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/PlayerInfoPanelView.cs:65
+R0449;hud;hud.maxPawnsValue;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/PlayerInfoPanelView.cs:63
+R0450;hud;hud.moves;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/ResourcesPanel.prefab:2382
+R0451;hud;hud.movesValue;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/PlayerInfoPanelView.cs:62
+R0452;hud;hud.recruits;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PlayerInfos/LeftPanelNew.prefab:1553
+R0453;hud;hud.recruitsValue;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/PlayerInfoPanelView.cs:64
+R0454;hud;hud.skillPoints;2;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/Resources.prefab:1156 | 1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/ResourcesPanel.prefab:1307
+R0455;hud;hud.skillValue;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/PlayerInfoPanelView.cs:66
+R0456;hud;hud.troops;2;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/Resources.prefab:1481 | 1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/ResourcesPanel.prefab:1996
+R0457;hud;hud.wallBreaks;2;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/Resources.prefab:745 | 1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/ResourcesPanel.prefab:896
+R0605;hud;hud.blueShort;8;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/LiaisonCoeff/LiaisonMultiplicatorPanel.prefab:1605 | 1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/LiaisonCoeff/LiaisonMultiplicatorPanel.prefab:185 | 1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/LiaisonCoeff/LiaisonMultiplicatorPanel.prefab:2343 | 1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/LiaisonCoeff/LiaisonMultiplicatorPanel.prefab:678 | 1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/UI_PhaseAnnouncer.prefab:1564 | 1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/UI_PhaseAnnouncer.prefab:3197 | 1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/UI_PhaseAnnouncer.prefab:3915 | 1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/UI_PhaseAnnouncer.prefab:6667
+R0606;combat;combat.linkBonus;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/UI_PhaseAnnouncer.prefab:6137
+R0607;hud;hud.redShort;8;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/LiaisonCoeff/LiaisonMultiplicatorPanel.prefab:1595 | 1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/LiaisonCoeff/LiaisonMultiplicatorPanel.prefab:1840 | 1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/LiaisonCoeff/LiaisonMultiplicatorPanel.prefab:2206 | 1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/LiaisonCoeff/LiaisonMultiplicatorPanel.prefab:668 | 1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/UI_PhaseAnnouncer.prefab:1554 | 1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/UI_PhaseAnnouncer.prefab:2032 | 1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/UI_PhaseAnnouncer.prefab:6657 | 1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/UI_PhaseAnnouncer.prefab:9147
+R0608;combat;combat.attackSynergy;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/GameHudView.cs:162
+R0609;hud;hud.greenShort;8;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/LiaisonCoeff/LiaisonMultiplicatorPanel.prefab:1363 | 1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/LiaisonCoeff/LiaisonMultiplicatorPanel.prefab:1600 | 1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/LiaisonCoeff/LiaisonMultiplicatorPanel.prefab:534 | 1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/LiaisonCoeff/LiaisonMultiplicatorPanel.prefab:673 | 1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/UI_PhaseAnnouncer.prefab:1559 | 1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/UI_PhaseAnnouncer.prefab:4583 | 1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/UI_PhaseAnnouncer.prefab:6662 | 1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/UI_PhaseAnnouncer.prefab:9359
+R0626;menu;menu.botVsBot;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/MenuView.cs:26
+R0627;menu;menu.configuration;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/OptionsView.cs:23
+R0628;common;common.confirm;1;1.SBA-unity-client/Assets/Scenes/Menu.unity:1700
+R0629;settings;settings.title;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/MenuView.cs:29
+R0630;menu;menu.onlineGame;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/MenuView.cs:24
+R0631;menu;menu.localGame;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/MenuView.cs:23
+R0632;menu;menu.puzzle;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/MenuView.cs:27
+R0633;menu;menu.resume;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/MenuView.cs:28
+R0634;common;common.back;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/OptionsView.cs:24
+R0635;menu;menu.vsBot;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/MenuView.cs:25
+R0641;settings;settings.botOpponent;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/PreGameSettingsView.cs:177
+R0642;settings;settings.gameOptions;1;1.SBA-unity-client/Assets/Scenes/CommanderSelection.unity:217
+R0643;common;common.confirm;1;1.SBA-unity-client/Assets/Scenes/CommanderSelection.unity:883
+R0644;settings;settings.independent;1;1.SBA-unity-client/Assets/Scenes/CommanderSelection.unity:596
+R0645;settings;settings.level;1;1.SBA-unity-client/Assets/Configs/Catalogs/BotCatalog.asset:17
+R0646;settings;settings.level;1;1.SBA-unity-client/Assets/Configs/Catalogs/BotCatalog.asset:19
+R0647;settings;settings.level;1;1.SBA-unity-client/Assets/Configs/Catalogs/BotCatalog.asset:21
+R0648;settings;settings.level;1;1.SBA-unity-client/Assets/Configs/Catalogs/BotCatalog.asset:23
+R0649;settings;settings.normal;1;1.SBA-unity-client/Assets/Scenes/CommanderSelection.unity:2048
+R0650;settings;settings.off;1;1.SBA-unity-client/Assets/Scenes/CommanderSelection.unity:1630
+R0651;settings;settings.on;1;1.SBA-unity-client/Assets/Scenes/CommanderSelection.unity:2638
+R0652;settings;settings.shared;1;1.SBA-unity-client/Assets/Scenes/CommanderSelection.unity:1281
+R0653;settings;settings.slow;1;1.SBA-unity-client/Assets/Scenes/CommanderSelection.unity:3533
+R0654;settings;settings.speed;1;1.SBA-unity-client/Assets/Scenes/CommanderSelection.unity:3272
+R0660;commanders;commanders.selectCharacter;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_TacticalPanel/UI_TacticalPanel.prefab:393
+R0661;commanders;commanders.generals;1;1.SBA-unity-client/Assets/Prefabs/2.UI/Panels/Tactical/UI_TacticalPanel.prefab:5800
+R0662;hud;hud.influence;2;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_TacticalPanel/UI_TacticalPanel.prefab:2693 | 1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_TacticalPanel/UI_TacticalPanel.prefab:5800
+R0663;commanders;commanders.movements;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_TacticalPanel/UI_TacticalPanel.prefab:6881
+R0664;commanders;commanders.officers;1;1.SBA-unity-client/Assets/Prefabs/2.UI/Panels/Tactical/UI_TacticalPanel.prefab:6813
+R0665;commanders;commanders.power;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_TacticalPanel/UI_TacticalPanel.prefab:9090
+R0666;commanders;commanders.tacticHelp;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_TacticalPanel/UI_TacticalPanel.prefab:1208
+R0667;commanders;commanders.skill;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_TacticalPanel/UI_TacticalPanel.prefab:9578
+R0668;commanders;commanders.selectSkill;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_TacticalPanel/UI_TacticalPanel.prefab:3906
+R0669;commanders;commanders.skills;2;1.SBA-unity-client/Assets/Prefabs/2.UI/Panels/Tactical/UI_TacticalPanel.prefab:5060 | 1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_TacticalPanel/UI_TacticalPanel.prefab:4824
+R0670;commanders;commanders.skills;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_TacticalPanel/UI_TacticalPanel.prefab:10008
+R0671;commanders;commanders.tactic;1;1.SBA-unity-client/Assets/Prefabs/2.UI/Panels/Tactical/UI_TacticalPanel.prefab:6563
+R0672;hud;hud.troops;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_TacticalPanel/UI_TacticalPanel.prefab:4469
+R0673;commanders;commanders.turnCount;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_TacticalPanel/UI_TacticalPanel.prefab:2368
+R0762;multiplayer;multiplayer.noOpponent;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/LobbyView.cs:81
+R0763;multiplayer;multiplayer.opponent;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/WaitingRoomViewController.cs:74
+R0764;multiplayer;multiplayer.opponent;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/LobbyView.cs:82
+R0765;multiplayer;multiplayer.connected;2;1.SBA-unity-client/Assets/Scenes/Online/Lobby.unity:432 | 1.SBA-unity-client/Assets/Scripts/Presentation/Views/LobbyView.cs:24
+R0766;multiplayer;multiplayer.found;2;1.SBA-unity-client/Assets/Scenes/Online/WaitingRoom.unity:313 | 1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/WaitingRoomViewController.cs:19
+R0767;common;common.back;1;1.SBA-unity-client/Assets/Scenes/Online/Lobby.unity:315
+R0768;common;common.cancel;1;1.SBA-unity-client/Assets/Scenes/Online/WaitingRoom.unity:179
+R0769;errors;errors.invalidMatch;1;1.SBA-unity-client/Assets/Scripts/Presentation/Orchestration/OnlineCommanderSelectionOrchestrator.cs:84
+R0770;multiplayer;multiplayer.waitingForMatch;2;1.SBA-unity-client/Assets/Scenes/Online/Lobby.unity:431 | 1.SBA-unity-client/Assets/Scripts/Presentation/Views/LobbyView.cs:23
+R0771;multiplayer;multiplayer.waitingForOpponent;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/OnlineCommanderSelectionController.cs:30
+R0772;errors;errors.online;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/OnlineCommanderSelectionController.cs:135
+R0773;errors;errors.online;2;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/OnlineCommanderSelectionController.cs:167 | 1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/WaitingRoomViewController.cs:81
+R0774;errors;errors.notParticipant;1;1.SBA-unity-client/Assets/Scripts/Presentation/Orchestration/WaitingRoomOrchestrator.cs:121
+R0775;multiplayer;multiplayer.disconnected;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/LobbyController.cs:102
+R0776;multiplayer;multiplayer.ready;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/OnlineCommanderSelectionController.cs:31
+R0777;multiplayer;multiplayer.searching;2;1.SBA-unity-client/Assets/Scenes/Online/WaitingRoom.unity:312 | 1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/WaitingRoomViewController.cs:18
+R0778;common;common.start;1;1.SBA-unity-client/Assets/Scenes/Online/Lobby.unity:1491
+R0779;errors;errors.loginRequired;1;1.SBA-unity-client/Assets/Scripts/Presentation/Orchestration/WaitingRoomOrchestrator.cs:87
+R0780;multiplayer;multiplayer.selectCommander;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/OnlineCommanderSelectionController.cs:208
+R0781;multiplayer;multiplayer.self;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/LobbyView.cs:69
+R0793;commanders;commanders.blueAttack;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/PauseModeView.cs:271
+R0794;commanders;commanders.redAttack;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/PauseModeView.cs:270
+R0795;commanders;commanders.greenAttack;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/PauseModeView.cs:272
+R0796;commanders;commanders.defenseLevelValue;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/PauseModeView.cs:273
+R0797;commanders;commanders.defensePowerValue;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/PauseModeView.cs:274
+R0798;hud;hud.healthValue;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/PauseModeView.cs:269
+R0799;settings;settings.title;2;1.SBA-unity-client/Assets/Scenes/GameScene.unity:7859 | 1.SBA-unity-client/Assets/Scenes/GameScene.unity:8844
+R0800;menu;menu.quit;4;1.SBA-unity-client/Assets/Scenes/GameScene.unity:4127 | 1.SBA-unity-client/Assets/Scenes/GameScene.unity:5415 | 1.SBA-unity-client/Assets/Scenes/GameScene.unity:5744 | 1.SBA-unity-client/Assets/Scenes/GameScene.unity:7229
+R0801;menu;menu.resume;2;1.SBA-unity-client/Assets/Scenes/GameScene.unity:1943 | 1.SBA-unity-client/Assets/Scenes/GameScene.unity:6382
+R0811;phases;phases.movesCompleted;1;1.SBA-unity-client/Assets/Configs/Animations/Phases/MovesCompletedPhaseConfig.asset:15
+R0812;phases;phases.newTurn;1;1.SBA-unity-client/Assets/Configs/Animations/Phases/NewTurnPhaseConfig.asset:15
+R0813;phases;phases.executingAttack;1;1.SBA-unity-client/Assets/Configs/Animations/Phases/AttackPhaseConfig.asset:15
+R0814;phases;phases.replay;3;1.SBA-unity-client/Assets/Configs/Animations/Phases/ReplayPhaseConfig.asset:16 | 1.SBA-unity-client/Assets/Configs/Animations/Phases/ReplayPhaseConfig_Fast.asset:16 | 1.SBA-unity-client/Assets/Configs/Animations/Phases/ReplayPhaseConfig_Slow.asset:16
+R0815;phases;phases.actions;4;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/CitadelHudRenderer.cs:167 | 1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/CitadelHudRenderer.cs:279 | 1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/CitadelHudRenderer.cs:286 | 1.SBA-unity-client/Assets/Scripts/Presentation/Views/GameHudView.cs:261
+R0816;phases;phases.recordedActions;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/CitadelHudRenderer.cs:138
+R0817;phases;phases.attack;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/PhaseAnnouncerConfig.asset:31
+R0818;phases;phases.meleeAttack;2;1.SBA-unity-client/Assets/Scripts/Presentation/Views/GameHudView.cs:282
+R0819;phases;phases.rangedAttack;2;1.SBA-unity-client/Assets/Scripts/Presentation/Views/GameHudView.cs:279
+R0820;phases;phases.attack;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/CitadelHudRenderer.cs:149
+R0821;phases;phases.waiting;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/CitadelHudRenderer.cs:279
+R0822;multiplayer;multiplayer.waitingForOpponent;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/CitadelHudRenderer.cs:289
+R0823;phases;phases.waitingForPlayers;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/GameHudView.cs:262
+R0824;phases;phases.ipSummary;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/CitadelHudRenderer.cs:152
+R0825;phases;phases.decrement;2;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/CitadelHudRenderer.cs:143 | 1.SBA-unity-client/Assets/Scripts/Presentation/Views/GameHudView.cs:270
+R0826;phases;phases.deployment;2;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/CitadelHudRenderer.cs:144 | 1.SBA-unity-client/Assets/Scripts/Presentation/Views/GameHudView.cs:271
+R0827;phases;phases.pending;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/EndTurnButton.cs:21
+R0828;common;common.inProgress;2;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/CitadelHudRenderer.cs:340 | 1.SBA-unity-client/Assets/Scripts/Presentation/Views/GameHudView.cs:310
+R0829;phases;phases.executingAttack;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/CitadelHudRenderer.cs:148
+R0830;phases;phases.executingAttack;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/GameHudView.cs:275
+R0831;phases;phases.endTurn;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/EndTurnButton.cs:20
+R0832;phases;phases.movesCompleted;3;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/CitadelHudRenderer.cs:279 | 1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/CitadelHudRenderer.cs:291 | 1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/UI_PhaseAnnouncer.prefab:1417
+R0833;phases;phases.gainIp;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/GameHudView.cs:285
+R0834;phases;phases.turnSetup;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/CitadelHudRenderer.cs:166
+R0835;hud;hud.playerShort;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/CitadelHudRenderer.cs:283
+R0836;hud;hud.playerShort;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/CitadelHudRenderer.cs:282
+R0837;hud;hud.playerShort;1;1.SBA-unity-client/Assets/Scripts/Presentation/Services/ReplayStatusDisplayService.cs:287
+R0838;phases;phases.setup;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/CitadelHudRenderer.cs:165
+R0839;phases;phases.movements;2;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/CitadelHudRenderer.cs:278 | 1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/UI_PhaseAnnouncer.prefab:7927
+R0840;phases;phases.movements;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/GameHudView.cs:255
+R0841;phases;phases.movesCompleted;1;1.SBA-unity-client/Assets/Scripts/Presentation/Config/MovesCompletedPhaseConfig.cs:18
+R0842;phases;phases.movesCompleted;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/PhaseAnnouncerConfig.asset:16
+R0843;phases;phases.melee;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/CitadelHudRenderer.cs:151
+R0844;phases;phases.newTurn;1;1.SBA-unity-client/Assets/Scripts/Presentation/Config/NewTurnPhaseConfig.cs:18
+R0845;phases;phases.turnNumber;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/PhaseAnnouncerConfig.asset:36
+R0846;phases;phases.newTurn;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/CitadelHudRenderer.cs:164
+R0847;phases;phases.newTurn;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/GameHudView.cs:287
+R0848;phases;phases.pastFeminine;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/CitadelHudRenderer.cs:305
+R0849;phases;phases.pastPlural;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/CitadelHudRenderer.cs:304
+R0850;phases;phases.executingAttack;1;1.SBA-unity-client/Assets/Scripts/Presentation/Config/AttackPhaseConfig.cs:13
+R0851;phases;phases.prepare;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/PhaseAnnouncerConfig.asset:26
+R0852;phases;phases.preparingAttack;2;1.SBA-unity-client/Assets/Configs/Animations/Phases/SetupAttackPhaseConfig.asset:15 | 1.SBA-unity-client/Assets/Scripts/Presentation/Config/SetupAttackPhaseConfig.cs:11
+R0853;phases;phases.preparingAttack;2;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/CitadelHudRenderer.cs:139 | 1.SBA-unity-client/Assets/Scripts/Presentation/Views/GameHudView.cs:267
+R0854;phases;phases.preparingAttack;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/CitadelHudRenderer.cs:142
+R0855;phases;phases.replay;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/CitadelHudRenderer.cs:137
+R0856;phases;phases.replay;2;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/CitadelHudRenderer.cs:136 | 1.SBA-unity-client/Assets/Scripts/Presentation/Config/ReplayPhaseConfig.cs:65
+R0857;phases;phases.replay;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/GameHudView.cs:266
+R0858;phases;phases.reveal;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/PhaseAnnouncerConfig.asset:21
+R0859;phases;phases.byUnit;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/CitadelHudRenderer.cs:301
+R0860;phases;phases.linkSynergy;2;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/CitadelHudRenderer.cs:145 | 1.SBA-unity-client/Assets/Scripts/Presentation/Views/GameHudView.cs:272
+R0861;phases;phases.done;2;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/CitadelHudRenderer.cs:341 | 1.SBA-unity-client/Assets/Scripts/Presentation/Views/GameHudView.cs:309
+R0862;phases;phases.doneFeminine;2;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/CitadelHudRenderer.cs:289 | 1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/CitadelHudRenderer.cs:303
+R0863;phases;phases.doneFemininePlural;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/CitadelHudRenderer.cs:287
+R0864;phases;phases.donePlural;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/CitadelHudRenderer.cs:302
+R0865;phases;phases.ranged;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/CitadelHudRenderer.cs:150
+R0866;phases;phases.turn;2;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/GameHudPanel.prefab:831 | 1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/UI_PhaseAnnouncer.prefab:986
+R0867;phases;phases.wave;2;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/CitadelHudRenderer.cs:156 | 1.SBA-unity-client/Assets/Scripts/Presentation/Views/GameHudView.cs:278
+R0868;phases;phases.countdown;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/EndTurnButton.cs:92
+R0869;phases;phases.upcoming;1;1.SBA-unity-client/Assets/Prefabs/Components/1.UI/Panels/UI_PhaseAnnouncer/CitadelHudRenderer.cs:342
+R0870;phases;phases.unknown;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/GameHudView.cs:311
+R0934;pawns;pawns.commander.arrow-red-girl.name;1;3.game-data/studio/store/catalog/commanderPawnDefinitions.json:80
+R0935;pawns;pawns.commander.Aegis-commander-ranged-blue.name;1;3.game-data/studio/store/catalog/commanderPawnDefinitions.json:57
+R0936;pawns;pawns.commander.commander-1-1.name;1;3.game-data/studio/store/catalog/commanderPawnDefinitions.json:3
+R0937;pawns;pawns.commander.Aegis-commander-red.name;1;3.game-data/studio/store/catalog/commanderPawnDefinitions.json:19
+R0938;pawns;pawns.commander.Commander_101.name;1;3.game-data/studio/store/catalog/commanderPawnDefinitions.json:103
+R0939;pawns;pawns.commander.Aegis-commander-blue.name;1;3.game-data/studio/store/catalog/commanderPawnDefinitions.json:44
+R0951;pawns;pawns.officer.Aegis_officer_2.name;1;3.game-data/studio/store/catalog/officerPawnDefinitions.json:134
+R0952;pawns;pawns.officer.Officer_202.name;1;3.game-data/studio/store/catalog/officerPawnDefinitions.json:230
+R0953;pawns;pawns.officer.red-arrow-girl.name;1;3.game-data/studio/store/catalog/officerPawnDefinitions.json:207
+R0954;pawns;pawns.officer.Aegis_officer_3.name;1;3.game-data/studio/store/catalog/officerPawnDefinitions.json:162
+R0955;pawns;pawns.officer.sentinel-guard-officer.name;1;3.game-data/studio/store/catalog/officerPawnDefinitions.json:3
+R0956;pawns;pawns.officer.Officer_421.name;1;3.game-data/studio/store/catalog/officerPawnDefinitions.json:278
+R0957;pawns;pawns.officer.sentinel-longbow-officer.name;1;3.game-data/studio/store/catalog/officerPawnDefinitions.json:26
+R0958;pawns;pawns.officer.Aegis_officer_4.name;1;3.game-data/studio/store/catalog/officerPawnDefinitions.json:182
+R0972;pawns;pawns.soldier.SJ_arrow_red.name;1;3.game-data/studio/store/catalog/soldierPawnDefinitions.json:65
+R0973;pawns;pawns.soldier.Pawn1000.name;1;3.game-data/studio/store/catalog/soldierPawnDefinitions.json:98
+R0974;pawns;pawns.soldier.Commander_121.name;1;3.game-data/studio/store/catalog/soldierPawnDefinitions.json:54
+R0975;pawns;pawns.soldier.SJ-melee-blue.name;1;3.game-data/studio/store/catalog/soldierPawnDefinitions.json:76
+R0976;pawns;pawns.soldier.Pawn1001.name;1;3.game-data/studio/store/catalog/soldierPawnDefinitions.json:109
+R0977;pawns;pawns.soldier.Pawn1002.name;1;3.game-data/studio/store/catalog/soldierPawnDefinitions.json:120
+R0978;pawns;pawns.soldier.SJ_melee_green.name;1;3.game-data/studio/store/catalog/soldierPawnDefinitions.json:87
+R0984;pawns;pawns.officer.Aegis_officer_2.name;1;2.server-game-node/src/infrastructure/repository/puzzleData.ts:128
+R0985;puzzles;puzzles.objectives.destroy-attacks;3;2.server-game-node/src/infrastructure/repository/puzzleData.ts:46 | 2.server-game-node/src/infrastructure/repository/puzzleData.ts:87 | 2.server-game-node/src/infrastructure/repository/puzzleData.ts:48
+R0986;common;common.inProgress;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/PuzzleProgressPanelView.cs:39
+R0987;errors;errors.loadPuzzles;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/MenuController.cs:750
+R0988;puzzles;puzzles.objectives.form-liaisons;1;2.server-game-node/src/infrastructure/repository/puzzleData.ts:52
+R0989;puzzles;puzzles.partial;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/PuzzleProgressPanelView.cs:37
+R0990;puzzles;puzzles.objectives.end-turn-with-movements;2;2.server-game-node/src/infrastructure/repository/puzzleData.ts:89 | 2.server-game-node/src/infrastructure/repository/puzzleData.ts:72
+R0991;puzzles;puzzles.objectives.place-pawn;1;2.server-game-node/src/infrastructure/repository/puzzleData.ts:114
+R0992;puzzles;puzzles.primary;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/PuzzleObjectiveItemView.cs:20
+R0993;puzzles;puzzles.puzzle-2.name;1;2.server-game-node/src/infrastructure/repository/puzzleData.ts:59
+R0994;puzzles;puzzles.puzzle-3.name;1;2.server-game-node/src/infrastructure/repository/puzzleData.ts:69
+R0995;puzzles;puzzles.puzzle-4.name;1;2.server-game-node/src/infrastructure/repository/puzzleData.ts:84
+R0996;puzzles;puzzles.puzzle-5.name;1;2.server-game-node/src/infrastructure/repository/puzzleData.ts:101
+R0997;puzzles;puzzles.puzzle-6.name;1;2.server-game-node/src/infrastructure/repository/puzzleData.ts:111
+R0998;puzzles;puzzles.puzzle-7.name;1;2.server-game-node/src/infrastructure/repository/puzzleData.ts:145
+R0999;puzzles;puzzles.puzzle-8.name;1;2.server-game-node/src/infrastructure/repository/puzzleData.ts:155
+R1000;puzzles;puzzles.puzzle-bot.name;1;2.server-game-node/src/infrastructure/repository/puzzleData.ts:28
+R1001;puzzles;puzzles.puzzle-player.name;1;2.server-game-node/src/infrastructure/repository/puzzleData.ts:27
+R1002;puzzles;puzzles.puzzle-1.name;1;2.server-game-node/src/infrastructure/repository/puzzleData.ts:40
+R1003;errors;errors.puzzlesUnavailable;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/MenuController.cs:734
+R1004;common;common.retry;1;1.SBA-unity-client/Assets/Scenes/GameScene.unity:3388
+R1005;puzzles;puzzles.success;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/PuzzleProgressPanelView.cs:36
+R1006;puzzles;puzzles.partialSuccess;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/PuzzleResultPanelView.cs:62
+R1007;puzzles;puzzles.fullSuccess;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/PuzzleResultPanelView.cs:61
+R1008;puzzles;puzzles.secondary;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/PuzzleObjectiveItemView.cs:20
+R1009;puzzles;puzzles.objectives.survive;1;2.server-game-node/src/infrastructure/repository/puzzleData.ts:50
+R1010;puzzles;puzzles.failed;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/PuzzleProgressPanelView.cs:38
+R1011;puzzles;puzzles.failureTitle;1;1.SBA-unity-client/Assets/Scripts/Presentation/Views/PuzzleResultPanelView.cs:63
+R1025;errors;errors.loadSavedGames;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/MenuController.cs:493
+R1026;errors;errors.savedGamesUnavailable;1;1.SBA-unity-client/Assets/Scripts/Presentation/Controllers/MenuController.cs:476
+R1029;commanders;commanders.actionsPerTurn;1;1.SBA-unity-client/Assets/Prefabs/2.UI/Panels/SelectionCommander/CommanderMenu.prefab:522
+R1030;commanders;commanders.choose;1;1.SBA-unity-client/Assets/Prefabs/2.UI/Panels/SelectionCommander/CommanderMenu.prefab:1774
+R1031;commanders;commanders.defenseLevel;2;1.SBA-unity-client/Assets/Prefabs/2.UI/Panels/SelectionCommander/CommanderMenu.prefab:2637 | 1.SBA-unity-client/Assets/Prefabs/2.UI/Panels/SelectionCommander/CommanderMenu.prefab:68
+R1032;commanders;commanders.maxHealth;1;1.SBA-unity-client/Assets/Prefabs/2.UI/Panels/SelectionCommander/CommanderMenu.prefab:385
+R1033;commanders;commanders.maxTroops;1;1.SBA-unity-client/Assets/Prefabs/2.UI/Panels/SelectionCommander/CommanderMenu.prefab:706
