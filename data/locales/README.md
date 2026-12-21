@@ -2,7 +2,7 @@
 
 L’anglais (`en`) est la référence et la langue par défaut du nouveau catalogue. Le français (`fr`) est la première traduction. Le Studio ouvre le français pour permettre de le relire à côté de l’anglais.
 
-Le [catalogue de travail](../../studio/store/localization/) est séparé des fichiers distribués au jeu. Tant que le premier export validé n’a pas eu lieu, le paquet historique contient uniquement `data/locales/fr.json`. Les brouillons et les aperçus ne modifient ni le paquet ni le comportement du jeu.
+Le [catalogue de travail](../../studio/store/localization/) est séparé des fichiers distribués au jeu. Depuis la version 1.0.62, le paquet contient un manifeste et les dictionnaires anglais et français. Le premier export comprend les 344 textes par langue encore à relire. Le statut de relecture reste dans le Studio. Un enregistrement local ne déclenche aucune publication.
 
 ## Corriger un texte
 
@@ -86,6 +86,14 @@ Sous [studio/store/localization](../../studio/store/localization/), le premier s
 
 Une valeur vide représente une traduction manquante. Sans état explicite dans `states`, un texte initial renseigné est en version 1, non validé et non protégé. Une cellule jamais renseignée est en version 0. Le Studio enregistre la provenance, la validation, la protection et la version des changements dans le registre. Les clés des compétences référencées par `data/skills.json` apparaissent aussi lorsqu’elles sont encore vides.
 
+## Proposer les traductions depuis le Studio
+
+Dans **Commandants → Proposer en production**, cocher **Inclure les traductions du Studio** pour régénérer le manifeste, les dictionnaires et les références de texte. L’anglais, le français et les autres langues déjà distribuées sont inclus. Laisser tous les commandants décochés pour conserver les valeurs de jeu de la branche distante. Pour publier aussi les réglages de certains commandants, les sélectionner dans la liste.
+
+Par défaut, tous les textes inclus doivent avoir été validés. Pour soumettre des textes non relus à la revue de la pull request, cocher **Inclure aussi les textes à relire** et confirmer. Cette opération conserve leur état de relecture. Une clé publiée disparue, un texte vide, un paramètre invalide ou une référence de pion absente bloque la proposition. Examiner les fichiers de la pull request avant de fusionner. Le paquet installé côté serveur ne change qu’après fusion et mise à jour de la dépendance.
+
+Une proposition de commandants sans l’option de traduction conserve les dictionnaires de la branche distante et vérifie que les clés référencées sont disponibles. Le catalogue de travail est inclus dans la proposition de traduction, puis exclu du paquet npm.
+
 ## Préparer puis exporter les données de jeu
 
 Depuis la racine du dépôt, générer un aperçu local dans `temp/translations/data/` avec les langues déjà distribuées, l’anglais et le français.
@@ -109,6 +117,7 @@ L’export vérifie les variables, les validations, les compétences et la conse
 
 - `data/languages.json` contient `defaultLanguage` et les couples `code` et `name` des langues retenues.
 - `data/locales/<code>.json` contient un dictionnaire plat UTF-8 pour chaque langue. Le paquet npm inclut ces fichiers. Les contextes et états de relecture restent dans le Studio.
+- `data/commanders.json` fournit `nameKey` pour chaque commandant et `descriptionKey` pour une description renseignée. Les éléments de `soldierPawns`, `officerPawns` et `commanderPawns` exposent chacun `displayNameKey`. Lire directement cette propriété, par exemple `pawns.officer.Aegis_officer_1.name` pour Esteban. Les anciens noms et identifiants restent disponibles.
 - `data/skills.json` conserve les références existantes et synchronise `displayName` avec le nom français pour les anciens consommateurs.
 
 Contrôler aussi les nouveaux fichiers signalés par Git. La commande ne crée aucun commit et ne publie aucun paquet. Les changements suivent ensuite la procédure de revue habituelle du dépôt.
@@ -123,6 +132,8 @@ La résolution reste à intégrer aux consommateurs. Le serveur pourra fournir u
   "params": { "wave": 2, "waveCount": 5 }
 }
 ```
+
+Le texte d’effet indisponible est associé à `skills.effectUnavailable` sans paramètre. Le consommateur doit traiter une description absente et un effet indisponible comme deux cas distincts.
 
 Le client choisira la langue demandée lorsqu’elle figure dans le manifeste, sinon l’anglais. Pour chaque clé, chercher le texte dans cette langue puis en anglais. Si les deux manquent, signaler la clé pendant les tests. Remplacer toutes les occurrences de chaque paramètre nommé. Le résultat attendu est « Wave 2/5 » ou « Vague 2/5 ». La casse des titres et le style relèvent de l’affichage. La syntaxe actuelle ne traite ni expressions, ni balises, ni sélection automatique du pluriel. Revoir les objectifs avec une quantité de 1 avant de les intégrer.
 

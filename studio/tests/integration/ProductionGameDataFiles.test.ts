@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fileURLToPath } from 'node:url';
 import { readFile, readdir } from 'node:fs/promises';
-import { variablesOf, validLanguageCode } from '@game-data/domain';
+import { variablesOf, validLanguageCode, pawnNameKey, commanderTextKeys } from '@game-data/domain';
 import { SkillLocalizationValidator } from '../../src/application/services/SkillLocalizationValidator';
 import { ProductionGameDataValidator } from '../../src/application/services/ProductionGameDataValidator';
 import { JsonProductionCommanderCatalogRepository } from '../../src/infrastructure/json/JsonProductionCommanderCatalogRepository';
@@ -29,10 +29,7 @@ describe('Production game-data files', () => {
     expect(validate).not.toThrow();
     const localeFiles = (await readdir(dataPath('locales'))).filter((file) => file.endsWith('.json'));
     expect(localeFiles).toContain('fr.json');
-    // Until the first Studio export, the legacy package contains only fr.json.
-    const hasManifest = (await readdir(dataPath('.'))).includes('languages.json');
-    if (!hasManifest) expect(localeFiles).toEqual(['fr.json']);
-    else {
+    {
       const manifest = JSON.parse(await readFile(dataPath('languages.json'), 'utf8'));
       expect(manifest.defaultLanguage).toBe('en');
       const files = manifest.languages.map(({ code, name }: { code: string; name: string }) => {
@@ -48,6 +45,23 @@ describe('Production game-data files', () => {
         expect(Object.keys(values).sort()).toEqual(Object.keys(english).sort());
         for (const key of Object.keys(english))
           expect(variablesOf(values[key]), file + ' · ' + key).toEqual(variablesOf(english[key]));
+        expect(values['skills.effectUnavailable']).toBeTruthy();
+        for (const commander of commanders) {
+          const keys = commanderTextKeys(commander.id);
+          expect(commander.nameKey).toBe(keys.name);
+          expect(values[keys.name]).toBeTruthy();
+          if (commander.description?.trim() && !/^aucune$/i.test(commander.description.trim())) {
+            expect(commander.descriptionKey).toBe(keys.description);
+            expect(values[keys.description]).toBeTruthy();
+          }
+          for (const role of ['soldier', 'officer', 'commander'] as const) {
+            for (const pawn of commander.baseStats[`${role}Pawns`]) {
+              const key = pawnNameKey(role, pawn.id);
+              expect(pawn.displayNameKey).toBe(key);
+              expect(values[key], key).toBeTruthy();
+            }
+          }
+        }
         if (file === 'fr.json') {
           for (const skill of skills) expect(values[skill.displayNameKey]).toBe(skill.displayName);
         }

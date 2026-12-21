@@ -7,6 +7,8 @@ type PublishStatus = 'idle' | 'loading' | 'success' | 'error';
 export function PublishView() {
   const [commanders, setCommanders] = useState<CommanderItem[]>([]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [includeTexts, setIncludeTexts] = useState(false);
+  const [includeDrafts, setIncludeDrafts] = useState(false);
   const [status, setStatus] = useState<PublishStatus>('idle');
   const [message, setMessage] = useState('');
   const [branchName, setBranchName] = useState('');
@@ -36,11 +38,16 @@ export function PublishView() {
     setMessage('');
     setBranchName('');
     setSelected(new Set());
+    setIncludeTexts(false);
+    setIncludeDrafts(false);
     submissionStarted.current = false;
   };
 
   const publish = async () => {
-    if (selected.size === 0 || submissionStarted.current) return;
+    if ((!selected.size && !includeTexts) || submissionStarted.current) return;
+    if (includeTexts && includeDrafts && !window.confirm(
+      'Inclure les textes non validés dans cette proposition de production ? Ils resteront à relire dans le Studio.',
+    )) return;
     submissionStarted.current = true;
     setStatus('loading');
     setMessage('');
@@ -48,7 +55,10 @@ export function PublishView() {
       const response = await fetch('/api/catalog/publish', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ commanderIds: Array.from(selected) }),
+        body: JSON.stringify({
+          commanderIds: Array.from(selected),
+          translations: includeTexts ? (includeDrafts ? 'drafts' : 'reviewed') : undefined,
+        }),
       });
       const body = await response.json() as {
         prepared?: { id: string; name: string }[];
@@ -64,7 +74,7 @@ export function PublishView() {
         setStatus('success');
         setBranchName(body.branchName ?? '');
         setMessage(
-          `Proposition créée sur ${body.branchName ?? 'la branche distante'} pour ${(body.prepared ?? []).length} commander(s). La pull request va être ouverte automatiquement.`,
+          `Proposition créée sur ${body.branchName ?? 'la branche distante'} pour ${(body.prepared ?? []).length} commandant(s)${includeTexts ? ' avec les traductions' : ''}. La pull request va être ouverte automatiquement.`,
         );
       }
     } catch {
@@ -83,12 +93,29 @@ export function PublishView() {
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-amber-400/70">Export</p>
           <h2 className="mt-0.5 text-lg font-semibold tracking-tight text-white">Préparer une pull request</h2>
-          <p className="mt-1 text-sm leading-6 text-slate-400">Sélectionnez les commandants à proposer dans les données de production.</p>
+          <p className="mt-1 text-sm leading-6 text-slate-400">Sélectionnez les commandants, les traductions ou les deux.</p>
         </div>
       </div>
 
       <div className="p-6">
-        {commanders.length === 0 ? (
+        <fieldset className="mb-5 space-y-3 rounded-xl border border-white/10 bg-slate-950/40 p-4 text-sm"
+          disabled={status === 'loading' || status === 'success'}>
+          <label className="flex cursor-pointer items-center gap-3 font-semibold text-slate-100">
+            <input type="checkbox" className="size-4 accent-amber-400" checked={includeTexts}
+              onChange={event => { setIncludeTexts(event.target.checked); setIncludeDrafts(false); }} />
+            Inclure les traductions du Studio
+          </label>
+          <p className="pl-7 text-xs leading-5 text-slate-400">
+            {includeTexts ? 'Anglais, français et autres langues déjà publiées. Pour publier uniquement les traductions, laissez les commandants décochés.'
+              : 'Les traductions déjà publiées seront conservées. Les nouveaux noms de pions nécessitent un export des traductions.'}
+          </p>
+          {includeTexts && <label className="flex cursor-pointer items-center gap-3 text-xs text-amber-300">
+            <input type="checkbox" className="size-4 accent-amber-400" checked={includeDrafts}
+              onChange={event => setIncludeDrafts(event.target.checked)} />
+            Inclure aussi les textes à relire. Les textes vides ou invalides restent bloqués.
+          </label>}
+        </fieldset>
+        {commanders.length === 0 && !includeTexts ? (
           <div className="grid place-items-center py-12 text-center">
             <div className="grid size-12 place-items-center rounded-xl bg-white/[0.04] text-slate-600">
               <Icon name="upload" />
@@ -168,13 +195,13 @@ export function PublishView() {
             {status === 'error' && (
               <div className="mb-4 flex items-center gap-2 rounded-xl border border-rose-400/15 bg-rose-500/[0.06] p-3 text-xs text-rose-300">
                 <Icon className="size-4 shrink-0" name="warning" />
-                {message}
+                <span className="whitespace-pre-line">{message}</span>
               </div>
             )}
 
             <button
               className="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-400 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-amber-500/15 transition hover:bg-amber-300 active:translate-y-px disabled:opacity-50"
-              disabled={selected.size === 0 || status === 'loading' || status === 'success'}
+              disabled={(!selected.size && !includeTexts) || status === 'loading' || status === 'success'}
               onClick={publish}
               type="button"
             >

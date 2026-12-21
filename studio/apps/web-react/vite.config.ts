@@ -1,6 +1,6 @@
 import { translationsPlugin } from './vite/translationsPlugin.ts';
-import { ManageTranslations } from '@game-data/application';
-import { JsonTranslationRepository } from '@game-data/infrastructure';
+import { CompileTranslations, ManageTranslations } from '@game-data/application';
+import { JsonTranslationExporter, JsonTranslationRepository } from '@game-data/infrastructure';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
@@ -108,6 +108,12 @@ const publishHandler = new PublishApiHandler(
   new CreateProductionGameDataProposal(
     generateProductionGameData,
     new GitProductionGameDataProposalGateway(repositoryPath),
+    async mode => {
+      const exporter = new JsonTranslationExporter(fileURLToPath(new URL('../../../data/', import.meta.url)));
+      return new CompileTranslations(skillCatalog).execute(
+        await translations.list(), mode === 'drafts' ? 'preview' : 'export', await exporter.publishedLanguages(),
+      );
+    },
   ),
 );
 const savedGridHandler = new SavedGridApiHandler(new JsonSavedGridRepository(fileURLToPath(new URL('../../store/grids.json', import.meta.url))));

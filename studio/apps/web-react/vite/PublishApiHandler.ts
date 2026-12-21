@@ -1,3 +1,4 @@
+import { TranslationProblem } from '@game-data/domain';
 import {
   ProductionGameDataValidationError,
   type CreateProductionGameDataProposal,
@@ -21,19 +22,22 @@ export class PublishApiHandler {
     body: CreateProductionGameDataProposalResult | PublishError;
   }> {
     const commanderIds = this.parseIds(input);
-    if (!commanderIds) {
+    const translations = input && typeof input === 'object' && 'translations' in input ? input.translations : undefined;
+    if (!commanderIds || (!commanderIds.length && !translations)
+      || (translations !== undefined && translations !== 'drafts' && translations !== 'reviewed')) {
       return {
         status: 400,
-        body: { error: 'Le corps doit contenir un tableau commanderIds de chaînes non vides.' },
+        body: { error: 'Sélectionnez des commandants ou une option de traduction valide.' },
       };
     }
 
     try {
       return {
         status: 200,
-        body: await this.createProposal.execute({ commanderIds }),
+        body: await this.createProposal.execute({ commanderIds, translations }),
       };
     } catch (error) {
+      if (error instanceof TranslationProblem) return { status: 422, body: { error: error.message } };
       if (error instanceof ProductionGameDataValidationError) {
         return {
           status: 422,
@@ -57,7 +61,7 @@ export class PublishApiHandler {
   private parseIds(input: unknown): string[] | null {
     if (typeof input !== 'object' || input === null) return null;
     const { commanderIds } = input as Record<string, unknown>;
-    if (!Array.isArray(commanderIds) || commanderIds.length === 0) return null;
+    if (!Array.isArray(commanderIds)) return null;
     if (commanderIds.some((id) => typeof id !== 'string' || id.trim().length === 0)) return null;
     return commanderIds as string[];
   }

@@ -105,3 +105,4 @@ export { GenerateSpeech } from './use-cases/GenerateSpeech.ts';
 export * from './ports/TranslationRepository.ts';
 export { ManageTranslations } from './use-cases/ManageTranslations.ts';
 export * from './use-cases/CompileTranslations.ts';
+export { linkProductionTranslations } from './services/ProductionTranslationKeys.ts';

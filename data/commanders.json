@@ -4,6 +4,7 @@
     "name": "Aegis",
     "description": "aucune",
     "icon": "Aegis-1",
+    "nameKey": "commanders.12.name",
     "baseStats": {
       "pawnMax": 42,
       "health": 100,
@@ -21,7 +22,8 @@
           "power": 8,
           "nonePower": 2,
           "visualKey": "SJ_arrow_red",
-          "weaponKey": "arrow"
+          "weaponKey": "arrow",
+          "displayNameKey": "pawns.soldier.SJ_arrow_red.name"
         },
         {
           "id": "SJ-melee-blue",
@@ -32,7 +34,8 @@
           "power": 9,
           "nonePower": 2,
           "visualKey": "SJ-melee-blue",
-          "weaponKey": "spear"
+          "weaponKey": "spear",
+          "displayNameKey": "pawns.soldier.SJ-melee-blue.name"
         },
         {
           "id": "SJ_melee_green",
@@ -43,7 +46,8 @@
           "power": 10,
           "nonePower": 2,
           "visualKey": "SJ_melee_green",
-          "weaponKey": "spear"
+          "weaponKey": "spear",
+          "displayNameKey": "pawns.soldier.SJ_melee_green.name"
         }
       ],
       "commanderPawns": [
@@ -61,7 +65,8 @@
           "moveCount": 4,
           "visualKey": "Aegis_commander_melee_green",
           "weaponKey": "wooden_spiked_club",
-          "requiredInfluencePoints": 10
+          "requiredInfluencePoints": 10,
+          "displayNameKey": "pawns.commander.commander-1-1.name"
         },
         {
           "id": "Aegis-commander-red",
@@ -88,7 +93,8 @@
               "initialLevel": 0,
               "maxLevel": 3
             }
-          ]
+          ],
+          "displayNameKey": "pawns.commander.Aegis-commander-red.name"
         },
         {
           "id": "Commander_101",
@@ -103,7 +109,8 @@
           "moveCount": 2,
           "visualKey": "Commander_101",
           "weaponKey": "sword",
-          "requiredInfluencePoints": 6
+          "requiredInfluencePoints": 6,
+          "displayNameKey": "pawns.commander.Commander_101.name"
         },
         {
           "id": "Commander623",
@@ -136,7 +143,8 @@
               "initialLevel": 0,
               "maxLevel": 1
             }
-          ]
+          ],
+          "displayNameKey": "pawns.commander.Commander623.name"
         }
       ],
       "officerPawns": [
@@ -166,7 +174,8 @@
               "initialLevel": 1,
               "maxLevel": 1
             }
-          ]
+          ],
+          "displayNameKey": "pawns.officer.Aegis_officer_2.name"
         },
         {
           "id": "Aegis_officer_4",
@@ -193,7 +202,8 @@
               "initialLevel": 1,
               "maxLevel": 1
             }
-          ]
+          ],
+          "displayNameKey": "pawns.officer.Aegis_officer_4.name"
         },
         {
           "id": "sentinel-guard-officer",
@@ -215,7 +225,8 @@
               "initialLevel": 1,
               "maxLevel": 1
             }
-          ]
+          ],
+          "displayNameKey": "pawns.officer.sentinel-guard-officer.name"
         },
         {
           "id": "Officer_242",
@@ -242,7 +253,8 @@
               "initialLevel": 1,
               "maxLevel": 1
             }
-          ]
+          ],
+          "displayNameKey": "pawns.officer.Officer_242.name"
         },
         {
           "id": "Officer_421",
@@ -269,7 +281,8 @@
               "initialLevel": 1,
               "maxLevel": 1
             }
-          ]
+          ],
+          "displayNameKey": "pawns.officer.Officer_421.name"
         }
       ],
       "skills": [
@@ -312,6 +325,7 @@
     "name": "Erwan",
     "description": "aucune",
     "icon": "Erwan",
+    "nameKey": "commanders.Erwan.name",
     "baseStats": {
       "pawnMax": 40,
       "health": 50,
@@ -329,7 +343,8 @@
           "power": 8,
           "nonePower": 2,
           "visualKey": "SJ_arrow_red",
-          "weaponKey": "arrow"
+          "weaponKey": "arrow",
+          "displayNameKey": "pawns.soldier.SJ_arrow_red.name"
         },
         {
           "id": "SJ-melee-blue",
@@ -340,7 +355,8 @@
           "power": 9,
           "nonePower": 2,
           "visualKey": "SJ-melee-blue",
-          "weaponKey": "spear"
+          "weaponKey": "spear",
+          "displayNameKey": "pawns.soldier.SJ-melee-blue.name"
         },
         {
           "id": "SJ_melee_green",
@@ -351,7 +367,8 @@
           "power": 10,
           "nonePower": 2,
           "visualKey": "SJ_melee_green",
-          "weaponKey": "spear"
+          "weaponKey": "spear",
+          "displayNameKey": "pawns.soldier.SJ_melee_green.name"
         }
       ],
       "commanderPawns": [],
@@ -386,7 +403,8 @@
               "initialLevel": 1,
               "maxLevel": 3
             }
-          ]
+          ],
+          "displayNameKey": "pawns.officer.Aegis_officer_1.name"
         },
         {
           "id": "Officer_421",
@@ -413,7 +431,8 @@
               "initialLevel": 1,
               "maxLevel": 1
             }
-          ]
+          ],
+          "displayNameKey": "pawns.officer.Officer_421.name"
         },
         {
           "id": "Officer508",
@@ -440,7 +459,8 @@
               "initialLevel": 1,
               "maxLevel": 3
             }
-          ]
+          ],
+          "displayNameKey": "pawns.officer.Officer508.name"
         }
       ],
       "skills": [
@@ -482,6 +502,7 @@
     "id": "Safari",
     "name": "Safari",
     "icon": "Safari",
+    "nameKey": "commanders.Safari.name",
     "baseStats": {
       "pawnMax": 42,
       "health": 100,
@@ -499,7 +520,8 @@
           "power": 9,
           "nonePower": 2,
           "visualKey": "Pawn1002",
-          "weaponKey": "spear"
+          "weaponKey": "spear",
+          "displayNameKey": "pawns.soldier.Pawn1002.name"
         },
         {
           "id": "Pawn1000",
@@ -510,7 +532,8 @@
           "power": 9,
           "nonePower": 2,
           "visualKey": "Pawn1000",
-          "weaponKey": "arrow"
+          "weaponKey": "arrow",
+          "displayNameKey": "pawns.soldier.Pawn1000.name"
         },
         {
           "id": "Pawn1001",
@@ -521,7 +544,8 @@
           "power": 10,
           "nonePower": 2,
           "visualKey": "Pawn1001",
-          "weaponKey": "spear"
+          "weaponKey": "spear",
+          "displayNameKey": "pawns.soldier.Pawn1001.name"
         }
       ],
       "commanderPawns": [
@@ -551,7 +575,8 @@
               "initialLevel": 1,
               "maxLevel": 1
             }
-          ]
+          ],
+          "displayNameKey": "pawns.commander.Commander_429.name"
         },
         {
           "id": "General987",
@@ -578,7 +603,8 @@
               "initialLevel": 1,
               "maxLevel": 3
             }
-          ]
+          ],
+          "displayNameKey": "pawns.commander.General987.name"
         },
         {
           "id": "General1217",
@@ -610,7 +636,8 @@
               "initialLevel": 1,
               "maxLevel": 1
             }
-          ]
+          ],
+          "displayNameKey": "pawns.commander.General1217.name"
         },
         {
           "id": "General3333",
@@ -643,7 +670,8 @@
               "initialLevel": 0,
               "maxLevel": 1
             }
-          ]
+          ],
+          "displayNameKey": "pawns.commander.General3333.name"
         }
       ],
       "officerPawns": [
@@ -668,7 +696,8 @@
               "initialLevel": 1,
               "maxLevel": 3
             }
-          ]
+          ],
+          "displayNameKey": "pawns.officer.Officer_222.name"
         },
         {
           "id": "Aegis_officer_1",
@@ -695,7 +724,8 @@
               "initialLevel": 1,
               "maxLevel": 3
             }
-          ]
+          ],
+          "displayNameKey": "pawns.officer.Aegis_officer_1.name"
         },
         {
           "id": "Officer508",
@@ -722,7 +752,8 @@
               "initialLevel": 1,
               "maxLevel": 3
             }
-          ]
+          ],
+          "displayNameKey": "pawns.officer.Officer508.name"
         },
         {
           "id": "Officer1210",
@@ -750,7 +781,8 @@
               "initialLevel": 1,
               "maxLevel": 1
             }
-          ]
+          ],
+          "displayNameKey": "pawns.officer.Officer1210.name"
         }
       ],
       "skills": [
@@ -793,6 +825,8 @@
     "name": "Warden",
     "description": "utilisé pour les tutoriels",
     "icon": "tuto",
+    "nameKey": "commanders.tutorial.name",
+    "descriptionKey": "commanders.tutorial.description",
     "baseStats": {
       "pawnMax": 20,
       "health": 15,
@@ -809,7 +843,8 @@
           "power": 8,
           "nonePower": 2,
           "visualKey": "Aegis_soldier_ranged_red",
-          "weaponKey": "arrow"
+          "weaponKey": "arrow",
+          "displayNameKey": "pawns.soldier.Aegis-soldier-melee-red.name"
         },
         {
           "id": "Aegis-soldier-melee-blue",
@@ -819,7 +854,8 @@
           "power": 10,
           "nonePower": 2,
           "visualKey": "Aegis_soldier_melee_blue",
-          "weaponKey": "short_iron_katana"
+          "weaponKey": "short_iron_katana",
+          "displayNameKey": "pawns.soldier.Aegis-soldier-melee-blue.name"
         },
         {
           "id": "Aegis-soldier-melee-green",
@@ -829,7 +865,8 @@
           "power": 10,
           "nonePower": 2,
           "visualKey": "Aegis_soldier_melee_green",
-          "weaponKey": "wooden_spiked_club"
+          "weaponKey": "wooden_spiked_club",
+          "displayNameKey": "pawns.soldier.Aegis-soldier-melee-green.name"
         }
       ],
       "commanderPawns": [],

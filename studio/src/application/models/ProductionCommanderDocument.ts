@@ -7,6 +7,7 @@ export interface ProductionSkillAssignment {
 export interface ProductionPawnDocument {
   readonly id: string;
   readonly displayName?: string;
+  readonly displayNameKey?: string;
   readonly color: string;
   readonly type: string;
   readonly turnCount: number;
@@ -26,6 +27,8 @@ export interface ProductionPawnDocument {
 export interface ProductionCommanderDocument {
   readonly id: string;
   readonly name: string;
+  readonly nameKey?: string;
+  readonly descriptionKey?: string;
   readonly description?: string;
   readonly icon?: string;
   readonly baseStats: {
