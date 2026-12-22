@@ -204,7 +204,7 @@
     "displayName": "Daryl",
     "color": "blue",
     "type": "melee",
-    "turnCount": 7,
+    "turnCount": 6,
     "power": 60,
     "countPawns": 5,
     "moveCount": 4,
@@ -218,7 +218,7 @@
         "maxLevel": 1
       },
       {
-        "id": "increase-SP-by-attack-group-when-spawning",
+        "id": "increase-SP-by-attack-linked-when-preparing",
         "initialLevel": 1,
         "maxLevel": 1
       }
@@ -366,7 +366,7 @@
     "color": "red",
     "type": "melee",
     "turnCount": 7,
-    "power": 110,
+    "power": 115,
     "countPawns": 5,
     "moveCount": 4,
     "visualKey": "General1217",

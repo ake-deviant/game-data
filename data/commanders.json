@@ -378,21 +378,16 @@
           "displayName": "Esteban",
           "color": "green",
           "type": "melee",
-          "turnCount": 3,
+          "turnCount": 4,
           "power": {
             "startPower": 16
           },
-          "countPawns": 1,
+          "countPawns": 2,
           "moveCount": 2,
           "visualKey": "Aegis_officer_melee_green",
           "weaponKey": "sword",
           "requiredInfluencePoints": 2,
           "skills": [
-            {
-              "id": "increase-SP-by-attack-linked-when-preparing",
-              "initialLevel": 1,
-              "maxLevel": 1
-            },
             {
               "id": "increase-SP-by-attack-group-when-spawning",
               "initialLevel": 1,
@@ -554,7 +549,7 @@
           "displayName": "Daryl",
           "color": "blue",
           "type": "melee",
-          "turnCount": 7,
+          "turnCount": 6,
           "power": {
             "startPower": 60,
             "powerBonusPerDecrement": 10
@@ -571,7 +566,7 @@
               "maxLevel": 1
             },
             {
-              "id": "increase-SP-by-attack-group-when-spawning",
+              "id": "increase-SP-by-attack-linked-when-preparing",
               "initialLevel": 1,
               "maxLevel": 1
             }
@@ -613,7 +608,7 @@
           "type": "melee",
           "turnCount": 7,
           "power": {
-            "startPower": 110
+            "startPower": 115
           },
           "countPawns": 5,
           "moveCount": 4,
