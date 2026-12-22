@@ -13,7 +13,8 @@
     "data/languages.json",
     "data/locales/*.json",
     "data/weaponKeys.json",
-    "data/wallVisualSets.json"
+    "data/wallVisualSets.json",
+    "data/meleeInfluenceRule.json"
   ],
   "scripts": {
     "translations:preview": "node studio/apps/translations.ts preview",
