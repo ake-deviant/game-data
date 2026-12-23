@@ -667,6 +667,34 @@
             }
           ],
           "displayNameKey": "pawns.commander.General3333.name"
+        },
+        {
+          "id": "General6446",
+          "displayName": "Ménandre",
+          "color": "blue",
+          "type": "melee",
+          "turnCount": 5,
+          "power": {
+            "startPower": 50
+          },
+          "countPawns": 3,
+          "moveCount": 3,
+          "visualKey": "General6446",
+          "weaponKey": "spear",
+          "requiredInfluencePoints": 12,
+          "skills": [
+            {
+              "id": "defense-total-frontline",
+              "initialLevel": 2,
+              "maxLevel": 3
+            },
+            {
+              "id": "anti-charge",
+              "initialLevel": 1,
+              "maxLevel": 1
+            }
+          ],
+          "displayNameKey": "pawns.commander.General6446.name"
         }
       ],
       "officerPawns": [
