@@ -370,6 +370,44 @@
         }
       ],
       "activationType": "progressive"
+    },
+    {
+      "id": "solar-counter",
+      "displayName": "Contre solaire",
+      "visualKey": "solar-counter",
+      "triggerPhase": "attack",
+      "displayNameKey": "skills.solar-counter.name",
+      "descriptionKey": "skills.solar-counter.description",
+      "descriptionParams": {
+        "percent": "pawn.implicitSkillParams.solarCounterPercent"
+      },
+      "activationType": "progressive",
+      "levels": [
+        {
+          "level": 1,
+          "skillPointCost": 5,
+          "requiredInfluencePoints": 5,
+          "implicitSkillParams": {
+            "solarCounterPercent": 10
+          }
+        },
+        {
+          "level": 2,
+          "skillPointCost": 8,
+          "requiredInfluencePoints": 8,
+          "implicitSkillParams": {
+            "solarCounterPercent": 20
+          }
+        },
+        {
+          "level": 3,
+          "skillPointCost": 10,
+          "requiredInfluencePoints": 15,
+          "implicitSkillParams": {
+            "solarCounterPercent": 30
+          }
+        }
+      ]
     }
   ],
   "activablePlayerSkills": [

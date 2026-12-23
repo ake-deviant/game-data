@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { textProblem, type TranslationCatalogData } from '@game-data/domain';
 import type { SkillCatalogEntry, SkillDraft, SkillDraftProblem, SkillTextsDraft } from '@game-data/presentation';
-import { fetchTranslations } from '../../adapters/HttpTranslations';
-import { writeSkillTexts } from '../../adapters/HttpSkillCatalog';
+import { fetchTranslations, writeTexts } from '../../adapters/HttpTranslations';
 import { ContentTranslations } from '../translations/ContentTranslations';
 import { Field, inputClass } from '../ui-kit';
 import { Badge, FieldError, buttonClass, invalidClass, type BadgeTone } from './skill-ui';
@@ -130,7 +129,7 @@ export function SkillTextsStatus({ entry }: { entry: SkillCatalogEntry }) {
     setBusy(true);
     setError('');
     try {
-      setData(await writeSkillTexts([{ key: entry.displayNameKey, texts: { fr: entry.displayName } }]));
+      setData(await writeTexts([{ key: entry.displayNameKey, texts: { fr: entry.displayName } }]));
     } catch (reason) { setError((reason as Error).message); }
     finally { setBusy(false); }
   }

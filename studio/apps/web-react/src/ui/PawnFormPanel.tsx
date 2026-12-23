@@ -1,5 +1,6 @@
 import { pawnNameKey } from '@game-data/domain';
 import { ContentTranslations } from './translations/ContentTranslations';
+import { writeTexts } from '../adapters/HttpTranslations';
 import { useState, useSyncExternalStore, type FormEvent } from 'react';
 import type { ReactNode } from 'react';
 import {
@@ -109,6 +110,11 @@ function GroupLabel({ children }: { children: ReactNode }) {
 
 type ImplicitKey = keyof PawnDefinitionFormModel['implicitSkillParams'];
 type PanelTab = 'identity' | 'stats' | 'skills';
+type NameLanguage = 'en' | 'fr';
+const nameLanguages: { code: NameLanguage; label: string; placeholder: string }[] = [
+  { code: 'en', label: 'Nom en jeu · anglais', placeholder: 'ex : Axe Soldier' },
+  { code: 'fr', label: 'Nom en jeu · français', placeholder: 'ex : Soldat à la hache' },
+];
 
 interface Props {
   mode: 'create' | 'edit';
@@ -119,7 +125,8 @@ interface Props {
   editController: UpdatePawnDefinitionController;
   editPresenter: UpdatePawnDefinitionPresenter;
   onClose: () => void;
-  onSaved: (role: PawnRole, id: string, name: string) => void;
+  /** `warning` reports a pawn saved without its in-game names. */
+  onSaved: (role: PawnRole, id: string, name: string, warning?: string) => void;
 }
 
 export function PawnFormPanel({
@@ -140,6 +147,11 @@ export function PawnFormPanel({
       ? itemToForm(initialItem)
       : { ...createEmptyPawnDefinitionForm(), role: initialRole },
   );
+  // In-game names typed at creation; an untouched language follows the display name.
+  const [names, setNames] = useState<Partial<Record<NameLanguage, string>>>({});
+  const [problem, setProblem] = useState('');
+  const [writingNames, setWritingNames] = useState(false);
+  const nameFor = (code: NameLanguage) => names[code] ?? form.displayName.trim();
 
   const createViewModel = useSyncExternalStore(createPresenter.subscribe, createPresenter.getViewModel);
   const editViewModel   = useSyncExternalStore(editPresenter.subscribe, editPresenter.getViewModel);
@@ -157,14 +169,34 @@ export function PawnFormPanel({
   const handleRoleChange = (newRole: PawnRole) => {
     setRole(newRole);
     setForm({ ...createEmptyPawnDefinitionForm(), role: newRole });
+    setNames({});
+    setProblem('');
     if (newRole === 'soldier') setActiveTab((t) => t === 'skills' ? 'identity' : t);
   };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (mode === 'create') {
+      const texts = { en: nameFor('en').trim(), fr: nameFor('fr').trim() };
+      if (!texts.en || !texts.fr) {
+        setActiveTab('identity');
+        setProblem('Renseignez le nom en jeu en anglais et en français : un nom vide bloque la publication.');
+        return;
+      }
+      setProblem('');
       await createController.submit(form);
-      if (createPresenter.getViewModel().status === 'success') onSaved(role, form.id, form.displayName);
+      if (createPresenter.getViewModel().status !== 'success') return;
+      let warning: string | undefined;
+      setWritingNames(true);
+      try {
+        // A copied display name stays to be reviewed; a name typed here counts as reviewed.
+        await writeTexts([{ key: pawnNameKey(role, form.id), texts,
+          reviewed: { en: names.en !== undefined, fr: names.fr !== undefined } }]);
+      } catch (reason) {
+        warning = 'Pion enregistré, mais son nom en jeu n’a pas pu être enregistré : ' + (reason as Error).message
+          + ' Complétez-le avec le bouton Traductions, sinon la publication sera bloquée.';
+      } finally { setWritingNames(false); }
+      onSaved(role, form.id, form.displayName, warning);
     } else {
       await editController.submit(form);
       if (editPresenter.getViewModel().status === 'success') onSaved(role, form.id, form.displayName);
@@ -266,7 +298,23 @@ export function PawnFormPanel({
                 />
               </Field>
             </div>
-            {initialItem && <ContentTranslations title={title}
+            {mode === 'create' ? (
+              <div className="rounded-xl border border-white/[0.07] bg-slate-950/40 p-3">
+                <div className="grid grid-cols-2 gap-4">
+                  {nameLanguages.map(({ code, label, placeholder }) => (
+                    <Field key={code} label={label} required>
+                      <input className={inputClass} placeholder={placeholder} value={nameFor(code)}
+                        aria-invalid={!!problem && !nameFor(code).trim()}
+                        onChange={(e) => { setNames((prev) => ({ ...prev, [code]: e.target.value })); setProblem(''); }} />
+                    </Field>
+                  ))}
+                </div>
+                <p className="mt-2 text-[11px] leading-5 text-slate-500">
+                  Repris du nom affiché tant que vous ne le modifiez pas, puis marqué « À relire ».
+                  Traduisez-le s’il ne s’agit pas d’un nom propre.
+                </p>
+              </div>
+            ) : initialItem && <ContentTranslations title={title}
               fields={[{ key: pawnNameKey(initialItem.role, initialItem.id), label: 'Nom' }]} />}
             <Field label="Couleur" required>
               <div className="flex flex-wrap gap-1.5">
@@ -367,7 +415,7 @@ export function PawnFormPanel({
 
       {/* Footer */}
       <div className="sticky bottom-0 shrink-0 border-t border-white/[0.06] bg-slate-900/95 px-5 py-4 backdrop-blur-sm">
-        {viewModel.message && (
+        {problem ? <p role="alert" className="mb-3 text-xs text-rose-400">{problem}</p> : viewModel.message && (
           <p className={`mb-3 text-xs ${viewModel.status === 'error' ? 'text-rose-400' : 'text-emerald-400'}`}>
             {viewModel.message}
           </p>
@@ -382,11 +430,11 @@ export function PawnFormPanel({
           </button>
           <button
             type="submit"
-            disabled={viewModel.status === 'saving'}
+            disabled={viewModel.status === 'saving' || writingNames}
             className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-bold text-slate-950 shadow-lg shadow-amber-500/15 transition hover:bg-amber-300 active:translate-y-px disabled:opacity-50"
           >
             <Icon name="spark" className="size-4" />
-            {viewModel.status === 'saving'
+            {viewModel.status === 'saving' || writingNames
               ? 'Enregistrement…'
               : mode === 'create' ? 'Ajouter au catalogue' : 'Mettre à jour'}
           </button>

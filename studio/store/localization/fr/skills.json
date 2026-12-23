@@ -41,5 +41,7 @@
   "skills.tactical-demolition.description": "récupérez un mouvement dès le 1er match en cas de suppression de pion",
   "skills.tactical-demolition.name": "Démolition Tactique",
   "skills.targeted-shot.description": "Tire avant les attaques ranged normales sur la frontline adverse dans ses columns, avec +{percent} % de power. Le projectile se dissipe après un seul impact.",
-  "skills.targeted-shot.name": "Tir ciblé"
+  "skills.targeted-shot.name": "Tir ciblé",
+  "skills.solar-counter.name": "Contre solaire",
+  "skills.solar-counter.description": "Au premier duel de chaque attaque sur la frontline, esquive puis riposte : l’adversaire perd l’équivalent de {percent} % de la power de ce pion, puis {percent} % de sa propre power. La riposte n’est pas absorbée par Défense de première ligne."
 }

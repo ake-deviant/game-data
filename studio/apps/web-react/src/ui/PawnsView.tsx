@@ -44,11 +44,11 @@ export function PawnsView({ createComposition, editComposition }: Props) {
         p.id.toLowerCase().includes(search.toLowerCase())),
   );
 
-  const [saved, setSaved] = useState<{ role: PawnRole; id: string; name: string }>();
-  const afterSave = (role: PawnRole, id: string, name: string) => {
+  const [saved, setSaved] = useState<{ role: PawnRole; id: string; name: string; warning?: string }>();
+  const afterSave = (role: PawnRole, id: string, name: string, warning?: string) => {
     load();
     setDrawer(null);
-    setSaved({ role, id, name: name || id });
+    setSaved({ role, id, name: name || id, warning });
   };
 
   return (
@@ -57,8 +57,11 @@ export function PawnsView({ createComposition, editComposition }: Props) {
       {/* Catalog */}
       <div className="flex flex-1 min-w-0 flex-col">
 
-        {saved && !drawer && <div className="mb-3 flex items-center gap-3 rounded-xl border border-emerald-400/20 bg-emerald-400/5 px-4 py-2">
-          <span role="status" className="mr-auto truncate text-sm text-emerald-300">{saved.name} · Pion enregistré</span>
+        {saved && !drawer && <div className={`mb-3 flex items-center gap-3 rounded-xl border px-4 py-2 ${saved.warning
+          ? 'border-amber-400/20 bg-amber-400/5' : 'border-emerald-400/20 bg-emerald-400/5'}`}>
+          <span role="status" className={`mr-auto text-sm ${saved.warning ? 'text-amber-300' : 'truncate text-emerald-300'}`}>
+            {saved.warning ? saved.name + ' · ' + saved.warning : saved.name + ' · Pion enregistré'}
+          </span>
           <ContentTranslations title={saved.name} fields={[{ key: pawnNameKey(saved.role, saved.id), label: 'Nom' }]} />
           <button type="button" aria-label="Masquer" onClick={() => setSaved(undefined)}><Icon name="close" /></button>
         </div>}

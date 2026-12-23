@@ -1,7 +1,5 @@
 import type { SkillDefinitionInput } from '@game-data/application';
-import type { TranslationCatalogData, TranslationEdit } from '@game-data/domain';
 import type { SkillCatalogData, SkillCatalogEntry } from '@game-data/presentation';
-import { fetchTranslations } from './HttpTranslations';
 
 const endpoint = '/api/catalog/skills';
 const json = { 'content-type': 'application/json' };
@@ -28,29 +26,3 @@ export const skillCatalogClient = {
   remove: (id: string, previous: SkillCatalogEntry) =>
     send(endpoint + '/' + encodeURIComponent(id), { method: 'DELETE', headers: json, body: JSON.stringify({ previous }) }),
 };
-
-export interface SkillTextChange {
-  key: string;
-  texts: Partial<Record<'en' | 'fr', string>>;
-}
-
-/**
- * Writes texts typed in the skill editor. Empty fields never erase an existing text.
- * A text counts as reviewed since its author typed it here; a translation needs the English reference first.
- */
-export async function writeSkillTexts(changes: readonly SkillTextChange[]): Promise<TranslationCatalogData> {
-  let data = await fetchTranslations();
-  for (const change of changes) {
-    const entry = data.entries.find(item => item.key === change.key);
-    if (!entry) throw new Error('Clé de traduction absente : ' + change.key + '.');
-    const english = (change.texts.en ?? '').trim() || entry.texts['en']?.value.trim() || '';
-    const edits: Record<string, TranslationEdit> = {};
-    for (const [code, value] of Object.entries(change.texts)) {
-      const text = value?.trim();
-      if (!text || text === entry.texts[code]?.value) continue;
-      edits[code] = { value: text, reviewed: !!english, locked: entry.texts[code]?.locked ?? false };
-    }
-    if (Object.keys(edits).length) data = await fetchTranslations(data.revision, { type: 'edit', key: change.key, changes: edits });
-  }
-  return data;
-}
