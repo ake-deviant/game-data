@@ -252,5 +252,23 @@
         "version": 1
       }
     }
+  },
+  "pawns.officer.Officer3077.name": {
+    "context": "Officier · Officer3077 · Kera",
+    "variables": [],
+    "states": {
+      "en": {
+        "reviewed": false,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      },
+      "fr": {
+        "reviewed": false,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      }
+    }
   }
 }

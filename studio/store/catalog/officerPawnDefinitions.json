@@ -527,5 +527,30 @@
         "maxLevel": 3
       }
     ]
+  },
+  {
+    "id": "Officer3077",
+    "displayName": "Kera",
+    "color": "red",
+    "type": "melee",
+    "turnCount": 4,
+    "power": 30,
+    "countPawns": 3,
+    "moveCount": 2,
+    "visualKey": "Officer3077",
+    "weaponKey": "spear",
+    "requiredInfluencePoints": 12,
+    "skills": [
+      {
+        "id": "solar-counter",
+        "initialLevel": 1,
+        "maxLevel": 3
+      },
+      {
+        "id": "liaison-power-bonus",
+        "initialLevel": 1,
+        "maxLevel": 1
+      }
+    ]
   }
 ]

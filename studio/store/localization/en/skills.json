@@ -41,5 +41,7 @@
   "skills.tactical-demolition.description": "Recover one movement if a pawn is removed on the first match.",
   "skills.tactical-demolition.name": "Tactical Demolition",
   "skills.targeted-shot.description": "Before normal ranged attacks, fires at the enemy frontline in this pawn’s columns with +{percent}% power. The projectile disappears after one hit.",
-  "skills.targeted-shot.name": "Targeted Shot"
+  "skills.targeted-shot.name": "Targeted Shot",
+  "skills.solar-counter.name": "Solar Counter",
+  "skills.solar-counter.description": "On the first frontline duel of each attack, dodges then strikes back: the opponent loses {percent}% of this pawn’s power, then {percent}% of its own power. The riposte is not absorbed by Frontline Defense."
 }

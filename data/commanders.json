@@ -555,7 +555,7 @@
             "powerBonusPerDecrement": 10
           },
           "countPawns": 5,
-          "moveCount": 4,
+          "moveCount": 3,
           "visualKey": "Commander_429",
           "weaponKey": "spear",
           "requiredInfluencePoints": 10,
@@ -723,34 +723,6 @@
           "displayNameKey": "pawns.officer.Aegis_officer_1.name"
         },
         {
-          "id": "Officer508",
-          "displayName": "Samia",
-          "color": "red",
-          "type": "melee",
-          "turnCount": 4,
-          "power": {
-            "startPower": 30
-          },
-          "countPawns": 3,
-          "moveCount": 2,
-          "visualKey": "Officer508",
-          "weaponKey": "spear",
-          "requiredInfluencePoints": 8,
-          "skills": [
-            {
-              "id": "increase-enemy-elite-cooldown-on-hit",
-              "initialLevel": 1,
-              "maxLevel": 1
-            },
-            {
-              "id": "liaison-power-bonus",
-              "initialLevel": 1,
-              "maxLevel": 3
-            }
-          ],
-          "displayNameKey": "pawns.officer.Officer508.name"
-        },
-        {
           "id": "Officer1210",
           "displayName": "Sybille",
           "color": "green",
@@ -778,6 +750,34 @@
             }
           ],
           "displayNameKey": "pawns.officer.Officer1210.name"
+        },
+        {
+          "id": "Officer3077",
+          "displayName": "Kera",
+          "color": "red",
+          "type": "melee",
+          "turnCount": 4,
+          "power": {
+            "startPower": 30
+          },
+          "countPawns": 3,
+          "moveCount": 2,
+          "visualKey": "Officer3077",
+          "weaponKey": "spear",
+          "requiredInfluencePoints": 12,
+          "skills": [
+            {
+              "id": "solar-counter",
+              "initialLevel": 1,
+              "maxLevel": 3
+            },
+            {
+              "id": "liaison-power-bonus",
+              "initialLevel": 1,
+              "maxLevel": 1
+            }
+          ],
+          "displayNameKey": "pawns.officer.Officer3077.name"
         }
       ],
       "skills": [
