@@ -82,7 +82,7 @@ export function App() {
   const [audioView, setAudioView] = useState<AudioSubView>('generate');
 
   const hasSubNav = activeModule === 'commanders' || activeModule === 'grids' || activeModule === 'stats' || activeModule === 'audio';
-  const isWide = activeModule === 'translations' || activeModule === 'grids' || activeModule === 'stats' || activeModule === 'pawns';
+  const isWide = activeModule === 'translations' || activeModule === 'grids' || activeModule === 'stats' || activeModule === 'pawns' || activeModule === 'skills';
 
   return (
     <div className="min-h-screen bg-[#090d18] text-slate-200">

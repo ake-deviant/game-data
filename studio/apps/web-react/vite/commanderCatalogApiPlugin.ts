@@ -13,6 +13,7 @@ const ENDPOINT = '/api/catalog/commanders';
 const PAWNS_ENDPOINT = '/api/catalog/pawns';
 const WALL_VISUAL_SETS_ENDPOINT = '/api/catalog/wall-visual-sets';
 const PUBLISH_ENDPOINT = '/api/catalog/publish';
+const SKILLS_ENDPOINT = '/api/catalog/skills';
 
 export function commanderCatalogApiPlugin(
   handler: CommanderCatalogApiHandler,
@@ -40,18 +41,35 @@ export function commanderCatalogApiPlugin(
         console.error('Synchronisation des traductions à reprendre', error);
       }
     };
-    if (request.url === '/api/catalog/skills' && (request.method === 'GET' || request.method === 'PUT')) {
+    const skillPath = request.url?.split('?')[0] ?? '';
+    const skillItem = skillPath.startsWith(SKILLS_ENDPOINT + '/') ? skillPath.slice(SKILLS_ENDPOINT.length + 1) : undefined;
+    if ((skillPath === SKILLS_ENDPOINT && ['GET', 'POST', 'PUT'].includes(request.method ?? ''))
+      || (skillItem && request.method === 'DELETE')) {
       response.setHeader('content-type', 'application/json; charset=utf-8');
+      response.setHeader('cache-control', 'no-store');
       try {
-        const result = request.method === 'GET'
-          ? await skillCatalogHandler.handleList()
-          : await skillCatalogHandler.handleUpdate(JSON.parse(await readBody(request)));
+        const body = request.method === 'GET' ? undefined : JSON.parse((await readBody(request)) || '{}');
+        const result = request.method === 'GET' ? await skillCatalogHandler.handleList()
+          : request.method === 'POST' ? await skillCatalogHandler.handleCreate(body)
+            : request.method === 'PUT' ? await skillCatalogHandler.handleUpdate(body)
+              : await skillCatalogHandler.handleDelete(decodeURIComponent(skillItem!), body);
         await sync(result.status);
+        if (result.releasedTranslationKeys?.length && translations) {
+          try {
+            await translations.forget(result.releasedTranslationKeys);
+          } catch (error) {
+            response.setHeader('X-Translation-Sync', 'pending');
+            console.error('Nettoyage des traductions à reprendre', error);
+          }
+        }
         response.statusCode = result.status;
         response.end(JSON.stringify(result.body));
       } catch (error) {
-        response.statusCode = error instanceof SyntaxError && request.method === 'PUT' ? 400 : 500;
-        response.end(JSON.stringify({ error: error instanceof Error ? error.message : 'Unable to read the skill catalog.' }));
+        response.statusCode = error instanceof SyntaxError || error instanceof URIError ? 400 : 500;
+        response.end(JSON.stringify({
+          error: error instanceof SyntaxError || error instanceof URIError ? 'Requête JSON invalide.'
+            : error instanceof Error ? error.message : 'Catalogue de compétences inaccessible.',
+        }));
       }
       return;
     }

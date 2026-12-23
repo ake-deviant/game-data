@@ -19,3 +19,7 @@ export function skillTextKeys(id: string) {
   const prefix = 'skills.' + segment(id);
   return { name: prefix + '.name', description: prefix + '.description' };
 }
+
+export function skillLevelDescriptionKey(id: string, level: number) {
+  return 'skills.' + segment(id) + '.level-' + level + '.description';
+}

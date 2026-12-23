@@ -55,6 +55,24 @@ export class ManageTranslations {
     }
   }
 
+  /** Removes the given keys once nothing in the catalogs refers to them anymore, e.g. after a skill deletion. */
+  public async forget(keys: readonly string[]) {
+    for (let attempt = 0; ; attempt++) {
+      const [data, references] = await Promise.all([this.store.read(), this.references()]);
+      const referenced = new Set(references.map(ref => ref.key));
+      const obsolete = new Set(keys.filter(key => !referenced.has(key)));
+      if (!data.entries.some(entry => obsolete.has(entry.key))) return data;
+      try {
+        return await this.store.update(data.revision, current => {
+          current.entries = current.entries.filter(entry => !obsolete.has(entry.key));
+          current.revision++;
+        });
+      } catch (error) {
+        if (!(error instanceof TranslationConflict) || attempt >= 2) throw error;
+      }
+    }
+  }
+
   private async references(): Promise<Reference[]> {
     const refs = new Map<string, Reference>();
     const add = (key: string, context: string, params: Readonly<Record<string, string>> = {}) => {

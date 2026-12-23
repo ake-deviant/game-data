@@ -33,3 +33,4 @@ export { GridRuleError, type GridRuleCode } from './errors/GridRuleError.ts';
 export { buildPawnSkillsFromParams } from './services/BuildPawnSkills.ts';
 export * from './entities/TranslationCatalog.ts';
 export * from './services/ContentTranslationKeys.ts';
+export * from './services/SkillCatalogRules.ts';
