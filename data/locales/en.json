@@ -189,6 +189,7 @@
   "pawns.soldier.tutoriel-melee-green.name": "green",
   "pawns.soldier.tutoriel-ranged-blue.name": "blue",
   "pawns.officer.Officer3077.name": "Kera",
+  "pawns.commander.General6446.name": "Ménandre",
   "skills.anti-charge.description": "Disables the opposing elite’s charges before melee combat until that elite is removed.",
   "skills.anti-charge.name": "Anti-Charge",
   "skills.defense-total-frontline.description": "Absorbs part of the damage from each hit during a melee attack on the frontline.",

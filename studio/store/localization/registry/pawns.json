@@ -270,5 +270,23 @@
         "version": 1
       }
     }
+  },
+  "pawns.commander.General6446.name": {
+    "context": "Général · General6446 · Ménandre",
+    "variables": [],
+    "states": {
+      "en": {
+        "reviewed": false,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      },
+      "fr": {
+        "reviewed": false,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      }
+    }
   }
 }

@@ -422,5 +422,30 @@
     "implicitSkillParams": {
       "powerBonusPerDecrement": 10
     }
+  },
+  {
+    "id": "General6446",
+    "displayName": "Ménandre",
+    "color": "blue",
+    "type": "melee",
+    "turnCount": 5,
+    "power": 50,
+    "countPawns": 3,
+    "moveCount": 3,
+    "visualKey": "General6446",
+    "weaponKey": "spear",
+    "requiredInfluencePoints": 12,
+    "skills": [
+      {
+        "id": "defense-total-frontline",
+        "initialLevel": 2,
+        "maxLevel": 3
+      },
+      {
+        "id": "anti-charge",
+        "initialLevel": 1,
+        "maxLevel": 1
+      }
+    ]
   }
 ]
