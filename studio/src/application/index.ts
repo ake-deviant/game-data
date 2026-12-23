@@ -6,6 +6,14 @@ export type { SoldierPawnDefinitionRepository } from './ports/SoldierPawnDefinit
 export type { OfficerPawnDefinitionRepository } from './ports/OfficerPawnDefinitionRepository.ts';
 export type { CommanderPawnDefinitionRepository } from './ports/CommanderPawnDefinitionRepository.ts';
 export type { SkillCatalogRepository } from './ports/SkillCatalogRepository.ts';
+export type {
+  PawnSkillDefinitionInput,
+  PawnSkillLevelInput,
+  PlayerSkillDefinitionInput,
+  PlayerSkillLevelInput,
+  SkillDefinitionInput,
+  SkillDescriptionParams,
+} from './models/SkillDefinitionInput.ts';
 export type { WeaponKeyCatalogRepository } from './ports/WeaponKeyCatalogRepository.ts';
 export type { WallVisualSetCatalogRepository } from './ports/WallVisualSetCatalogRepository.ts';
 export type { ProductionCommanderCatalogRepository } from './ports/ProductionCommanderCatalogRepository.ts';

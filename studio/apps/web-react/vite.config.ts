@@ -33,6 +33,7 @@ import { PublishApiHandler } from './vite/PublishApiHandler.ts';
 import { commanderCatalogApiPlugin } from './vite/commanderCatalogApiPlugin.ts';
 import { SavedGridApiHandler } from './vite/SavedGridApiHandler.ts';
 import { SkillCatalogApiHandler } from './vite/SkillCatalogApiHandler.ts';
+import { createSkillUsage } from './vite/SkillUsage.ts';
 
 const catalogPath = fileURLToPath(
   new URL('../../store/catalog/commanders.json', import.meta.url),
@@ -73,25 +74,25 @@ const translations = new ManageTranslations(
   { commanders: repository, pawns: { soldier: soldierRepo, officer: officerPawnRepo, commander: commanderPawnRepo } },
 );
 const productionCommanders = new JsonProductionCommanderCatalogRepository(productionCommanderCatalogPath);
-const skillCatalogHandler = new SkillCatalogApiHandler(skillCatalog, async (id, maximum) => {
-  const [pawns, commanders, production] = await Promise.all([
-    pawnHandler.handle(), listCommanders.execute(), productionCommanders.findAll(),
+const savedGrids = new JsonSavedGridRepository(fileURLToPath(new URL('../../store/grids.json', import.meta.url)));
+const skillUsage = createSkillUsage(async () => {
+  const [pawns, commanders, production, grids] = await Promise.all([
+    pawnHandler.handle(), listCommanders.execute(), productionCommanders.findAll(), savedGrids.findAll(),
   ]);
-  const owners = [
-    ...pawns.filter(pawn => 'skills' in pawn), ...commanders,
+  const owner = (label: string, data: object) => ({ label, data: data as Record<string, unknown> });
+  return [
+    ...pawns.map(pawn => owner('le pion ' + pawn.id, pawn)),
+    ...commanders.map(commander => owner('le commandant ' + commander.id, commander)),
     ...production.flatMap(({ id, baseStats }) => [
-      { id, ...baseStats }, ...(baseStats.officerPawns ?? []),
-      ...(baseStats.commanderPawns ?? []), ...(baseStats.soldierPawns ?? []),
+      owner('le commandant de production ' + id, baseStats),
+      ...[...(baseStats.officerPawns ?? []), ...(baseStats.commanderPawns ?? []), ...(baseStats.soldierPawns ?? [])]
+        .map(pawn => owner('le pion ' + pawn.id + ' du commandant de production ' + id, pawn)),
     ]),
+    ...grids.flatMap(grid => grid.grid.pawns.map(pawn =>
+      owner('la grille sauvegardée « ' + (grid.description || grid.id) + ' »', pawn))),
   ];
-  const blocked = owners.find(owner =>
-    (owner.innateSkillLevels?.[id] ?? 0) > maximum
-    || (owner.maxSkillLevels?.[id] ?? 0) > maximum
-    || owner.skills?.some(skill => typeof skill !== 'string' && skill.id === id
-      && Math.max(skill.initialLevel, skill.maxLevel) > maximum),
-  );
-  if (blocked) throw new Error(`Le niveau à supprimer est encore assigné à ${blocked.id}. Ajustez cette assignation avant de supprimer le niveau.`);
 });
+const skillCatalogHandler = new SkillCatalogApiHandler(skillCatalog, skillUsage);
 const generateProductionGameData = new GenerateProductionGameData(
   repository,
   soldierRepo,
@@ -116,7 +117,7 @@ const publishHandler = new PublishApiHandler(
     },
   ),
 );
-const savedGridHandler = new SavedGridApiHandler(new JsonSavedGridRepository(fileURLToPath(new URL('../../store/grids.json', import.meta.url))));
+const savedGridHandler = new SavedGridApiHandler(savedGrids);
 
 const gameStatsTarget = process.env['GAME_STATS_SERVER_URL'] ?? 'http://localhost:3000';
 const audioAiTarget = process.env['AUDIO_AI_SERVER_URL'] ?? 'http://127.0.0.1:8000';

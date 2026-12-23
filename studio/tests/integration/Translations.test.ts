@@ -75,6 +75,35 @@ describe('Traductions du Studio', () => {
     expect(() => editor.apply({ type: 'import', language: 'fr', proposals: batch.proposals })).toThrow(/modifié/);
   });
 
+  it('crée les fiches d’une compétence ajoutée et les retire après sa suppression', async () => {
+    const folder = await mkdtemp(join(tmpdir(), 'sba-skill-texts-'));
+    try {
+      const catalog = join(folder, 'skills.json');
+      await writeFile(catalog, await readFile(fileURLToPath(new URL('../../../data/skills.json', import.meta.url))));
+      await cp(seed, join(folder, 'texts'), { recursive: true });
+      const repository = new JsonSkillCatalogRepository(catalog);
+      const service = new ManageTranslations(new JsonTranslationRepository(join(folder, 'texts')), repository);
+      const keys = ['skills.sba-test.name', 'skills.sba-test.description'];
+      await repository.create({
+        group: 'player', id: 'sba-test', displayName: 'Test', visualKey: 'sba-test', descriptionParams: {},
+        activationType: 'single', duration: { type: 'permanent' },
+        levels: [{ skillPointCost: 1, requiredInfluencePoints: 1, effects: {} }],
+      });
+      const synced = await service.synchronize();
+      expect(keys.every(key => synced.entries.some(entry => entry.key === key))).toBe(true);
+      const kept = await service.forget(keys);
+      expect(kept.revision).toBe(synced.revision);
+      expect(keys.every(key => kept.entries.some(entry => entry.key === key))).toBe(true);
+      const previous = (await repository.readDocument()).activablePlayerSkills.at(-1);
+      const released = await repository.delete('sba-test', previous);
+      expect(released).toEqual(keys);
+      const cleaned = await service.forget([...released, 'skills.heavy-charge.name']);
+      expect(cleaned.entries.filter(entry => keys.includes(entry.key))).toEqual([]);
+      expect(cleaned.entries.some(entry => entry.key === 'skills.heavy-charge.name')).toBe(true);
+      expect(cleaned.revision).toBe(synced.revision + 1);
+    } finally { await rm(folder, { recursive: true, force: true }); }
+  });
+
   it('enregistre dans un dossier isolé et refuse une écriture concurrente ou un lot partiel', async () => {
     const folder = await mkdtemp(join(tmpdir(), 'sba-translations-'));
     try {

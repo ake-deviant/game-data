@@ -1,4 +1,7 @@
-import { ActivablePlayerSkill, type PawnImplicitSkillParams, type Skill } from '@game-data/domain';
+import {
+  ActivablePlayerSkill, descriptionParameterPattern, pawnSkillEffectRules,
+  type PawnImplicitSkillParams, type Skill, type SkillId,
+} from '@game-data/domain';
 
 const pawnParameters = {
   powerBonusPerDecrement: true,
@@ -18,6 +21,13 @@ const skillParameters = new Set([
   'freeWallDestructs', 'movementCost', 'extraPawnSlots', 'freeRecruitThresholdReduction', 'defensePowerPerLevelBonus', 'maxDefenseLevelBonus',
 ]);
 
+interface DescriptionVariant {
+  id: SkillId;
+  displayNameKey: string;
+  descriptionKey: string;
+  descriptionParams: Readonly<Record<string, string>>;
+}
+
 /** Validates any locale without coupling the catalog to a language or UI. */
 export class SkillLocalizationValidator {
   public validate(skills: readonly Skill[], catalog: unknown): void {
@@ -32,34 +42,43 @@ export class SkillLocalizationValidator {
     }
 
     for (const definition of skills) {
-      const variants = definition instanceof ActivablePlayerSkill && definition.activationType === 'progressive'
-        ? definition.levels.map(level => ({
-          id: definition.id, displayNameKey: definition.displayNameKey,
-          descriptionKey: level.descriptionKey ?? definition.descriptionKey,
-          descriptionParams: level.descriptionParams ?? definition.descriptionParams,
-          ...level,
-        })) : [definition];
-      for (const skill of variants) {
-      this.validateText(translations, skill.displayNameKey, []);
-      this.validateText(translations, skill.descriptionKey, Object.keys(skill.descriptionParams));
-      for (const [parameter, source] of Object.entries(skill.descriptionParams)) {
-        if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(parameter)) {
-          throw new Error(`Invalid parameter '${parameter}' for '${skill.id.value}'.`);
-        }
-        if (source.startsWith('pawn.implicitSkillParams.')) {
-          const field = source.slice('pawn.implicitSkillParams.'.length);
-          if (Object.hasOwn(pawnParameters, field)) continue;
-        } else if (source.startsWith('skill.')) {
-          const field = source.slice('skill.'.length);
-          const targets = [skill];
-          if (skillParameters.has(field) && targets.length > 0 && targets.every(target => {
-            const value = Reflect.get(target, field);
-            return typeof value === 'number' && Number.isFinite(value);
-          })) continue;
-        }
-        throw new Error(`Invalid source '${source}' for '${skill.id.value}.${parameter}'.`);
+      for (const skill of this.variants(definition)) {
+        this.validateText(translations, skill.displayNameKey, []);
+        this.validateText(translations, skill.descriptionKey, Object.keys(skill.descriptionParams));
+        this.validateVariantSources(skill);
       }
+    }
+  }
+
+  /** Checks, without any text, that each description variable reads a value the skill defines. */
+  public validateSources(definition: Skill): void {
+    for (const skill of this.variants(definition)) this.validateVariantSources(skill);
+  }
+
+  private variants(definition: Skill): readonly DescriptionVariant[] {
+    if (!(definition instanceof ActivablePlayerSkill) || definition.activationType !== 'progressive') return [definition];
+    return definition.levels.map(level => ({
+      id: definition.id, displayNameKey: definition.displayNameKey,
+      descriptionKey: level.descriptionKey ?? definition.descriptionKey,
+      descriptionParams: level.descriptionParams ?? definition.descriptionParams,
+      ...level,
+    }));
+  }
+
+  private validateVariantSources(skill: DescriptionVariant): void {
+    for (const [parameter, source] of Object.entries(skill.descriptionParams)) {
+      if (!descriptionParameterPattern.test(parameter)) {
+        throw new Error(`Invalid parameter '${parameter}' for '${skill.id.value}'.`);
       }
+      if (source.startsWith('pawn.implicitSkillParams.')) {
+        const field = source.slice('pawn.implicitSkillParams.'.length);
+        if (Object.hasOwn(pawnParameters, field) || Object.hasOwn(pawnSkillEffectRules, field)) continue;
+      } else if (source.startsWith('skill.')) {
+        const field = source.slice('skill.'.length);
+        const value = Reflect.get(skill, field);
+        if (skillParameters.has(field) && typeof value === 'number' && Number.isFinite(value)) continue;
+      }
+      throw new Error(`Invalid source '${source}' for '${skill.id.value}.${parameter}'.`);
     }
   }
 

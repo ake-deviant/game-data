@@ -57,3 +57,4 @@ export type { AudioViewModel } from './models/AudioViewModel.ts';
 export { AudioPresenter } from './presenters/AudioPresenter.ts';
 export { AudioController } from './controllers/AudioController.ts';
 export * from './presenters/TranslationsPresenter.ts';
+export * from './models/SkillEditorModel.ts';

@@ -1,270 +1,210 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { PrepareTranslations } from './translations/PrepareTranslations';
-import { ContentTranslations } from './translations/ContentTranslations';
-import { Field, Section, inputClass } from './ui-kit';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  findSkill, skillEntries, skillSummary,
+  type SkillCatalogData, type SkillCatalogEntry, type SkillGroup,
+} from '@game-data/presentation';
+import { skillCatalogClient } from '../adapters/HttpSkillCatalog';
+import { Icon, inputClass } from './ui-kit';
+import { SkillEditor, type SkillEditorTarget, type SkillSaved } from './skills/SkillEditor';
+import { Badge, buttonClass } from './skills/skill-ui';
 
-interface SkillLevel {
-  descriptionKey?: string;
-  level: number;
-  skillPointCost?: number;
-  requiredInfluencePoints?: number;
-  implicitSkillParams?: Record<string, number>;
-  [key: string]: unknown;
-}
+type Selection = { mode: 'edit'; id: string } | { mode: 'create'; group: SkillGroup };
+type Filter = 'all' | SkillGroup;
+type Notice = { tone: 'success' | 'warning'; message: string };
 
-interface Skill {
-  id: string;
-  displayName: string;
-  displayNameKey: string;
-  descriptionKey: string;
-  activationType?: string;
-  triggerPhase?: string;
-  visualKey: string;
-  descriptionParams: Record<string, string>;
-  skillDelay?: number | null;
-  delayIllimited?: boolean;
-  chargeBonusPercent?: number;
-  levels?: SkillLevel[];
-}
+const groups: { group: SkillGroup; label: string }[] = [
+  { group: 'pawn', label: 'Compétences de pion' },
+  { group: 'player', label: 'Compétences joueur' },
+];
 
-interface SkillCatalog {
-  pawnSkillVisuals: Skill[];
-  activablePlayerSkills: Skill[];
-}
-
-const endpoint = '/api/catalog/skills';
-const purchaseFields = ['skillPointCost', 'requiredInfluencePoints'];
-const labels: Record<string, string> = {
-  skillPointCost: 'Coût en SP',
-  requiredInfluencePoints: 'Seuil de points d’influence',
-  freeWallDestructs: 'Destructions de défenses',
-  movementCost: 'Coût en mouvements',
-  freeRecruitThresholdReduction: 'Réduction du seuil de recrues gratuites',
-  extraPawnSlots: 'Places de pion supplémentaires',
-  defensePowerPerLevelBonus: 'Bonus de puissance des défenses par niveau',
-  maxDefenseLevelBonus: 'Bonus au niveau maximal des défenses',
-  columnPowerBonusPerDecrement: 'Bonus de puissance de colonne par décrément',
-  targetedShotBonusPercent: 'Tir ciblé (%)',
-  heavyChargePercent: 'Charge lourde (%)',
-  penetratingChargePercent: 'Charge pénétrante (%)',
-  frontlineDamageAbsorptionPercent: 'Absorption des dégâts de la frontline (%)',
-};
-
-function numericEffects(level: SkillLevel) {
-  return Object.entries(level).filter(([key, value]) =>
-    key !== 'level' && !purchaseFields.includes(key) && typeof value === 'number',
-  ) as [string, number][];
-}
-
-async function readCatalog(response: Response): Promise<SkillCatalog> {
-  const body = await response.json();
-  if (!response.ok) throw new Error(body.error ?? 'Erreur HTTP ' + response.status);
-  return body;
+function SkillListItem({ entry, group, active, onSelect }: {
+  entry: SkillCatalogEntry; group: SkillGroup; active: boolean; onSelect: () => void;
+}) {
+  const summary = skillSummary(entry, group);
+  return (
+    <button type="button" aria-current={active ? 'true' : undefined} onClick={onSelect}
+      className={`group w-full rounded-xl border px-3 py-2.5 text-left transition ${active
+        ? 'border-amber-400/35 bg-amber-400/[0.09]'
+        : 'border-transparent hover:border-white/[0.07] hover:bg-white/[0.03]'}`}>
+      <span className="flex items-center justify-between gap-2">
+        <span className={`truncate text-sm font-medium ${active ? 'text-amber-100' : 'text-slate-200'}`}>{entry.displayName}</span>
+        {summary.charge && <Badge tone="rose">Charge</Badge>}
+      </span>
+      <span className="mt-0.5 flex items-center gap-1.5 text-[11px] text-slate-500">
+        <span className="truncate font-mono">{entry.id}</span>
+      </span>
+      <span className="mt-1.5 flex flex-wrap gap-1">
+        <Badge>{summary.timing}</Badge>
+        <Badge>{summary.mode}</Badge>
+      </span>
+    </button>
+  );
 }
 
 export function SkillCatalogView() {
-  const [catalog, setCatalog] = useState<SkillCatalog>();
-  const [selected, setSelected] = useState('');
+  const [catalog, setCatalog] = useState<SkillCatalogData>();
+  const [loadError, setLoadError] = useState('');
+  const [selection, setSelection] = useState<Selection>();
+  const [lastEdited, setLastEdited] = useState('');
   const [query, setQuery] = useState('');
-  const [draft, setDraft] = useState<SkillLevel[]>([]);
-  const [saving, setSaving] = useState(false);
-  const [feedback, setFeedback] = useState<{ error: boolean; message: string }>();
+  const [filter, setFilter] = useState<Filter>('all');
+  const [dirty, setDirty] = useState(false);
+  const [notice, setNotice] = useState<Notice>();
+  const [version, setVersion] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch(endpoint, { signal: controller.signal })
-      .then(readCatalog)
-      .then(data => {
-        if (controller.signal.aborted) return;
-        const first = data.pawnSkillVisuals[0] ?? data.activablePlayerSkills[0];
+    skillCatalogClient.list(controller.signal)
+      .then(({ catalog: data }) => {
         setCatalog(data);
-        setSelected(first?.id ?? '');
-        setDraft(structuredClone(first?.levels ?? []));
+        const first = data.pawnSkillVisuals[0] ?? data.activablePlayerSkills[0];
+        setSelection(first ? { mode: 'edit', id: first.id } : { mode: 'create', group: 'pawn' });
       })
-      .catch(error => {
-        if (!controller.signal.aborted) setFeedback({ error: true, message: error.message });
-      });
+      .catch(error => { if (!controller.signal.aborted) setLoadError((error as Error).message); });
     return () => controller.abort();
   }, []);
 
-  const pawn = catalog?.pawnSkillVisuals.find(skill => skill.id === selected);
-  const skill = pawn ?? catalog?.activablePlayerSkills.find(skill => skill.id === selected);
-  const purchaseRequired = !pawn;
-  const canAddLevel = skill?.activationType === 'progressive'
-    || Boolean(pawn?.levels?.[0] && Object.keys(pawn.levels[0].implicitSkillParams ?? {}).length);
+  const navigate = useCallback((next: Selection) => {
+    if (dirty && !window.confirm('Abandonner les modifications en cours ?')) return;
+    if (selection?.mode === 'edit') setLastEdited(selection.id);
+    setDirty(false);
+    setNotice(undefined);
+    setSelection(next);
+    setVersion(value => value + 1);
+  }, [dirty, selection]);
 
-  function select(id: string) {
-    const entry = catalog?.pawnSkillVisuals.find(skill => skill.id === id)
-      ?? catalog?.activablePlayerSkills.find(skill => skill.id === id);
-    setSelected(id);
-    setDraft(structuredClone(entry?.levels ?? []));
-    setFeedback(undefined);
+  const target = useMemo<SkillEditorTarget | undefined>(() => {
+    if (!catalog || !selection) return undefined;
+    if (selection.mode === 'create') return selection;
+    const found = findSkill(catalog, selection.id);
+    return found && { mode: 'edit', group: found.group, entry: found.entry };
+  }, [catalog, selection]);
+
+  function saved({ catalog: data, id, message, warning }: SkillSaved) {
+    setCatalog(data);
+    setDirty(false);
+    setSelection({ mode: 'edit', id });
+    setVersion(value => value + 1);
+    setNotice(warning ? { tone: 'warning', message: message + '\n' + warning } : { tone: 'success', message });
   }
 
-  function changeNumber(index: number, key: string, value: number | undefined, implicit = false) {
-    setDraft(levels => levels.map((level, current) => {
-      if (current !== index) return level;
-      if (implicit) return { ...level, implicitSkillParams: { ...level.implicitSkillParams, [key]: value ?? NaN } };
-      return { ...level, [key]: value };
-    }));
-    setFeedback(undefined);
+  function deleted(data: SkillCatalogData, message: string) {
+    setCatalog(data);
+    setDirty(false);
+    const first = data.pawnSkillVisuals[0] ?? data.activablePlayerSkills[0];
+    setSelection(first ? { mode: 'edit', id: first.id } : { mode: 'create', group: 'pawn' });
+    setVersion(value => value + 1);
+    setNotice({ tone: 'success', message });
   }
 
-  async function save(event: FormEvent) {
-    event.preventDefault();
-    setSaving(true);
-    setFeedback(undefined);
-    try {
-      const response = await fetch(endpoint, {
-        method: 'PUT',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          id: selected,
-          expectedLevelCount: skill?.levels?.length,
-          levels: draft.map(level => ({
-            level: level.level,
-            values: {
-              skillPointCost: level.skillPointCost ?? null,
-              requiredInfluencePoints: level.requiredInfluencePoints ?? null,
-              ...Object.fromEntries(numericEffects(level)),
-            },
-            implicitSkillParams: level.implicitSkillParams ?? {},
-          })),
-        }),
-      });
-      const updated = await readCatalog(response);
-      const saved = updated.pawnSkillVisuals.find(skill => skill.id === selected)
-        ?? updated.activablePlayerSkills.find(skill => skill.id === selected);
-      setCatalog(updated);
-      setDraft(structuredClone(saved?.levels ?? []));
-      setFeedback({ error: false, message: 'Compétence enregistrée.' });
-    } catch (error) {
-      setFeedback({ error: true, message: error instanceof Error ? error.message : 'Enregistrement impossible.' });
-    } finally {
-      setSaving(false);
-    }
-  }
+  const search = query.trim().toLocaleLowerCase();
+  const counts = catalog && { pawn: catalog.pawnSkillVisuals.length, player: catalog.activablePlayerSkills.length };
 
   return (
-    <Section icon="skills" eyebrow="Catalogue" title="Compétences"
-      description="Modifiez les coûts, les seuils d’influence et les effets configurés par niveau.">
-      {!catalog && !feedback && <p role="status" className="text-sm text-slate-400">Chargement du catalogue…</p>}
-      {catalog && (
-        <div className="grid gap-6 md:grid-cols-[minmax(220px,1fr)_minmax(0,2fr)]">
-          <aside className="space-y-3">
-            <PrepareTranslations skill />
-            <Field label="Rechercher une compétence">
-              <input className={inputClass} type="search" value={query} onChange={event => setQuery(event.target.value)} />
-            </Field>
-            {([
-              ['Compétences de pion', catalog.pawnSkillVisuals],
-              ['Compétences joueur', catalog.activablePlayerSkills],
-            ] as const).map(([label, entries]) => {
-              const matches = entries.filter(entry =>
-                (entry.displayName + ' ' + entry.id).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
-              );
-              if (!matches.length) return null;
-              return (
-                <div key={label}>
-                  <h3 className="mb-2 text-sm font-semibold text-slate-300">{label}</h3>
-                  <ul className="space-y-1">
-                    {matches.map(entry => (
-                      <li key={entry.id}>
-                        <button type="button" disabled={saving} aria-pressed={selected === entry.id}
-                          className={'w-full rounded-lg px-3 py-2 text-left text-sm ' + (selected === entry.id
-                            ? 'bg-amber-400/15 text-amber-200' : 'text-slate-300 hover:bg-white/5')}
-                          onClick={() => select(entry.id)}>
-                          {entry.displayName}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              );
-            })}
-          </aside>
-          <div className="min-w-0">
-            {skill && (
-              <>
-                <div className="flex items-center justify-between gap-3">
-                  <h3 className="text-lg font-semibold text-slate-100">{skill.displayName}</h3>
-                  <ContentTranslations title={skill.displayName} fields={[
-                    { key: skill.displayNameKey, label: 'Nom' },
-                    { key: skill.descriptionKey, label: 'Description' },
-                    ...(skill.levels ?? []).flatMap((level, index, levels) =>
-                      level.descriptionKey && level.descriptionKey !== skill.descriptionKey &&
-                      levels.findIndex(item => item.descriptionKey === level.descriptionKey) === index
-                        ? [{ key: level.descriptionKey, label: 'Niveau ' + level.level }] : []),
-                  ]} />
-                </div>
-                <p className="mb-3 break-all text-xs text-slate-400">{skill.id}</p>
-                <dl className="grid gap-2 rounded-xl border border-white/10 p-3 text-sm sm:grid-cols-2">
-                  <div><dt className="text-slate-400">Clé visuelle</dt><dd className="break-all">{skill.visualKey}</dd></div>
-                  {skill.triggerPhase && <div><dt className="text-slate-400">Phase de déclenchement</dt><dd>{skill.triggerPhase}</dd></div>}
-                  {skill.skillDelay != null && <div><dt className="text-slate-400">Délai</dt><dd>{skill.skillDelay} tour(s)</dd></div>}
-                  {skill.delayIllimited && <div><dt className="text-slate-400">Durée</dt><dd>Illimitée</dd></div>}
-                  {skill.chargeBonusPercent !== undefined && <div><dt className="text-slate-400">Bonus de charge</dt><dd>{skill.chargeBonusPercent} %</dd></div>}
-                </dl>
-              </>
-            )}
-            {skill && draft.length > 0 && (
-              <form onSubmit={save} className="mt-5 space-y-4">
-                {pawn && !purchaseRequired && (
-                  <p className="text-sm text-slate-400">Renseignez le coût et le seuil pour rendre un niveau achetable en partie. Un niveau sans coût peut être attribué comme niveau de départ.</p>
-                )}
-                {draft.map((level, index) => (
-                  <fieldset key={level.level} disabled={saving} className="grid gap-3 rounded-xl border border-white/10 p-4 sm:grid-cols-2">
-                    <legend className="px-2 text-sm font-semibold text-slate-200">Niveau {level.level}</legend>
-                    {[...purchaseFields.map(key => [key, level[key]] as const), ...numericEffects(skill.levels?.[index] ?? skill.levels?.at(-1) ?? level).map(([key]) => [key, level[key]] as const)].map(([key, value]) => (
-                      <Field key={key} label={labels[key] ?? key}>
-                        <input className={inputClass} type="number" min="0" step="any" value={typeof value === 'number' ? value : ''}
-                          required={!purchaseFields.includes(key) || purchaseRequired}
-                          onChange={event => changeNumber(index, key, event.target.value === '' ? undefined : event.target.valueAsNumber)} />
-                      </Field>
-                    ))}
-                    {Object.entries(level.implicitSkillParams ?? {}).map(([key, value]) => (
-                      <Field key={key} label={labels[key] ?? key}>
-                        <input className={inputClass} type="number" min="0" step="any" value={Number.isFinite(value) ? value : ''} required
-                          onChange={event => changeNumber(index, key, event.target.valueAsNumber, true)} />
-                      </Field>
-                    ))}
-                  </fieldset>
-                ))}
-                {canAddLevel && (
-                  <div className="flex flex-wrap gap-2">
-                    <button type="button" disabled={saving} className="rounded-lg border border-slate-600 px-3 py-2 text-sm"
-                      onClick={() => {
-                        setDraft(levels => [...levels, { ...structuredClone(levels.at(-1)!), level: levels.length + 1 }]);
-                        setFeedback(undefined);
-                      }}>
-                      Ajouter un niveau
+    <div className="mx-auto max-w-7xl space-y-6">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex items-start gap-4">
+          <div className="grid size-11 shrink-0 place-items-center rounded-xl border border-amber-300/15 bg-amber-400/10 text-amber-300">
+            <Icon name="skills" />
+          </div>
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-amber-400/70">Catalogue · data/skills.json</p>
+            <h2 className="mt-0.5 text-xl font-semibold tracking-tight text-white">Compétences</h2>
+            <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-400">
+              Créez et réglez les compétences des pions et du joueur. Chaque enregistrement est validé par le schéma du catalogue avant d’être écrit.
+            </p>
+          </div>
+        </div>
+        {catalog && (
+          <button type="button" className={buttonClass.primary} aria-pressed={selection?.mode === 'create'}
+            onClick={() => navigate({ mode: 'create', group: filter === 'player' ? 'player' : 'pawn' })}>
+            <Icon name="plus" className="size-4" /> Nouvelle compétence
+          </button>
+        )}
+      </header>
+
+      {loadError && (
+        <p role="alert" className="rounded-2xl border border-rose-400/25 bg-rose-500/[0.06] p-4 text-sm text-rose-200">
+          Catalogue illisible : {loadError}
+        </p>
+      )}
+      {!catalog && !loadError && <p role="status" className="text-sm text-slate-400">Chargement du catalogue…</p>}
+
+      {catalog && counts && (
+        <div className="grid items-start gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
+          <aside className="space-y-4 lg:sticky lg:top-24">
+            <div className="space-y-3 rounded-2xl border border-white/[0.07] bg-slate-900/55 p-3">
+              <label className="relative block">
+                <span className="sr-only">Rechercher une compétence</span>
+                <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-500" />
+                <input type="search" className={inputClass + ' pl-9'} placeholder="Nom ou identifiant" value={query}
+                  onChange={event => setQuery(event.target.value)} />
+              </label>
+              <div className="grid grid-cols-3 gap-1 rounded-xl bg-slate-950/60 p-1" role="group" aria-label="Filtrer par type">
+                {([['all', 'Toutes', counts.pawn + counts.player], ['pawn', 'Pion', counts.pawn], ['player', 'Joueur', counts.player]] as const)
+                  .map(([value, label, count]) => (
+                    <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}
+                      className={`rounded-lg px-2 py-1.5 text-xs font-semibold transition ${filter === value
+                        ? 'bg-white/[0.08] text-white' : 'text-slate-500 hover:text-slate-300'}`}>
+                      {label} <span className="font-normal text-slate-500">{count}</span>
                     </button>
-                    <button type="button" disabled={saving || draft.length <= 1}
-                      className="rounded-lg border border-slate-600 px-3 py-2 text-sm disabled:opacity-50"
-                      onClick={() => {
-                        setDraft(levels => levels.slice(0, -1));
-                        setFeedback(undefined);
-                      }}>
-                      Supprimer le dernier niveau
-                    </button>
+                  ))}
+              </div>
+            </div>
+            <nav aria-label="Compétences" className="max-h-[calc(100vh-17rem)] space-y-4 overflow-y-auto rounded-2xl border border-white/[0.07] bg-slate-900/55 p-2">
+              {groups.filter(({ group }) => filter === 'all' || filter === group).map(({ group, label }) => {
+                const matches = skillEntries(catalog, group).filter(entry =>
+                  (entry.displayName + ' ' + entry.id).toLocaleLowerCase().includes(search));
+                return (
+                  <div key={group}>
+                    <h3 className="flex items-center justify-between px-2 pb-1.5 pt-1 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
+                      {label}<span>{matches.length}</span>
+                    </h3>
+                    {matches.length === 0
+                      ? <p className="px-2 pb-2 text-xs text-slate-600">{search ? 'Aucun résultat.' : 'Aucune compétence.'}</p>
+                      : <ul className="space-y-0.5">
+                        {matches.map(entry => (
+                          <li key={entry.id}>
+                            <SkillListItem entry={entry} group={group}
+                              active={selection?.mode === 'edit' && selection.id === entry.id}
+                              onSelect={() => { if (selection?.mode !== 'edit' || selection.id !== entry.id) navigate({ mode: 'edit', id: entry.id }); }} />
+                          </li>
+                        ))}
+                      </ul>}
                   </div>
-                )}
-                {!canAddLevel && (
-                  <p className="text-sm text-slate-400">
-                    {pawn ? 'Cette compétence a un effet fixe. Les niveaux supplémentaires nécessitent un effet réglable par niveau.'
-                      : 'Cette compétence du joueur utilise une activation à niveau unique.'}
-                  </p>
-                )}
-                <button type="submit" disabled={saving} className="rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-950 disabled:opacity-50">
-                  {saving ? 'Enregistrement…' : 'Enregistrer'}
+                );
+              })}
+            </nav>
+          </aside>
+
+          <div className="min-w-0 space-y-4">
+            {notice && (
+              <div role="status" className={`flex items-start justify-between gap-3 rounded-2xl border px-4 py-3 text-sm ${notice.tone === 'success'
+                ? 'border-emerald-400/25 bg-emerald-500/[0.07] text-emerald-100' : 'border-amber-400/25 bg-amber-400/[0.07] text-amber-100'}`}>
+                <p className="flex items-start gap-2 whitespace-pre-line">
+                  <Icon name={notice.tone === 'success' ? 'check' : 'warning'} className="mt-0.5 size-4 shrink-0" />{notice.message}
+                </p>
+                <button type="button" className={buttonClass.ghost} aria-label="Fermer le message" onClick={() => setNotice(undefined)}>
+                  <Icon name="close" className="size-4" />
                 </button>
-              </form>
+              </div>
             )}
-            {skill && draft.length === 0 && <p className="mt-4 text-sm text-slate-400">Aucun niveau défini pour cette compétence.</p>}
+            {target ? (
+              <SkillEditor key={(target.mode === 'edit' ? target.entry.id : 'new') + ':' + version} target={target} catalog={catalog}
+                onSaved={saved} onDeleted={deleted} onDirty={setDirty}
+                onCancel={() => {
+                  setDirty(false);
+                  const back = lastEdited && findSkill(catalog, lastEdited) ? lastEdited : (catalog.pawnSkillVisuals[0] ?? catalog.activablePlayerSkills[0])?.id;
+                  setSelection(back ? { mode: 'edit', id: back } : undefined);
+                }} />
+            ) : (
+              <div className="grid place-items-center rounded-2xl border border-dashed border-white/[0.08] py-24 text-center">
+                <p className="text-sm text-slate-400">Sélectionnez une compétence ou créez-en une nouvelle.</p>
+              </div>
+            )}
           </div>
         </div>
       )}
-      {feedback && <p role={feedback.error ? 'alert' : 'status'} className={feedback.error ? 'mt-4 whitespace-pre-line text-sm text-rose-400' : 'mt-4 text-sm text-emerald-400'}>{feedback.message}</p>}
-    </Section>
+    </div>
   );
 }
