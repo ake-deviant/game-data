@@ -5,7 +5,8 @@ import {
   skillSourceOptions, skillSummary, skillTextsProblems, skillToDraft, triggerPhaseLabels, withActivationType, withSkillId,
   type SkillCatalogData, type SkillCatalogEntry, type SkillDraft, type SkillDraftProblem, type SkillGroup, type SkillTextsDraft,
 } from '@game-data/presentation';
-import { skillCatalogClient, writeSkillTexts } from '../../adapters/HttpSkillCatalog';
+import { skillCatalogClient } from '../../adapters/HttpSkillCatalog';
+import { writeTexts } from '../../adapters/HttpTranslations';
 import { Field, Icon, inputClass } from '../ui-kit';
 import { SkillLevelsEditor } from './SkillLevelsEditor';
 import { SkillParamsEditor } from './SkillParamsEditor';
@@ -97,12 +98,12 @@ export function SkillEditor({ target, catalog, onSaved, onDeleted, onDirty, onCa
       try {
         if (target.mode === 'create') {
           const keys = skillTextKeys(input.id);
-          await writeSkillTexts([
+          await writeTexts([
             { key: keys.name, texts: { en: texts.englishName, fr: input.displayName } },
             { key: keys.description, texts: { en: texts.englishDescription, fr: texts.frenchDescription } },
           ]);
         } else if (input.displayName !== target.entry.displayName) {
-          await writeSkillTexts([{ key: target.entry.displayNameKey, texts: { fr: input.displayName } }]);
+          await writeTexts([{ key: target.entry.displayNameKey, texts: { fr: input.displayName } }]);
         }
       } catch (reason) {
         warning = 'Compétence enregistrée, mais ses textes n’ont pas pu être mis à jour : ' + (reason as Error).message
