@@ -306,5 +306,23 @@
         "version": 1
       }
     }
+  },
+  "pawns.officer.Officer7369.name": {
+    "context": "Officier · Officer7369 · Andrea",
+    "variables": [],
+    "states": {
+      "en": {
+        "reviewed": false,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      },
+      "fr": {
+        "reviewed": false,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      }
+    }
   }
 }
