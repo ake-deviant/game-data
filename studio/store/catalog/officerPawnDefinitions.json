@@ -582,5 +582,38 @@
         "maxLevel": 1
       }
     ]
+  },
+  {
+    "id": "Officer7369",
+    "displayName": "Andrea",
+    "color": "red",
+    "type": "ranged",
+    "turnCount": 4,
+    "power": 8,
+    "countPawns": 3,
+    "moveCount": 2,
+    "visualKey": "Officer7369",
+    "weaponKey": "arrow",
+    "requiredInfluencePoints": 8,
+    "skills": [
+      {
+        "id": "increase-SP-by-attack-linked-when-preparing",
+        "initialLevel": 1,
+        "maxLevel": 1
+      },
+      {
+        "id": "liaison-power-bonus",
+        "initialLevel": 0,
+        "maxLevel": 2
+      },
+      {
+        "id": "piercing-arrows",
+        "initialLevel": 1,
+        "maxLevel": 1
+      }
+    ],
+    "implicitSkillParams": {
+      "powerBonusPerDecrement": 8
+    }
   }
 ]
