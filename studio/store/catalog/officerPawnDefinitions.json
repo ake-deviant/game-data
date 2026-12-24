@@ -552,5 +552,35 @@
         "maxLevel": 1
       }
     ]
+  },
+  {
+    "id": "Officer5780",
+    "displayName": "Bakary",
+    "color": "green",
+    "type": "melee",
+    "turnCount": 3,
+    "power": 28,
+    "countPawns": 3,
+    "moveCount": 1,
+    "visualKey": "Officer5780",
+    "weaponKey": "spear",
+    "requiredInfluencePoints": 8,
+    "skills": [
+      {
+        "id": "defense-total-frontline",
+        "initialLevel": 1,
+        "maxLevel": 1
+      },
+      {
+        "id": "penetrating-charge",
+        "initialLevel": 1,
+        "maxLevel": 1
+      },
+      {
+        "id": "anti-charge",
+        "initialLevel": 0,
+        "maxLevel": 1
+      }
+    ]
   }
 ]
