@@ -14,40 +14,40 @@
       "movementsPerTurn": 3,
       "soldierPawns": [
         {
-          "id": "SJ_arrow_red",
-          "displayName": "archer rouge",
+          "id": "Pawn1002",
+          "displayName": "spearer red",
           "color": "red",
-          "type": "ranged",
-          "turnCount": 2,
-          "power": 8,
-          "nonePower": 2,
-          "visualKey": "SJ_arrow_red",
-          "weaponKey": "arrow",
-          "displayNameKey": "pawns.soldier.SJ_arrow_red.name"
-        },
-        {
-          "id": "SJ-melee-blue",
-          "displayName": "lancier bleu",
-          "color": "blue",
           "type": "melee",
           "turnCount": 2,
           "power": 9,
           "nonePower": 2,
-          "visualKey": "SJ-melee-blue",
+          "visualKey": "Pawn1002",
           "weaponKey": "spear",
-          "displayNameKey": "pawns.soldier.SJ-melee-blue.name"
+          "displayNameKey": "pawns.soldier.Pawn1002.name"
         },
         {
-          "id": "SJ_melee_green",
-          "displayName": "épéiste vert",
+          "id": "Pawn1000",
+          "displayName": "arrow blue",
+          "color": "blue",
+          "type": "ranged",
+          "turnCount": 2,
+          "power": 9,
+          "nonePower": 2,
+          "visualKey": "Pawn1000",
+          "weaponKey": "arrow",
+          "displayNameKey": "pawns.soldier.Pawn1000.name"
+        },
+        {
+          "id": "Pawn1001",
+          "displayName": "soldier green",
           "color": "green",
           "type": "melee",
           "turnCount": 2,
           "power": 10,
           "nonePower": 2,
-          "visualKey": "SJ_melee_green",
+          "visualKey": "Pawn1001",
           "weaponKey": "spear",
-          "displayNameKey": "pawns.soldier.SJ_melee_green.name"
+          "displayNameKey": "pawns.soldier.Pawn1001.name"
         }
       ],
       "commanderPawns": [
