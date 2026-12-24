@@ -288,5 +288,23 @@
         "version": 1
       }
     }
+  },
+  "pawns.officer.Officer5780.name": {
+    "context": "Officier · Officer5780 · Bakary",
+    "variables": [],
+    "states": {
+      "en": {
+        "reviewed": false,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      },
+      "fr": {
+        "reviewed": false,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      }
+    }
   }
 }

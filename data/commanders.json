@@ -52,34 +52,51 @@
       ],
       "commanderPawns": [
         {
-          "id": "commander-1-1",
-          "displayName": "Berseker Vert",
-          "color": "green",
+          "id": "General1217",
+          "displayName": "Soprano",
+          "color": "red",
           "type": "melee",
           "turnCount": 7,
           "power": {
-            "startPower": 40,
-            "powerBonusPerDecrement": 10
+            "startPower": 115
           },
           "countPawns": 5,
           "moveCount": 4,
-          "visualKey": "Aegis_commander_melee_green",
-          "weaponKey": "wooden_spiked_club",
-          "requiredInfluencePoints": 10,
-          "displayNameKey": "pawns.commander.commander-1-1.name"
+          "visualKey": "General1217",
+          "weaponKey": "spear",
+          "requiredInfluencePoints": 12,
+          "skills": [
+            {
+              "id": "heavy-charge",
+              "initialLevel": 1,
+              "maxLevel": 3
+            },
+            {
+              "id": "penetrating-charge",
+              "initialLevel": 1,
+              "maxLevel": 3
+            },
+            {
+              "id": "increase-SP-by-attack-group-when-spawning",
+              "initialLevel": 1,
+              "maxLevel": 1
+            }
+          ],
+          "displayNameKey": "pawns.commander.General1217.name"
         },
         {
-          "id": "Aegis-commander-red",
-          "displayName": "Elephant Red",
-          "color": "red",
+          "id": "Commander_429",
+          "displayName": "Daryl",
+          "color": "blue",
           "type": "melee",
-          "turnCount": 5,
+          "turnCount": 6,
           "power": {
-            "startPower": 70
+            "startPower": 60,
+            "powerBonusPerDecrement": 10
           },
-          "countPawns": 3,
+          "countPawns": 5,
           "moveCount": 3,
-          "visualKey": "Aegis_commander_melee_red",
+          "visualKey": "Commander_429",
           "weaponKey": "spear",
           "requiredInfluencePoints": 10,
           "skills": [
@@ -89,173 +106,71 @@
               "maxLevel": 1
             },
             {
-              "id": "increase-power-column-when-decrementing",
-              "initialLevel": 0,
-              "maxLevel": 3
+              "id": "increase-SP-by-attack-linked-when-preparing",
+              "initialLevel": 1,
+              "maxLevel": 1
             }
           ],
-          "displayNameKey": "pawns.commander.Aegis-commander-red.name"
+          "displayNameKey": "pawns.commander.Commander_429.name"
         },
         {
-          "id": "Commander_101",
-          "displayName": "Garde d'élite",
-          "color": "red",
+          "id": "General987",
+          "displayName": "Igor",
+          "color": "green",
           "type": "melee",
-          "turnCount": 4,
-          "power": {
-            "startPower": 40
-          },
-          "countPawns": 3,
-          "moveCount": 2,
-          "visualKey": "Commander_101",
-          "weaponKey": "sword",
-          "requiredInfluencePoints": 6,
-          "displayNameKey": "pawns.commander.Commander_101.name"
-        },
-        {
-          "id": "Commander623",
-          "displayName": "Aberto",
-          "color": "blue",
-          "type": "ranged",
           "turnCount": 6,
           "power": {
-            "startPower": 30,
-            "powerBonusPerDecrement": 15
+            "startPower": 80
           },
           "countPawns": 4,
           "moveCount": 3,
-          "visualKey": "Commander623",
-          "weaponKey": "arrow",
-          "requiredInfluencePoints": 10,
-          "skills": [
-            {
-              "id": "increase-enemy-elite-cooldown-on-hit",
-              "initialLevel": 1,
-              "maxLevel": 1
-            },
-            {
-              "id": "piercing-arrows",
-              "initialLevel": 0,
-              "maxLevel": 1
-            },
-            {
-              "id": "increase-SP-by-attack-linked-when-preparing",
-              "initialLevel": 0,
-              "maxLevel": 1
-            }
-          ],
-          "displayNameKey": "pawns.commander.Commander623.name"
-        }
-      ],
-      "officerPawns": [
-        {
-          "id": "Aegis_officer_2",
-          "displayName": "Archer bleu",
-          "color": "blue",
-          "type": "ranged",
-          "turnCount": 2,
-          "power": {
-            "startPower": 6,
-            "powerBonusPerDecrement": 6
-          },
-          "countPawns": 2,
-          "moveCount": 2,
-          "visualKey": "Aegis_officer_ranged_blue",
-          "weaponKey": "arrow",
-          "requiredInfluencePoints": 4,
-          "skills": [
-            {
-              "id": "increase-enemy-elite-cooldown-on-hit",
-              "initialLevel": 1,
-              "maxLevel": 1
-            },
-            {
-              "id": "piercing-arrows",
-              "initialLevel": 1,
-              "maxLevel": 1
-            }
-          ],
-          "displayNameKey": "pawns.officer.Aegis_officer_2.name"
-        },
-        {
-          "id": "Aegis_officer_4",
-          "displayName": "savant rouge",
-          "color": "red",
-          "type": "ranged",
-          "turnCount": 3,
-          "power": {
-            "startPower": 12
-          },
-          "countPawns": 1,
-          "moveCount": 2,
-          "visualKey": "Aegis_officer_ranged_red",
-          "weaponKey": "shuriken",
+          "visualKey": "General987",
+          "weaponKey": "spear",
           "requiredInfluencePoints": 10,
           "skills": [
             {
               "id": "increase-power-column-when-decrementing",
-              "initialLevel": 1,
-              "maxLevel": 3
-            },
-            {
-              "id": "liaison-power-bonus",
-              "initialLevel": 1,
-              "maxLevel": 1
-            }
-          ],
-          "displayNameKey": "pawns.officer.Aegis_officer_4.name"
-        },
-        {
-          "id": "sentinel-guard-officer",
-          "displayName": "Garde d'Élite",
-          "color": "blue",
-          "type": "melee",
-          "turnCount": 3,
-          "power": {
-            "startPower": 20
-          },
-          "countPawns": 2,
-          "moveCount": 2,
-          "visualKey": "V2_officer_melee_blue",
-          "weaponKey": "sword",
-          "requiredInfluencePoints": 4,
-          "skills": [
-            {
-              "id": "increase-SP-by-attack-linked-when-preparing",
-              "initialLevel": 1,
-              "maxLevel": 1
-            }
-          ],
-          "displayNameKey": "pawns.officer.sentinel-guard-officer.name"
-        },
-        {
-          "id": "Officer_242",
-          "displayName": "Brad",
-          "color": "green",
-          "type": "melee",
-          "turnCount": 3,
-          "power": {
-            "startPower": 14
-          },
-          "countPawns": 1,
-          "moveCount": 2,
-          "visualKey": "Officer_242",
-          "weaponKey": "spear",
-          "requiredInfluencePoints": 6,
-          "skills": [
-            {
-              "id": "liaison-power-bonus",
               "initialLevel": 0,
               "maxLevel": 1
             },
             {
-              "id": "penetrating-charge",
+              "id": "heavy-charge",
+              "initialLevel": 1,
+              "maxLevel": 3
+            }
+          ],
+          "displayNameKey": "pawns.commander.General987.name"
+        },
+        {
+          "id": "Commander_155",
+          "displayName": "Cyprien",
+          "color": "green",
+          "type": "melee",
+          "turnCount": 6,
+          "power": {
+            "startPower": 90
+          },
+          "countPawns": 4,
+          "moveCount": 3,
+          "visualKey": "Commander_155",
+          "weaponKey": "spear",
+          "requiredInfluencePoints": 10,
+          "skills": [
+            {
+              "id": "sp-growth",
+              "initialLevel": 2,
+              "maxLevel": 2
+            },
+            {
+              "id": "heavy-charge",
               "initialLevel": 1,
               "maxLevel": 1
             }
           ],
-          "displayNameKey": "pawns.officer.Officer_242.name"
-        },
+          "displayNameKey": "pawns.commander.Commander_155.name"
+        }
+      ],
+      "officerPawns": [
         {
           "id": "Officer_421",
           "displayName": "Knight blue",
@@ -283,6 +198,95 @@
             }
           ],
           "displayNameKey": "pawns.officer.Officer_421.name"
+        },
+        {
+          "id": "Officer5780",
+          "displayName": "Bakary",
+          "color": "green",
+          "type": "melee",
+          "turnCount": 3,
+          "power": {
+            "startPower": 28
+          },
+          "countPawns": 3,
+          "moveCount": 1,
+          "visualKey": "Officer5780",
+          "weaponKey": "spear",
+          "requiredInfluencePoints": 8,
+          "skills": [
+            {
+              "id": "defense-total-frontline",
+              "initialLevel": 1,
+              "maxLevel": 1
+            },
+            {
+              "id": "penetrating-charge",
+              "initialLevel": 1,
+              "maxLevel": 1
+            },
+            {
+              "id": "anti-charge",
+              "initialLevel": 0,
+              "maxLevel": 1
+            }
+          ],
+          "displayNameKey": "pawns.officer.Officer5780.name"
+        },
+        {
+          "id": "Officer3077",
+          "displayName": "Kera",
+          "color": "red",
+          "type": "melee",
+          "turnCount": 4,
+          "power": {
+            "startPower": 30
+          },
+          "countPawns": 3,
+          "moveCount": 2,
+          "visualKey": "Officer3077",
+          "weaponKey": "spear",
+          "requiredInfluencePoints": 12,
+          "skills": [
+            {
+              "id": "solar-counter",
+              "initialLevel": 1,
+              "maxLevel": 3
+            },
+            {
+              "id": "liaison-power-bonus",
+              "initialLevel": 1,
+              "maxLevel": 1
+            }
+          ],
+          "displayNameKey": "pawns.officer.Officer3077.name"
+        },
+        {
+          "id": "Aegis_officer_1",
+          "displayName": "Esteban",
+          "color": "green",
+          "type": "melee",
+          "turnCount": 4,
+          "power": {
+            "startPower": 16
+          },
+          "countPawns": 2,
+          "moveCount": 2,
+          "visualKey": "Aegis_officer_melee_green",
+          "weaponKey": "sword",
+          "requiredInfluencePoints": 2,
+          "skills": [
+            {
+              "id": "increase-SP-by-attack-group-when-spawning",
+              "initialLevel": 1,
+              "maxLevel": 1
+            },
+            {
+              "id": "increase-power-column-when-decrementing",
+              "initialLevel": 1,
+              "maxLevel": 3
+            }
+          ],
+          "displayNameKey": "pawns.officer.Aegis_officer_1.name"
         }
       ],
       "skills": [

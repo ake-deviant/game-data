@@ -16,17 +16,16 @@
         "green": "SJ_melee_green"
       },
       "commanderPawnDefinitionIds": [
-        "commander-1-1",
-        "Aegis-commander-red",
-        "Commander_101",
-        "Commander623"
+        "General1217",
+        "Commander_429",
+        "General987",
+        "Commander_155"
       ],
       "officerPawnDefinitionIds": [
-        "Aegis_officer_2",
-        "Aegis_officer_4",
-        "sentinel-guard-officer",
-        "Officer_242",
-        "Officer_421"
+        "Officer_421",
+        "Officer5780",
+        "Officer3077",
+        "Aegis_officer_1"
       ],
       "movementsPerTurn": 3,
       "skills": [
