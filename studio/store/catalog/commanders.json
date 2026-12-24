@@ -11,9 +11,9 @@
       "wallVisualSet": "default",
       "defensePowerPerLevel": 8,
       "pawnDefinitionIdByColor": {
-        "red": "SJ_arrow_red",
-        "blue": "SJ-melee-blue",
-        "green": "SJ_melee_green"
+        "red": "Pawn1002",
+        "blue": "Pawn1000",
+        "green": "Pawn1001"
       },
       "commanderPawnDefinitionIds": [
         "General1217",
