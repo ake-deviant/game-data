@@ -1,4 +1,4 @@
-import type { CompareBots, ListRecordedGames, GameStatus } from '@game-data/application';
+import type { CompareBots, ListRecordedGames, GameStatus, BotMatchup } from '@game-data/application';
 import type { BotComparisonPresenter } from '../presenters/BotComparisonPresenter.ts';
 import type { BotMatchesPagination } from '../models/BotComparisonViewModel.ts';
 
@@ -12,11 +12,16 @@ export class BotComparisonController {
     private readonly presenter: BotComparisonPresenter,
   ) {}
 
-  public async compare(botA: string, botB: string): Promise<void> {
+  public async compare(matchup: BotMatchup, statusFilter?: GameStatus, page = 1): Promise<void> {
+    if (matchupProblem(matchup)) return;
+    await Promise.all([this.loadComparison(matchup), this.loadMatches(page, statusFilter)]);
+  }
+
+  private async loadComparison(matchup: BotMatchup): Promise<void> {
     const version = ++this.compareVersion;
-    this.presenter.loadingComparison(botA, botB);
+    this.presenter.loadingComparison(matchup);
     try {
-      const result = await this.compareBots.execute(botA, botB);
+      const result = await this.compareBots.execute(matchup);
       if (version !== this.compareVersion) return;
       this.presenter.comparisonLoaded(result);
     } catch {
@@ -27,13 +32,12 @@ export class BotComparisonController {
   }
 
   public async loadMatches(page = 1, statusFilter?: GameStatus): Promise<void> {
-    const { botA, botB } = this.presenter.getViewModel();
+    const { matchup } = this.presenter.getViewModel();
     const version = ++this.matchesVersion;
     this.presenter.loadingMatches(page, statusFilter);
     try {
       const result = await this.listGames.execute({
-        botA,
-        botB,
+        ...matchup,
         page,
         pageSize: 50,
         ...(statusFilter !== undefined ? { status: statusFilter } : {}),
@@ -53,11 +57,14 @@ export class BotComparisonController {
   }
 
   public async refresh(): Promise<void> {
-    const { botA, botB, matchesPagination, matchesStatusFilter } = this.presenter.getViewModel();
-    if (botA === botB) return;
-    await Promise.all([
-      this.compare(botA, botB),
-      this.loadMatches(matchesPagination.page, matchesStatusFilter),
-    ]);
+    const { matchup, matchesPagination, matchesStatusFilter } = this.presenter.getViewModel();
+    await this.compare(matchup, matchesStatusFilter, matchesPagination.page);
+  }
+}
+
+export function matchupProblem({ botA, botB, commanderA, commanderB }: BotMatchup): string | undefined {
+  if (!botA || !botB) return 'Renseignez les deux bots.';
+  if (!!commanderA !== !!commanderB || (botA === botB && !commanderA)) {
+    return 'Renseignez les deux commandants pour cette comparaison.';
   }
 }

@@ -1,4 +1,4 @@
-import type { GameStatsReader, BotComparisonResult } from '../ports/GameStatsReader.ts';
+import type { GameStatsReader, BotComparisonResult, BotMatchup } from '../ports/GameStatsReader.ts';
 
 export class CompareBots {
   private readonly reader: GameStatsReader;
@@ -7,7 +7,7 @@ export class CompareBots {
     this.reader = reader;
   }
 
-  public execute(botA: string, botB: string): Promise<BotComparisonResult> {
-    return this.reader.compareBots(botA, botB);
+  public execute(matchup: BotMatchup): Promise<BotComparisonResult> {
+    return this.reader.compareBots(matchup);
   }
 }

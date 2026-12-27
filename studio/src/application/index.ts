@@ -90,6 +90,7 @@ export type {
   RecordedParticipant,
   RecordedGame,
   GameStatsFilters,
+  BotMatchup,
   GameStatsPage,
   BotStats,
   BotComparisonResult,
@@ -98,6 +99,8 @@ export type {
 export { ListRecordedGames } from './use-cases/ListRecordedGames.ts';
 export { GetRecordedGame } from './use-cases/GetRecordedGame.ts';
 export { CompareBots } from './use-cases/CompareBots.ts';
+export type * from './ports/SimulationGateway.ts';
+export { ManageSimulations, simulationLimits } from './use-cases/ManageSimulations.ts';
 export type {
   TtsRequest,
   TtsResult,

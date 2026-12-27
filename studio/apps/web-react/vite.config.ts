@@ -34,6 +34,7 @@ import { commanderCatalogApiPlugin } from './vite/commanderCatalogApiPlugin.ts';
 import { SavedGridApiHandler } from './vite/SavedGridApiHandler.ts';
 import { SkillCatalogApiHandler } from './vite/SkillCatalogApiHandler.ts';
 import { createSkillUsage } from './vite/SkillUsage.ts';
+import { gameStatsProxy } from './vite/gameStatsProxy.ts';
 
 const catalogPath = fileURLToPath(
   new URL('../../store/catalog/commanders.json', import.meta.url),
@@ -128,10 +129,7 @@ export default defineConfig({
     host: '127.0.0.1',
     port: 5174,
     proxy: {
-      '/api/game-stats': {
-        target: gameStatsTarget,
-        changeOrigin: true,
-      },
+      '/api/game-stats': gameStatsProxy(gameStatsTarget, process.env['SBA_SIMULATION_TOKEN']),
       '/api/audio': {
         target: audioAiTarget,
         changeOrigin: true,

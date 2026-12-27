@@ -52,7 +52,9 @@ export type { BotComparisonViewModel, BotMatchesPagination } from './models/BotC
 export { GameStatsPresenter } from './presenters/GameStatsPresenter.ts';
 export { BotComparisonPresenter } from './presenters/BotComparisonPresenter.ts';
 export { GameStatsController } from './controllers/GameStatsController.ts';
-export { BotComparisonController } from './controllers/BotComparisonController.ts';
+export { BotComparisonController, matchupProblem } from './controllers/BotComparisonController.ts';
+export { SimulationController } from './controllers/SimulationController.ts';
+export { SimulationPresenter, campaignMatchup } from './presenters/SimulationPresenter.ts';
 export type { AudioViewModel } from './models/AudioViewModel.ts';
 export { AudioPresenter } from './presenters/AudioPresenter.ts';
 export { AudioController } from './controllers/AudioController.ts';

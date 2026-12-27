@@ -1,6 +1,7 @@
-import { ListRecordedGames, GetRecordedGame, CompareBots } from '@game-data/application';
-import { GameStatsController, GameStatsPresenter, BotComparisonController, BotComparisonPresenter } from '@game-data/presentation';
+import { ListRecordedGames, GetRecordedGame, CompareBots, ManageSimulations } from '@game-data/application';
+import { GameStatsController, GameStatsPresenter, BotComparisonController, BotComparisonPresenter, SimulationController, SimulationPresenter } from '@game-data/presentation';
 import { HttpGameStatsReader } from '../adapters/HttpGameStatsReader';
+import { HttpSimulationGateway } from '../adapters/HttpSimulationGateway';
 
 export function gameStatsComposition() {
   const reader = new HttpGameStatsReader();
@@ -14,5 +15,8 @@ export function gameStatsComposition() {
   const comparisonPresenter = new BotComparisonPresenter();
   const comparisonController = new BotComparisonController(compareBots, listGames, comparisonPresenter);
 
-  return { statsController, statsPresenter, comparisonController, comparisonPresenter };
+  const simulationPresenter = new SimulationPresenter();
+  const simulationController = new SimulationController(new ManageSimulations(new HttpSimulationGateway()), simulationPresenter);
+
+  return { statsController, statsPresenter, comparisonController, comparisonPresenter, simulationController, simulationPresenter };
 }

@@ -1,12 +1,11 @@
-import type { RecordedGame, BotComparisonResult, GameStatus } from '@game-data/application';
+import type { RecordedGame, BotComparisonResult, GameStatus, BotMatchup } from '@game-data/application';
 import type { BotComparisonViewModel, BotMatchesPagination } from '../models/BotComparisonViewModel.ts';
 
 const DEFAULT_PAGINATION: BotMatchesPagination = { page: 1, pageSize: 50, total: 0, totalPages: 0 };
 
 export class BotComparisonPresenter {
   private model: BotComparisonViewModel = {
-    botA: 'heuristic-v1',
-    botB: 'heuristic-v2',
+    matchup: { botA: 'heuristic-v4', botB: 'heuristic-v5', commanderA: 'Safari', commanderB: 'Safari' },
     comparisonStatus: 'idle',
     matchesStatus: 'idle',
     matches: [],
@@ -19,8 +18,8 @@ export class BotComparisonPresenter {
     return () => { this.listeners.delete(listener); };
   };
 
-  public loadingComparison(botA: string, botB: string): void {
-    this.update({ ...this.model, botA, botB, comparisonStatus: 'loading', comparison: undefined, comparisonError: undefined });
+  public loadingComparison(matchup: BotMatchup): void {
+    this.update({ ...this.model, matchup, comparisonStatus: 'loading', comparison: undefined, comparisonError: undefined });
   }
 
   public comparisonLoaded(comparison: BotComparisonResult): void {
