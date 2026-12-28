@@ -34,7 +34,7 @@ describe('Retrouver un duel de bots', () => {
     expect(campaigns.map(g => g.campaignId)).toEqual(['demo-sim', 'old']);
     await statsController.select(latest!.gameId);
     const markup = renderToStaticMarkup(createElement(GameReport, { game: statsPresenter.getViewModel().selectedGame!, onCampaign: vi.fn() }));
-    for (const text of ['Victoire de A · bot-a', 'bot-b', 'Safari', '19 tour', '1 min 03 s', '87']) expect(markup).toContain(text);
+    for (const text of ['Victoire de bot-a', 'bot-b', 'Safari', '19 tour', '1 min 03 s', '87']) expect(markup).toContain(text);
     expect(fetch.mock.calls.map(([url]) => url)).toEqual([
       '/api/game-stats?mode=bot-vs-bot&page=1&pageSize=100', '/api/game-stats?mode=bot-vs-bot&page=2&pageSize=100', '/api/game-stats/bot-1',
       '/api/analytics/v1/duels/bot-1',

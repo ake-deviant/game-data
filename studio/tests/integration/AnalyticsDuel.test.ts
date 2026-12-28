@@ -58,7 +58,7 @@ describe('Bilan d’un duel enregistré', () => {
     } });
     expect(fetch.mock.calls[1][0]).toBe('/api/analytics/v1/duels/bot-demo');
     const body = render();
-    for (const text of ['7 PV pour A · bot-a', 'B · bot-b passe devant', 'Partie entière', 'Tour 2', 'IP gagnés']) expect(body).toContain(text);
+    for (const text of ['bot-a perd 7 PV', 'bot-b passe devant', 'Partie entière', 'Tour 2', 'IP gagnés']) expect(body).toContain(text);
   });
 
   it('ne comble pas un tour manquant et ne compare pas des PV à travers une lacune', async () => {
@@ -68,7 +68,7 @@ describe('Bilan d’un duel enregistré', () => {
       quality: { complete: false, observedTurns: 1, sequenceGaps: 1, unreconciled: 0 } }));
     expect(await load()).toMatchObject({ kind: 'turns', data: { leadChange: undefined } });
     expect(render()).toContain('Bilan partiel');
-    expect(render()).not.toContain('changement de leader');
+    expect(render()).not.toContain('passe devant');
   });
 
   it('refuse les journaux incohérents et ne bascule pas sur les agrégats en cas de refus ou d’absence de données', async () => {
@@ -79,7 +79,7 @@ describe('Bilan d’un duel enregistré', () => {
       const { fetch, load, render } = setup();
       fetch.mockResolvedValueOnce(response);
       expect(await load()).toMatchObject({ kind: 'missing' });
-      expect(render()).toContain('Victoire de B');
+      expect(render()).toContain('Victoire de bot-b');
       expect(fetch).toHaveBeenCalledTimes(2);
     }
   });

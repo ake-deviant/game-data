@@ -5,14 +5,14 @@ import { formatDate, gameTitle, gameOutcome } from './GameReport';
 import { Field, inputClass } from './ui-kit';
 
 type Props = { history: CampaignHistoryController };
-export const reportButton = 'rounded-xl bg-amber-300 px-4 py-2.5 text-sm font-bold text-slate-950 hover:bg-amber-200';
+export const reportButton = 'action';
 
 export function HistoryControls({ history }: Props) {
   const { nextPage, loading, error } = useSyncExternalStore(history.subscribe, history.getViewModel, history.getViewModel);
-  if (loading) return <p role="status" className="text-sm text-slate-400">Recherche des campagnes…</p>;
+  if (loading) return <p role="status" className="text-sm text-slate-600">Recherche des campagnes…</p>;
   return <>
-    {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
-    {(error || nextPage) && <button type="button" className="py-2.5 text-sm text-amber-300 hover:underline"
+    {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
+    {(error || nextPage) && <button type="button" className="link-button"
       onClick={() => void history.load(nextPage)}>{error ? 'Réessayer' : 'Charger les campagnes plus anciennes'}</button>}
   </>;
 }
@@ -22,7 +22,7 @@ export function CampaignSelect({ history, selected, onSelect }: Props & {
 }) {
   const { campaigns } = useSyncExternalStore(history.subscribe, history.getViewModel);
   return <>
-    {(campaigns.length > 0 || selected) && <Field label="Campagne de bots" className="w-full max-w-lg">
+    {(campaigns.length > 0 || selected) && <Field label="Campagne de bots" className="min-w-0 flex-1">
       <select className={inputClass} value={selected ?? ''}
         onChange={event => onSelect(campaigns.find(g => g.campaignId === event.target.value))}>
         <option value="">Toutes les campagnes</option>
@@ -40,16 +40,16 @@ export function LatestGame({ game, onGame, onCampaign }: {
   game: RecordedGame; onGame(id: string): void; onCampaign?(id: string): void;
 }) {
   const { campaignId } = game;
-  return <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-amber-400/25 bg-amber-300/5 p-5 text-sm">
+  return <section className="latest-game">
     <div>
-      <h2 className="text-xs font-bold uppercase tracking-widest text-amber-300">Dernière partie de bots</h2>
-      <p className="mt-2 text-base font-semibold text-white">{gameTitle(game)}</p>
-      <p className="mt-1 text-slate-300">{formatDate(game.startedAt)} · {gameOutcome(game)}</p>
+      <h2 className="eyebrow">Dernière partie de bots</h2>
+      <h3>{gameTitle(game)}</h3>
+      <p className="subtle">{gameOutcome(game)} · {game.turnCount} tour{game.turnCount !== 1 && 's'} · {formatDate(game.startedAt)}</p>
     </div>
     <div className="flex flex-wrap items-center gap-4">
-      {campaignId && onCampaign && <button type="button" className="text-amber-300 hover:underline"
-        onClick={() => onCampaign(campaignId)}>Bilan de la campagne</button>}
-      <button type="button" className={reportButton} onClick={() => onGame(game.gameId)}>Voir le bilan</button>
+      {campaignId && onCampaign && <button type="button" className="link-button"
+        onClick={() => onCampaign(campaignId)}>Analyser la campagne</button>}
+      <button type="button" className={reportButton} onClick={() => onGame(game.gameId)}>Voir le duel</button>
     </div>
   </section>;
 }

@@ -1,20 +1,29 @@
 import { useState } from 'react';
 import type { DuelMetric, DuelReport, RecordedGame } from '@game-data/application';
-import { gamePlayerLabel } from './gamePlayerLabel';
+import { readingLabel } from './gamePlayerLabel';
 
 type Turns = Extract<DuelReport, { kind: 'turns' }>['data'];
 type Combined = Extract<DuelReport, { kind: 'combined' }>['data'];
-const metrics: [DuelMetric, string][] = [
-  ['backlineDamage', 'Dégâts bruts infligés'], ['healthLost', 'PV perdus'],
-  ['bonusMoves', 'Mouvements bonus'], ['matches', 'Alignements'], ['maxCascadeDepth', 'Profondeur max. des cascades'],
-  ['spGained', 'SP gagnés'], ['spSpent', 'SP dépensés'], ['ipGained', 'IP gagnés'],
-  ['pawnPlacements', 'Pions posés'], ['officerPlacements', 'Officiers posés'], ['commanderPlacements', 'Commandants posés'],
-  ['removals', 'Retraits'], ['recruited', 'Pions recrutés'], ['skillActivations', 'Compétences activées'],
-  ['pawnSkillActivations', 'Compétences de pion activées'], ['skillTriggers', 'Déclenchements de compétence'],
+const groups: { label: string; metrics: [DuelMetric, string][]; help?: string }[] = [
+  { label: 'Combat', metrics: [
+    ['backlineDamage', 'Dégâts bruts infligés'], ['healthLost', 'PV perdus'],
+    ['bonusMoves', 'Mouvements bonus'], ['matches', 'Alignements'], ['maxCascadeDepth', 'Profondeur max. des cascades'],
+  ], help: 'Les dégâts bruts peuvent dépasser les PV restants.' },
+  { label: 'Pions', metrics: [
+    ['pawnPlacements', 'Pions posés'], ['officerPlacements', 'Officiers posés'], ['commanderPlacements', 'Commandants posés'],
+    ['removals', 'Retraits'], ['recruited', 'Pions recrutés'],
+  ] },
+  { label: 'Ressources', metrics: [
+    ['spGained', 'SP gagnés'], ['spSpent', 'SP dépensés'], ['ipGained', 'IP gagnés'],
+  ], help: 'Les SP gagnés et dépensés sont des flux. Les IP indiquent la progression.' },
+  { label: 'Compétences', metrics: [
+    ['skillActivations', 'Compétences activées'], ['pawnSkillActivations', 'Compétences de pion activées'],
+    ['skillTriggers', 'Déclenchements de compétence'],
+  ] },
 ];
-const panel = 'rounded-xl border border-white/10 bg-slate-950/50 p-4';
-const colors = ['#7dd3fc', '#fda4af'];
-const heading = 'text-base font-semibold text-slate-100';
+const panel = 'surface p-5';
+export const seatColors = ['#006997', '#af471f'];
+const heading = 'section-title';
 
 function HealthChart({ data, selected, select }: { data: Turns; selected: number; select(turn: number): void }) {
   const { turns, turnCount } = data;
@@ -23,18 +32,18 @@ function HealthChart({ data, selected, select }: { data: Turns; selected: number
   const y = (v: number) => 148 - v * 130 / maximum;
   return <svg viewBox="0 0 540 180" className="my-2 w-full" role="img" aria-label="PV des deux bots en fin de tour. Choisissez un tour pour lire ses valeurs.">
     {[0, Math.round(maximum / 2), maximum].map((v, i) => <g key={i}>
-      <line x1={x(0)} x2={x(turnCount)} y1={y(v)} y2={y(v)} stroke="#334155" />
-      <text x="30" y={y(v) + 4} textAnchor="end" fill="#94a3b8" fontSize="12">{v}</text>
+      <line x1={x(0)} x2={x(turnCount)} y1={y(v)} y2={y(v)} stroke="#dce3e6" />
+      <text x="30" y={y(v) + 4} textAnchor="end" fill="#526573" fontSize="12">{v}</text>
     </g>)}
-    <text x={x(0)} y="169" fill="#94a3b8" fontSize="12">Départ</text>
-    <line x1={x(selected)} x2={x(selected)} y1="8" y2="151" stroke="#fcd34d" strokeDasharray="3 3" />
+    <text x={x(0)} y="169" fill="#526573" fontSize="12">Départ</text>
+    <line x1={x(selected)} x2={x(selected)} y1="8" y2="151" stroke="#516272" strokeDasharray="3 3" />
     {turns.map(({ turnNumber: n, seats }) => <g key={n}>
       {seats.map(({ seat, healthBefore: a, healthAfter: b }) => a === null || b === null ? null : <g key={seat}>
-        <line x1={x(n - 1)} y1={y(a)} x2={x(n)} y2={y(b)} stroke={colors[seat]} strokeWidth="2.5" strokeDasharray={seat ? '6 3' : undefined} />
-        <circle cx={x(n)} cy={y(b)} r={n === selected ? 5 : 2.5} fill={colors[seat]} />
+        <line x1={x(n - 1)} y1={y(a)} x2={x(n)} y2={y(b)} stroke={seatColors[seat]} strokeWidth="2.5" strokeDasharray={seat ? '6 3' : undefined} />
+        <circle cx={x(n)} cy={y(b)} r={n === selected ? 5 : 2.5} fill={seatColors[seat]} />
       </g>)}
       {(n === turnCount || (n >= turnCount / 7 && n % Math.ceil(turnCount / 6) === 0 && n < turnCount * 0.92)) &&
-        <text x={x(n)} y="169" textAnchor="middle" fill="#94a3b8" fontSize="12">T{n}</text>}
+        <text x={x(n)} y="169" textAnchor="middle" fill="#526573" fontSize="12">T{n}</text>}
       <rect x={x(n - 0.5)} y="0" width={480 / turnCount} height="150" fill="transparent" cursor="pointer" onClick={() => select(n)} />
     </g>)}
   </svg>;
@@ -43,58 +52,76 @@ function HealthChart({ data, selected, select }: { data: Turns; selected: number
 function ByTurn({ data, game }: { data: Turns; game: RecordedGame }) {
   const { quality, peak, turnCount, turns, totals, firstLoss, leadChange } = data;
   const [selected, select] = useState(peak?.turn ?? turnCount);
+  const [topic, setTopic] = useState(0);
   const [byTurn, setByTurn] = useState(false);
-  const labels = game.players.map(p => gamePlayerLabel(game, p));
+  const labels = game.players.map(p => readingLabel(game, p));
   const { seats } = turns[selected - 1];
   return <>
-    {!quality.complete && <p role="status" className="text-amber-200">Bilan partiel · {quality.observedTurns} tours observés sur {turnCount}.
+    {!quality.complete && <p role="status" className="notice">Bilan partiel · {quality.observedTurns} tours observés sur {turnCount}.
       Lacunes de séquence · {quality.sequenceGaps}. Écarts de ressources · {quality.unreconciled}.
       Les totaux et les repères couvrent uniquement les valeurs connues. Un tiret indique une valeur absente.</p>}
-    <div className="grid items-start gap-4 lg:grid-cols-[1.25fr_1fr]">
-      <div className={panel}>
-        <h4 className={heading}>Évolution des PV</h4>
+    {(leadChange || peak) && <div className="story">
+      <span className="eyebrow">Tours clés</span>
+      {leadChange && <button title="Dernière inversion observée de l’avantage en PV" style={{ order: leadChange.turn }} key="lead" type="button" onClick={() => select(leadChange.turn)}>
+        Au tour {leadChange.turn}, {labels[leadChange.seat]} passe devant en PV.
+      </button>}
+      {peak && <button title="Plus forte perte nette de PV observée" style={{ order: peak.turn }} key="peak" type="button" onClick={() => select(peak.turn)}>
+        Au tour {peak.turn}, {labels[peak.seat]} perd {peak.loss} PV.
+      </button>}
+    </div>}
+    <div className="report-grid">
+      <section className="surface">
+        <div className="flex flex-wrap gap-3 justify-between items-center">
+          <h4 className={heading}>Évolution des PV</h4>
+          {labels.map((label, i) => <span key={i} style={{ color: seatColors[i] }} className="font-semibold flex items-center gap-2">
+            <span className={'w-6 border-t-[3px] ' + (i ? 'border-dashed' : '')} />{label}
+          </span>)}
+        </div>
         <HealthChart data={data} selected={selected} select={select} />
-        <label className="flex items-center gap-3 font-semibold text-amber-300">Tour {selected}
+        <label className="flex items-center gap-4 font-semibold">Tour {selected}
           <input type="range" min={1} max={turnCount} value={selected} aria-label="Tour observé"
-            className="min-w-0 flex-1 accent-amber-300" onChange={event => select(event.target.valueAsNumber)} />
+            className="min-w-0 flex-1" onChange={event => select(event.target.valueAsNumber)} />
         </label>
-        <div className="mt-3 grid grid-cols-2 gap-3 text-xs">
-          {seats.map(s => <div key={s.seat} className="rounded-lg bg-slate-900 p-3">
-            <p style={{ color: colors[s.seat] }}>{labels[s.seat]}</p>
-            <p className="mt-1 text-base font-semibold">{s.healthBefore ?? '—'} → {s.healthAfter ?? '—'} PV</p>
-            <p className="text-slate-300">Dégâts infligés · {s.backlineDamage ?? '—'}</p>
-            <p className="text-slate-300">Mouvements bonus · {s.bonusMoves ?? '—'}</p>
+        <div className="mt-4 grid grid-cols-2 gap-3">
+          {seats.map(s => <div key={s.seat} className="rounded-lg bg-slate-50 p-3">
+            <b style={{ color: seatColors[s.seat] }}>{labels[s.seat]}</b>
+            <p className="mt-1 text-lg font-semibold">{s.healthBefore ?? '—'} → {s.healthAfter ?? '—'} PV</p>
+            <p className="subtle">Dégâts infligés · {s.backlineDamage ?? '—'}</p>
+            <p className="subtle">Mouvements bonus · {s.bonusMoves ?? '—'}</p>
           </div>)}
         </div>
-        <h4 className={heading + ' mt-4'}>Repères du duel</h4>
-        {peak && <button type="button" className="mt-2 text-left text-amber-300 hover:underline" onClick={() => select(peak.turn)}>
-          Tour {peak.turn} · Plus forte perte observée, {peak.loss} PV pour {labels[peak.seat]}
-        </button>}
-        {leadChange && <button type="button" className="mt-2 block text-left text-slate-300 hover:underline" onClick={() => select(leadChange.turn)}>
-          Tour {leadChange.turn} · Dernier changement de leader observé, {labels[leadChange.seat]} passe devant en PV
-        </button>}
-        {firstLoss.map((turn, index) => turn && <button type="button" key={index} className="mt-2 block text-left text-slate-300 hover:underline" onClick={() => select(turn)}>
-          Tour {turn} · Première perte de PV observée pour {labels[index]}
-        </button>)}
-      </div>
-      <div className={panel}>
+      </section>
+      <section className="surface">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h4 className={heading}>Comparaison</h4>
-          <div className="flex rounded-lg bg-slate-800 p-1 text-xs">
+          <div className="segmented">
             {[false, true].map(single => <button key={String(single)} type="button" aria-pressed={byTurn === single}
-              className="rounded-md px-3 py-1.5 aria-pressed:bg-amber-300 aria-pressed:font-semibold aria-pressed:text-slate-950"
               onClick={() => setByTurn(single)}>{single ? 'Tour ' + selected : 'Partie entière'}</button>)}
           </div>
         </div>
-        <table className="mt-2 w-full text-left text-xs tabular-nums [&_td]:py-1 [&_tr]:border-b [&_tr]:border-white/5">
-          <thead><tr><th>Mesure</th>{labels.map((label, i) => <th key={i} style={{ color: colors[i] }} className="py-2 text-right">{label}</th>)}</tr></thead>
-          <tbody>{metrics.map(([key, title]) => <tr key={key}>
-            <td className="text-slate-300">{title}</td>
-            {(byTurn ? seats : totals).map((seat, i) => <td key={i} className="text-right font-semibold">{seat[key] ?? '—'}</td>)}
-          </tr>)}</tbody>
-        </table>
-        <p className="mt-3 text-xs text-slate-400">Les dégâts bruts peuvent dépasser les PV restants. Les SP gagnés et dépensés sont des flux. Les IP indiquent la progression.</p>
-      </div>
+        <div className="flex flex-wrap my-3 gap-x-4 border-b border-slate-200">
+          {groups.map(({ label }, i) => <button key={label} type="button" aria-pressed={i === topic} onClick={() => setTopic(i)}
+            className="py-2 border-b-2 border-transparent aria-pressed:border-teal-700 aria-pressed:text-teal-800 aria-pressed:font-semibold">{label}</button>)}
+        </div>
+        {groups.map(({ label, metrics, help }, i) => <div key={label} hidden={i !== topic}>
+          <table aria-label={label}>
+            <thead><tr><th>Mesure</th>{labels.map((name, seat) => <th key={seat} style={{ color: seatColors[seat] }}>{name}</th>)}</tr></thead>
+            <tbody>{metrics.map(([key, title]) => <tr key={key}>
+              <th scope="row">{title}</th>
+              {(byTurn ? seats : totals).map((seat, j) => <td key={j}>{seat[key] ?? '—'}</td>)}
+            </tr>)}</tbody>
+          </table>
+          {help && <p className="subtle mt-2">{help}</p>}
+        </div>)}
+        <div className="milestones mt-4">
+          {firstLoss.some(Boolean) && <details>
+            <summary>Premières pertes de PV</summary>
+            {firstLoss.map((turn, i) => turn && <button type="button" key={i} onClick={() => select(turn)}>
+              Tour {turn} · Première perte de PV observée pour {labels[i]}
+            </button>)}
+          </details>}
+        </div>
+      </section>
     </div>
   </>;
 }
@@ -109,13 +136,13 @@ function CombinedReport({ data }: { data: Combined }) {
   };
   return <div className={panel + ' space-y-4'}>
     <h4 className={heading}>Deux bots réunis</h4>
-    <p className="text-slate-300">Cette campagne contient uniquement ce duel. Le serveur actuel ne fournit pas le détail par bot et par tour.</p>
-    {report.quality.sequenceGaps > 0 && <p className="text-amber-300">Données partielles · {report.quality.sequenceGaps} lacunes de séquence</p>}
+    <p className="subtle">Cette campagne contient uniquement ce duel. Le serveur actuel ne fournit pas le détail par bot et par tour.</p>
+    {report.quality.sequenceGaps > 0 && <p className="text-teal-800">Données partielles · {report.quality.sequenceGaps} lacunes de séquence</p>}
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       {([['Mouvements bonus en cascade', moves?.gained ?? '—'], ['SP gagnés', sum('SP', 'gained')],
         ['SP dépensés', sum('SP', 'spent')], ['IP gagnés', sum('IP', 'gained')]] as const).map(([label, amount]) =>
-        <div key={label} className="rounded-xl bg-slate-900 p-4">
-          <p className="text-2xl font-semibold text-amber-300">{amount}</p><p className="mt-1 text-slate-300">{label}</p>
+        <div key={label} className="rounded-xl bg-slate-50 p-4">
+          <p className="text-2xl font-semibold text-teal-800">{amount}</p><p className="mt-1 subtle">{label}</p>
         </div>)}
     </div>
     <h4 className={heading}>Recrutement</h4>
@@ -124,13 +151,13 @@ function CombinedReport({ data }: { data: Combined }) {
       return <p key={option}>{option === 'recruit-free' ? 'Gratuit' : 'Payant'} · {row
         ? <strong>utilisé sur {row.usedEligibleSeatTurns} des {row.eligibleSeatTurns} tours éligibles</strong> : 'Indisponible'}</p>;
     })}
-    <p className="text-xs text-slate-400">Un tour éligible est compté pour chaque bot disposant de cette option. Un tiret indique une mesure absente.</p>
+    <p className="text-xs subtle">Un tour éligible est compté pour chaque bot disposant de cette option. Un tiret indique une mesure absente.</p>
   </div>;
 }
 
 export function DuelPerformance({ report, game }: { report?: DuelReport; game: RecordedGame }) {
   if (!report) return <p role="status">Chargement des mesures du duel…</p>;
-  if (report.kind === 'missing') return <p role="status" className={panel + ' text-amber-200'}>{report.reason}</p>;
+  if (report.kind === 'missing') return <p role="status" className={panel + ' notice'}>{report.reason}</p>;
   if (report.kind === 'combined') return <CombinedReport data={report.data} />;
   return <ByTurn data={report.data} game={game} />;
 }

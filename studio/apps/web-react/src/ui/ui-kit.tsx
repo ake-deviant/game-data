@@ -3,10 +3,13 @@ import type { ReactNode } from 'react';
 export type IconName =
   | 'spark' | 'identity' | 'stats' | 'colors' | 'skills'
   | 'crown' | 'shield' | 'upload' | 'plus' | 'trash' | 'check' | 'warning' | 'grid'
-  | 'search' | 'close' | 'audio' | 'languages';
+  | 'search' | 'close' | 'audio' | 'languages' | 'puzzle' | 'refresh' | 'arrow';
 
 export function Icon({ name, className = 'size-5' }: { name: IconName; className?: string }) {
   const paths: Record<IconName, ReactNode> = {
+    puzzle: <path d="M4 4h6a2.5 2.5 0 1 1 4 0h6v6a2.5 2.5 0 1 0 0 4v6h-6a2.5 2.5 0 1 0-4 0H4v-6a2.5 2.5 0 1 1 0-4Z" />,
+    refresh: <path d="M20 5v6h-6M4 19v-6h6M4.6 9a8 8 0 0 1 14.8 0L20 11M4 13l.6 2a8 8 0 0 0 14.8 0" />,
+    arrow: <path d="M4 12h16m-6-6 6 6-6 6" />,
     languages: <><circle cx="12" cy="12" r="9" /><ellipse cx="12" cy="12" rx="4" ry="9" /><path d="M3 12h18" /></>,
     grid:     <><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M9 3v18M15 3v18M3 9h18M3 15h18" /></>,
     spark:    <path d="m12 3-1.7 5.3L5 10l5.3 1.7L12 17l1.7-5.3L19 10l-5.3-1.7L12 3Z" />,
@@ -32,8 +35,7 @@ export function Icon({ name, className = 'size-5' }: { name: IconName; className
   );
 }
 
-export const inputClass =
-  'w-full rounded-xl border border-white/[0.08] bg-slate-950/70 px-3.5 py-2.5 text-sm text-slate-100 outline-none transition placeholder:text-slate-600 hover:border-white/[0.14] focus:border-amber-400/60 focus:ring-2 focus:ring-amber-400/10';
+export const inputClass = 'studio-input';
 
 export function Field({ label, hint, required, children, className = '' }: {
   label: string;
@@ -44,7 +46,7 @@ export function Field({ label, hint, required, children, className = '' }: {
 }) {
   return (
     <label className={`block ${className}`}>
-      <span className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
+      <span className="studio-label">
         {label}
         {required && <span className="text-amber-400">*</span>}
       </span>

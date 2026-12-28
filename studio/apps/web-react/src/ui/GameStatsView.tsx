@@ -4,7 +4,7 @@ import type { RecordedGame, GameMode, GameStatus } from '@game-data/application'
 import { CampaignSelect, LatestGame } from './CampaignHistory';
 import { formatDate, formatDuration, reasons } from './GameReport';
 import { Icon, inputClass, Field } from './ui-kit';
-import { gamePlayerLabel } from './gamePlayerLabel';
+import { readingLabel } from './gamePlayerLabel';
 
 type Composition = ReturnType<typeof gameStatsComposition>;
 
@@ -24,85 +24,46 @@ const STATUS_LABELS: Record<GameStatus, string> = {
   interrupted: 'Interrompue',
 };
 
-const STATUS_COLORS: Record<GameStatus, string> = {
-  'in-progress': 'text-sky-300 bg-sky-400/10 border-sky-400/20',
-  finished: 'text-emerald-300 bg-emerald-400/10 border-emerald-400/20',
-  interrupted: 'text-slate-400 bg-slate-400/10 border-slate-400/20',
-};
-
-function StatusBadge({ status }: { status: GameStatus }) {
-  return (
-    <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ${STATUS_COLORS[status]}`}>
-      {STATUS_LABELS[status]}
-    </span>
-  );
-}
 
 function GameRow({ game, onOpen }: { game: RecordedGame; onOpen(): void }) {
-  const winResult = game.result?.outcome === 'win' ? game.result : null;
-  const winner = winResult ? game.players.find((p) => p.playerId === winResult.winnerId) : null;
-
-  return (
-    <tr
-      className="cursor-pointer border-b border-white/[0.04] transition hover:bg-white/[0.02]"
-      onClick={onOpen}
-    >
-      <td className="px-4 py-3 whitespace-nowrap">
-        <button type="button" className="rounded-lg border border-amber-300/30 px-3 py-2 text-xs font-semibold text-amber-300 hover:bg-amber-300/10"
-          onClick={event => { event.stopPropagation(); onOpen(); }}>Voir le bilan</button>
-      </td>
-      <td className="px-4 py-3 text-xs text-slate-400 whitespace-nowrap">{formatDate(game.startedAt)}</td>
-      <td className="px-4 py-3 text-xs text-slate-300 whitespace-nowrap">
-        {MODE_LABELS[game.mode]}
-      </td>
-      <td className="px-4 py-3 text-xs">
-        {game.players.map((p) => (
-          <div key={p.playerId} className="max-w-[14rem]">
-            <div className="truncate text-slate-300">
-              {gamePlayerLabel(game, p)}
-              <span className="ml-1 text-slate-600">({p.controller})</span>
-            </div>
-            <div className="truncate text-slate-500">{p.commanderName ?? p.commanderId}</div>
-          </div>
-        ))}
-      </td>
-      <td className="px-4 py-3">
-        <StatusBadge status={game.status} />
-        {game.reason === 'disconnect' && <div className="mt-1 text-xs text-slate-400">{reasons[game.reason]}</div>}
-      </td>
-      <td className="px-4 py-3 text-xs text-slate-300 whitespace-nowrap">
-        {game.result === null
-          ? '—'
-          : game.result.outcome === 'draw'
-            ? 'Égalité'
-            : winner
-              ? `${gamePlayerLabel(game, winner)} — ${winner.healthPoints} PV`
-              : '—'}
-      </td>
-      <td className="px-4 py-3 text-xs text-slate-400 whitespace-nowrap">{game.turnCount} tours</td>
-      <td className="px-4 py-3 text-xs text-slate-400 whitespace-nowrap">{formatDuration(game.durationMinutes)}</td>
-    </tr>
-  );
+  const result = game.result;
+  const winner = result?.outcome === 'win' ? game.players.find(p => p.playerId === result.winnerId) : null;
+  return <tr className="cursor-pointer" onClick={onOpen}>
+    <td className="whitespace-nowrap">{formatDate(game.startedAt)}<span>{MODE_LABELS[game.mode]}</span></td>
+    {game.players.map(p => <td key={p.playerId} className="max-w-56 wrap-anywhere">
+      <b>{readingLabel(game, p)}</b><span>{p.commanderName ?? p.commanderId}</span>
+    </td>)}
+    <td data-status={game.status}>
+      {winner ? <b className="result">{readingLabel(game, winner)} gagne</b> :
+        result?.outcome === 'draw' ? 'Match nul' : STATUS_LABELS[game.status]}
+      {game.reason === 'disconnect' ? <span>{reasons[game.reason]}</span> : winner && <span>{winner.healthPoints} PV restants</span>}
+    </td>
+    <td className="whitespace-nowrap">{game.turnCount} tour{game.turnCount !== 1 && 's'}<span>{formatDuration(game.durationMinutes)}</span></td>
+    <td className="text-right">
+      <button type="button" className="link-button" aria-label={'Voir le duel du ' + formatDate(game.startedAt)}
+        onClick={event => { event.stopPropagation(); onOpen(); }}>Voir le duel <Icon name="arrow" className="size-4" /></button>
+    </td>
+  </tr>;
 }
 
 function Pagination({ page, totalPages, onChange }: { page: number; totalPages: number; onChange: (p: number) => void }) {
   if (totalPages <= 1) return null;
   return (
-    <div className="flex items-center justify-between px-4 py-3 border-t border-white/[0.06]">
+    <div className="flex items-center justify-between px-4 py-3 border-t border-slate-200">
       <button
         type="button"
         disabled={page <= 1}
         onClick={() => onChange(page - 1)}
-        className="rounded-lg border border-white/[0.08] px-3 py-1.5 text-xs text-slate-400 transition hover:border-white/[0.16] hover:text-slate-200 disabled:cursor-not-allowed disabled:opacity-30"
+        className="secondary"
       >
         Précédent
       </button>
-      <span className="text-xs text-slate-500">Page {page} / {totalPages}</span>
+      <span className="text-xs text-slate-600">Page {page} / {totalPages}</span>
       <button
         type="button"
         disabled={page >= totalPages}
         onClick={() => onChange(page + 1)}
-        className="rounded-lg border border-white/[0.08] px-3 py-1.5 text-xs text-slate-400 transition hover:border-white/[0.16] hover:text-slate-200 disabled:cursor-not-allowed disabled:opacity-30"
+        className="secondary"
       >
         Suivant
       </button>
@@ -126,9 +87,20 @@ export function GameStatsView({ statsController, statsPresenter, historyControll
     void historyController.load();
   };
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {latest && !mode && !status && !campaignId && <LatestGame game={latest} onGame={open} onCampaign={onCampaign} />}
-      <div className="flex flex-wrap items-end gap-3">
+      <section className="surface overflow-hidden">
+        <header className="flex items-center justify-between px-5 pt-4 pb-2">
+          <h2 className="section-title">Historique des parties</h2>
+          <div className="flex gap-4">
+            {(mode || status || campaignId) && <button type="button" className="link-button"
+              onClick={() => void statsController.load()}>Effacer les filtres</button>}
+            <button type="button" className="secondary" onClick={refresh} disabled={model.status === 'loading'}>
+              <Icon name="refresh" className="size-4" /> Actualiser
+            </button>
+          </div>
+        </header>
+        <div className="history-filters">
         <Field label="Mode" className="w-48">
           <select className={inputClass} value={mode ?? ''} onChange={event => {
             const mode = event.target.value as GameMode | '';
@@ -153,35 +125,23 @@ export function GameStatsView({ statsController, statsPresenter, historyControll
         </Field>
         <CampaignSelect history={historyController} selected={campaignId}
           onSelect={game => void statsController.load({ page: 1, pageSize: 50, status, mode: game ? 'bot-vs-bot' : mode, campaignId: game?.campaignId })} />
-        {campaignId && <button type="button" className="py-2.5 text-sm text-amber-300"
-          onClick={() => onCampaign(campaignId)}>Bilan de la campagne</button>}
-        <button
-          type="button"
-          onClick={refresh}
-          disabled={model.status === 'loading'}
-          className="flex items-center gap-2 rounded-xl border border-white/[0.08] px-3.5 py-2.5 text-sm text-slate-400 transition hover:border-white/[0.16] hover:text-slate-200 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          <Icon name="upload" className="size-4 rotate-180" />
-          Actualiser
-        </button>
-      </div>
-
-      {/* Table */}
-      <div className="overflow-hidden rounded-2xl border border-white/[0.07] bg-slate-900/65 shadow-2xl shadow-black/10">
+        {campaignId && <button type="button" className="link-button"
+          onClick={() => onCampaign(campaignId)}>Analyser la campagne</button>}
+        </div>
         {(model.status === 'idle' || model.status === 'loading') && (
           <div className="grid place-items-center py-20">
-            <p role="status" className="text-sm text-slate-400">Chargement des parties…</p>
+            <p role="status" className="text-sm text-slate-600">Chargement des parties…</p>
           </div>
         )}
 
         {model.status === 'error' && (
           <div className="grid place-items-center gap-3 py-20">
-            <Icon name="warning" className="size-8 text-rose-400/60" />
-            <p role="alert" className="text-sm text-rose-300">{model.error}</p>
+            <Icon name="warning" className="size-8 text-rose-700" />
+            <p role="alert" className="text-sm text-rose-700">{model.error}</p>
             <button
               type="button"
               onClick={refresh}
-              className="rounded-lg border border-amber-400/30 px-3 py-2 text-sm text-amber-300 hover:border-amber-400/50 transition"
+              className="secondary"
             >
               Réessayer
             </button>
@@ -190,8 +150,8 @@ export function GameStatsView({ statsController, statsPresenter, historyControll
 
         {model.status === 'ready' && model.games.length === 0 && (
           <div className="grid place-items-center py-20">
-            <p className="text-sm text-slate-500">{mode || status || campaignId ? 'Aucune partie ne correspond aux filtres.' : 'Aucune partie enregistrée. Actualisez après la fin de votre partie.'}</p>
-            {(mode || status || campaignId) && <button type="button" className="mt-3 text-sm text-amber-300"
+            <p className="text-sm text-slate-600">{mode || status || campaignId ? 'Aucune partie ne correspond aux filtres.' : 'Aucune partie enregistrée. Actualisez après la fin de votre partie.'}</p>
+            {(mode || status || campaignId) && <button type="button" className="link-button"
               onClick={() => void statsController.load()}>Afficher toutes les parties</button>}
           </div>
         )}
@@ -199,12 +159,10 @@ export function GameStatsView({ statsController, statsPresenter, historyControll
         {model.status === 'ready' && model.games.length > 0 && (
           <>
             <div className="overflow-x-auto">
-              <table className="w-full text-left">
+              <table className="record-table">
                 <thead>
-                  <tr className="border-b border-white/[0.06]">
-                    {['Bilan', 'Date', 'Mode', 'Joueurs', 'Statut', 'Résultat', 'Tours', 'Durée'].map((h) => (
-                      <th key={h} className="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">{h}</th>
-                    ))}
+                  <tr>
+                    {['Début et mode', 'Siège 1', 'Siège 2', 'Résultat', 'Durée', ''].map(h => <th key={h}>{h}</th>)}
                   </tr>
                 </thead>
                 <tbody>
@@ -214,8 +172,8 @@ export function GameStatsView({ statsController, statsPresenter, historyControll
                 </tbody>
               </table>
             </div>
-            <div className="flex items-center justify-between border-t border-white/[0.06] px-4 py-2">
-              <span className="text-xs text-slate-500">{model.pagination.total} partie{model.pagination.total !== 1 ? 's' : ''}</span>
+            <div className="flex items-center justify-between border-t border-slate-200 px-4 py-2">
+              <span className="text-xs text-slate-600">{model.pagination.total} partie{model.pagination.total !== 1 ? 's' : ''}</span>
               <Pagination
                 page={model.pagination.page}
                 totalPages={model.pagination.totalPages}
@@ -224,7 +182,7 @@ export function GameStatsView({ statsController, statsPresenter, historyControll
             </div>
           </>
         )}
-      </div>
+      </section>
     </div>
   );
 }

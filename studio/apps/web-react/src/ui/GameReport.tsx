@@ -1,8 +1,8 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import type { DuelReport, GameReason, RecordedGame } from '@game-data/application';
 import type { gameStatsComposition } from '../composition/gameStatsComposition';
-import { gamePlayerLabel } from './gamePlayerLabel';
-import { DuelPerformance } from './DuelPerformance';
+import { gamePlayerLabel, readingLabel } from './gamePlayerLabel';
+import { DuelPerformance, seatColors } from './DuelPerformance';
 import { Icon } from './ui-kit';
 
 type Props = Pick<ReturnType<typeof gameStatsComposition>, 'statsPresenter' | 'statsController'> & {
@@ -25,7 +25,7 @@ export function formatDuration(minutes: number | null) {
 }
 
 export function gameTitle(game: RecordedGame) {
-  return game.players.map(p => [p.botId, p.commanderName ?? p.commanderId].filter(Boolean).join(' · ')).join(' contre ');
+  return game.players.map(p => [readingLabel(game, p), p.commanderName ?? p.commanderId].filter(Boolean).join(' · ')).join(' contre ');
 }
 
 export function gameOutcome(game: RecordedGame) {
@@ -34,43 +34,38 @@ export function gameOutcome(game: RecordedGame) {
   const { result } = game;
   if (result?.outcome === 'draw') return 'Match nul';
   const winner = result && game.players.find(p => p.playerId === result.winnerId);
-  return winner ? 'Victoire de ' + gamePlayerLabel(game, winner) : 'Résultat indisponible';
+  if (!winner) return 'Résultat indisponible';
+  const name = readingLabel(game, winner);
+  return 'Victoire de ' + (name.startsWith('IA v') ? 'l’' : '') + name;
 }
 
-export function GameReport({ game, report, onCampaign }: { game: RecordedGame; report?: DuelReport; onCampaign: Props['onCampaign'] }) {
+export function GameReport({ game, report }: { game: RecordedGame; report?: DuelReport; onCampaign: Props['onCampaign'] }) {
   const { campaignId } = game;
-  return <div className="space-y-5">
-    <div>
-      <h3 className="text-2xl font-semibold text-white">{gameOutcome(game)}</h3>
-      <p className="mt-1 text-slate-400">{game.turnCount} tour{game.turnCount !== 1 && 's'} · {formatDuration(game.durationMinutes)} · {formatDate(game.startedAt)}{game.reason && ' · ' + reasons[game.reason]}</p>
-    </div>
-    <div className="grid gap-3 sm:grid-cols-2">
-      {game.players.map((player, index) => {
-        const winner = game.result?.outcome === 'win' && game.result.winnerId === player.playerId;
-        return <div key={player.playerId} className={'rounded-xl border p-4 ' + (winner
-          ? 'border-amber-400/40 bg-amber-400/10' : 'border-slate-700 bg-slate-950/60')}>
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <p className="text-xs text-slate-400">Siège {index + 1} · {player.commanderName ?? player.commanderId}</p>
-              <p className="mt-1 flex items-center gap-1 break-words text-base font-semibold" style={{ color: index ? '#fda4af' : '#7dd3fc' }}>
-                {winner && <Icon name="crown" className="size-4 text-amber-300" />}{gamePlayerLabel(game, player)}
-              </p>
-            </div>
-            <p className="text-2xl font-semibold tabular-nums">{player.healthPoints} <span className="text-sm">PV</span></p>
+  return <div className="space-y-4">
+    <div className="report-result">
+      <div>
+        <h3 className="text-2xl font-semibold tracking-tight">{gameOutcome(game)}</h3>
+        <p className="subtle mt-1">{game.turnCount} tour{game.turnCount !== 1 && 's'} · {formatDuration(game.durationMinutes)} · {formatDate(game.startedAt)}{game.reason && ' · ' + reasons[game.reason]}</p>
+      </div>
+      <div className="flex items-center flex-wrap gap-6">
+        {game.players.map((player, index) => <div key={player.playerId} className="report-score">
+          <div>
+            <b style={{ color: seatColors[index] }}>{readingLabel(game, player)}</b>
+            <p className="subtle">{player.commanderName ?? player.commanderId}</p>
           </div>
-        </div>;
-      })}
+          <strong>{player.healthPoints} <span className="text-sm">PV</span></strong>
+        </div>)}
+      </div>
     </div>
-    <DuelPerformance game={game} report={report} />
-    <details className="break-all text-xs text-slate-400">
+    <DuelPerformance key={game.gameId} game={game} report={report} />
+    <details className="break-all subtle">
       <summary className="cursor-pointer">Détails techniques</summary>
       {game.endedAt && <p>Fin le {formatDate(game.endedAt)}</p>}
       <p>Partie · {game.gameId}</p>
       {campaignId && <p>Campagne · {campaignId}</p>}
-      {game.players.map(p => <p key={p.playerId}>{gamePlayerLabel(game, p)} · {p.controller} · PV bruts {p.rawHealthPoints ?? 'inconnus'}</p>)}
+      {game.players.map((p, index) => <p key={p.playerId}>Siège {index + 1} · {gamePlayerLabel(game, p)} · {p.controller} · PV bruts {p.rawHealthPoints ?? 'inconnus'}</p>)}
     </details>
-    {campaignId && <button type="button" className="font-semibold text-amber-300 hover:underline"
-      onClick={() => onCampaign(campaignId)}>Bilan de la campagne →</button>}
+
   </div>;
 }
 
@@ -84,12 +79,15 @@ export function GameReportDialog({ statsController, statsPresenter, onCampaign }
   }, [open]);
   const close = () => statsController.clearDetail();
   return <dialog ref={dialog} onCancel={close} aria-labelledby="game-report-title"
-    className="m-auto w-[min(96vw,72rem)] max-h-[94vh] rounded-2xl border border-white/15 bg-slate-900 px-5 pb-5 text-sm text-slate-100 shadow-2xl backdrop:bg-black/70">
-    <header className="sticky top-0 z-10 flex items-center justify-between bg-slate-900 py-3">
-      <h2 id="game-report-title" className="text-xs font-bold uppercase tracking-widest text-amber-300">Bilan de la partie</h2>
-      <button type="button" className="flex items-center gap-1 rounded-lg px-2 py-1 text-slate-300 hover:bg-slate-800" onClick={close}>
-        Fermer <Icon name="close" className="size-4" />
+    className="report">
+    <header>
+
+      <button type="button" className="secondary" onClick={close}>
+        <Icon name="arrow" className="size-4 rotate-180" /> Retour
       </button>
+      <h2 id="game-report-title" className="eyebrow">Bilan de la partie</h2>
+      {selectedGame?.campaignId && <button type="button" className="link-button ml-auto"
+        onClick={() => { close(); onCampaign(selectedGame.campaignId!); }}>Analyser la campagne <Icon name="arrow" className="size-4" /></button>}
     </header>
     {detailStatus === 'loading' && <p role="status">Chargement du bilan…</p>}
     {detailStatus === 'error' && <p role="alert">{detailError}</p>}
