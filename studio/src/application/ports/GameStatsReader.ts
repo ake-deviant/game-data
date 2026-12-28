@@ -8,7 +8,7 @@ export type GameMode =
   | 'unknown';
 
 export type GameStatus = 'in-progress' | 'finished' | 'interrupted';
-export type GameReason = 'combat' | 'forfeit' | 'removed' | null;
+export type GameReason = 'combat' | 'forfeit' | 'disconnect' | 'removed' | null;
 
 export interface RecordedParticipant {
   readonly playerId: string;
@@ -22,6 +22,7 @@ export interface RecordedParticipant {
 
 export interface RecordedGame {
   readonly gameId: string;
+  readonly campaignId?: string;
   readonly mode: GameMode;
   readonly status: GameStatus;
   readonly reason: GameReason;
@@ -37,11 +38,17 @@ export interface RecordedGame {
     | null;
 }
 
-export interface GameStatsFilters {
+export interface BotMatchup {
+  readonly botA: string;
+  readonly botB: string;
+  readonly commanderA?: string;
+  readonly commanderB?: string;
+  readonly campaignId?: string;
+}
+
+export interface GameStatsFilters extends Partial<BotMatchup> {
   readonly mode?: GameMode;
   readonly status?: GameStatus;
-  readonly botA?: string;
-  readonly botB?: string;
   readonly page?: number;
   readonly pageSize?: number;
 }
@@ -56,6 +63,7 @@ export interface GameStatsPage {
 
 export interface BotStats {
   readonly botId: string;
+  readonly commanderId?: string;
   readonly wins: number;
   readonly losses: number;
   readonly winRatePercent: number | null;
@@ -76,5 +84,5 @@ export interface BotComparisonResult {
 export interface GameStatsReader {
   listGames(filters: GameStatsFilters): Promise<GameStatsPage>;
   getGame(gameId: string): Promise<RecordedGame>;
-  compareBots(botA: string, botB: string): Promise<BotComparisonResult>;
+  compareBots(matchup: BotMatchup): Promise<BotComparisonResult>;
 }

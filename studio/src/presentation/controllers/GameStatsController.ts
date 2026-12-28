@@ -14,6 +14,7 @@ export class GameStatsController {
 
   public async load(filters: GameStatsFilters = { page: 1, pageSize: 50 }): Promise<void> {
     const version = ++this.listVersion;
+    ++this.detailVersion;
     this.presenter.loadingGames(filters);
     try {
       const result = await this.listGames.execute(filters);
@@ -47,6 +48,7 @@ export class GameStatsController {
   }
 
   public clearDetail(): void {
+    ++this.detailVersion;
     this.presenter.clearDetail();
   }
 

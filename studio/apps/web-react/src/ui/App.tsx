@@ -14,13 +14,14 @@ import { SkillCatalogView } from './SkillCatalogView';
 import { GridStudioView } from './GridStudioView';
 import { GameStatsView } from './GameStatsView';
 import { BotComparisonView } from './BotComparisonView';
+import { SimulationView } from './SimulationView';
 import { AudioView, type AudioSubView } from './AudioView';
 import { PawnsView } from './PawnsView';
 import { gridCatalogComposition } from '../composition/gridCatalogComposition';
 import { Icon, type IconName } from './ui-kit';
 
 type Module = 'commanders' | 'pawns' | 'skills' | 'grids' | 'stats' | 'audio' | 'translations' | 'puzzles';
-type StatsView = 'games' | 'compare';
+type StatsView = 'games' | 'compare' | 'simulations';
 type CommanderView = 'create' | 'edit' | 'publish';
 type GridView = 'new' | 'load';
 
@@ -134,7 +135,7 @@ export function App() {
         {/* Sub-nav — only when module has sub-views */}
         {hasSubNav && (
           <div className="border-t border-white/[0.04] bg-[#05080f]">
-            <div className="flex items-center px-6">
+            <div className="flex items-center overflow-x-auto whitespace-nowrap px-6">
               {activeModule === 'commanders' && commanderViews.map((v) => (
                 <button
                   key={v.id}
@@ -169,6 +170,10 @@ export function App() {
                   <button type="button" onClick={() => setStatsView('compare')}
                     className={`flex items-center gap-1.5 border-b-2 px-4 py-2.5 text-xs font-medium transition-colors ${statsView === 'compare' ? 'border-amber-400 text-white' : 'border-transparent text-slate-500 hover:text-slate-300'}`}>
                     <Icon name="crown" className="size-3" /> Comparaison IA
+                  </button>
+                  <button type="button" onClick={() => setStatsView('simulations')}
+                    className={`flex items-center gap-1.5 border-b-2 px-4 py-2.5 text-xs font-medium transition-colors ${statsView === 'simulations' ? 'border-amber-400 text-white' : 'border-transparent text-slate-500 hover:text-slate-300'}`}>
+                    <Icon name="grid" className="size-3" /> Simulations
                   </button>
                 </>
               )}
@@ -209,6 +214,7 @@ export function App() {
           <>
             {statsView === 'games'   && <GameStatsView statsController={statsComposition.statsController} statsPresenter={statsComposition.statsPresenter} />}
             {statsView === 'compare' && <BotComparisonView comparisonController={statsComposition.comparisonController} comparisonPresenter={statsComposition.comparisonPresenter} />}
+            {statsView === 'simulations' && <SimulationView {...statsComposition} onNavigate={setStatsView} />}
           </>
         )}
         {activeModule === 'audio' && (

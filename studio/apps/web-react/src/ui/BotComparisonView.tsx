@@ -1,11 +1,13 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { gameStatsComposition } from '../composition/gameStatsComposition';
-import type { RecordedGame, GameStatus, BotStats } from '@game-data/application';
+import type { RecordedGame, BotStats, BotMatchup } from '@game-data/application';
+import { matchupProblem } from '@game-data/presentation';
+import { gamePlayerLabel } from './gamePlayerLabel';
 import { Icon, inputClass, Field } from './ui-kit';
 
 type Composition = ReturnType<typeof gameStatsComposition>;
 
-const STATUS_LABELS: Record<GameStatus, string> = {
+const STATUS_LABELS: Record<RecordedGame['status'], string> = {
   'in-progress': 'En cours',
   finished: 'Terminée',
   interrupted: 'Interrompue',
@@ -29,10 +31,10 @@ function formatRate(value: number | null): string {
   return value === null ? '—' : `${value} %`;
 }
 
-function BotStatsCard({ stats, isFirst }: { stats: BotStats; isFirst: boolean }) {
+function BotStatsCard({ stats, isFirst, label }: { stats: BotStats; isFirst: boolean; label: string }) {
   return (
     <div className={`flex-1 rounded-xl border p-4 ${isFirst ? 'border-amber-400/20 bg-amber-400/[0.05]' : 'border-white/[0.07] bg-slate-950/40'}`}>
-      <p className="text-xs font-bold text-slate-200">{stats.botId}</p>
+      <p className="text-xs font-bold text-slate-200">{label} · {stats.botId} · {stats.commanderId ?? 'Tous les commandants'}</p>
       <div className="mt-3 grid grid-cols-2 gap-y-2 gap-x-4">
         <Stat label="Victoires" value={String(stats.wins)} />
         <Stat label="Défaites" value={String(stats.losses)} />
@@ -58,11 +60,14 @@ function MatchRow({ game }: { game: RecordedGame }) {
 
   return (
     <tr className="border-b border-white/[0.04]">
-      <td className="px-4 py-3 text-xs text-slate-400 whitespace-nowrap">{formatDate(game.startedAt)}</td>
+      <td className="px-4 py-3 text-xs text-slate-400 whitespace-nowrap">
+        {formatDate(game.startedAt)}
+        {game.campaignId && <div title={game.campaignId} className="max-w-40 truncate">Campagne {game.campaignId}</div>}
+      </td>
       <td className="px-4 py-3 text-xs">
         {game.players.map((p) => (
           <div key={p.playerId} className="max-w-[12rem]">
-            <div className="truncate text-slate-300">{p.botId ?? p.playerId}</div>
+            <div className="truncate text-slate-300">{gamePlayerLabel(game, p)}</div>
             <div className="truncate text-slate-500">{p.commanderName ?? p.commanderId}</div>
           </div>
         ))}
@@ -82,7 +87,7 @@ function MatchRow({ game }: { game: RecordedGame }) {
           : game.result.outcome === 'draw'
             ? 'Égalité'
             : winner
-              ? `${winner.botId ?? winner.playerId} — ${winner.healthPoints} PV`
+              ? `${gamePlayerLabel(game, winner)} — ${winner.healthPoints} PV`
               : '—'}
       </td>
       <td className="px-4 py-3 text-xs text-slate-400">{game.turnCount} tours</td>
@@ -110,32 +115,20 @@ function Pagination({ page, totalPages, onChange }: { page: number; totalPages: 
 
 export function BotComparisonView({ comparisonController, comparisonPresenter }: Pick<Composition, 'comparisonController' | 'comparisonPresenter'>) {
   const model = useSyncExternalStore(comparisonPresenter.subscribe, comparisonPresenter.getViewModel);
-  const [botAInput, setBotAInput] = useState(model.botA);
-  const [botBInput, setBotBInput] = useState(model.botB);
-  const [matchesOnlyFinished, setMatchesOnlyFinished] = useState(false);
-
-  useEffect(() => {
-    setBotAInput(model.botA);
-    setBotBInput(model.botB);
-  }, [model.botA, model.botB]);
-
-  useEffect(() => {
-    if (model.comparisonStatus === 'idle') {
-      void comparisonController.compare(model.botA, model.botB);
-      void comparisonController.loadMatches(1, matchesOnlyFinished ? 'finished' : undefined);
-    }
-  }, [comparisonController, model.botA, model.botB, model.comparisonStatus, matchesOnlyFinished]);
-
-  const handleCompare = () => {
-    const a = botAInput.trim();
-    const b = botBInput.trim();
-    if (!a || !b || a === b) return;
-    void comparisonController.compare(a, b);
-    void comparisonController.loadMatches(1, matchesOnlyFinished ? 'finished' : undefined);
+  const [draft, setDraft] = useState(model.matchup);
+  const matchesOnlyFinished = model.matchesStatusFilter === 'finished';
+  const filters: BotMatchup = {
+    botA: draft.botA.trim(), botB: draft.botB.trim(),
+    commanderA: draft.commanderA?.trim() || undefined, commanderB: draft.commanderB?.trim() || undefined,
+    campaignId: draft.campaignId?.trim() || undefined,
   };
+  const problem = matchupProblem(filters);
+
+  useEffect(() => {
+    if (comparisonPresenter.getViewModel().comparisonStatus !== 'loading') void comparisonController.refresh();
+  }, [comparisonController, comparisonPresenter]);
 
   const handleStatusToggle = (finished: boolean) => {
-    setMatchesOnlyFinished(finished);
     void comparisonController.loadMatches(1, finished ? 'finished' : undefined);
   };
 
@@ -143,7 +136,8 @@ export function BotComparisonView({ comparisonController, comparisonPresenter }:
     void comparisonController.loadMatches(page, matchesOnlyFinished ? 'finished' : undefined);
   };
 
-  const { comparison } = model;
+  const { comparison, matchup } = model;
+  const identical = matchup.botA === matchup.botB && matchup.commanderA === matchup.commanderB;
 
   return (
     <div className="space-y-6">
@@ -156,33 +150,33 @@ export function BotComparisonView({ comparisonController, comparisonPresenter }:
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-amber-400/70">Comparaison</p>
             <h2 className="mt-0.5 text-lg font-semibold tracking-tight text-white">IA contre IA</h2>
-            <p className="mt-1 text-sm leading-6 text-slate-400">Confrontez deux versions de bot sur l'ensemble de leurs parties enregistrées.</p>
+            <p className="mt-1 text-sm leading-6 text-slate-400">Indiquez les identifiants des deux commandants, ou laissez les deux champs vides pour comparer des bots différents toutes armées confondues.</p>
           </div>
         </div>
         <div className="p-6">
-          <div className="flex flex-wrap items-end gap-3">
-            <Field label="Bot A" className="w-52">
-              <input
-                className={inputClass}
-                value={botAInput}
-                onChange={(e) => setBotAInput(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter') handleCompare(); }}
-                placeholder="heuristic-v1"
-              />
-            </Field>
-            <Field label="Bot B" className="w-52">
-              <input
-                className={inputClass}
-                value={botBInput}
-                onChange={(e) => setBotBInput(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter') handleCompare(); }}
-                placeholder="heuristic-v2"
-              />
+          <form className="flex flex-wrap items-end gap-3" onSubmit={event => {
+            event.preventDefault();
+            if (!problem) void comparisonController.compare(filters, model.matchesStatusFilter);
+          }}>
+            {(['A', 'B'] as const).map(side => (
+              <div key={side} className="flex flex-wrap gap-3">
+                <Field label={`Bot ${side}`} className="w-44">
+                  <input className={inputClass} value={draft[`bot${side}`]}
+                    onChange={event => setDraft({ ...draft, [`bot${side}`]: event.target.value })} />
+                </Field>
+                <Field label={`Commandant ${side}`} className="w-40">
+                  <input className={inputClass} placeholder="Tous" value={draft[`commander${side}`] ?? ''}
+                    onChange={event => setDraft({ ...draft, [`commander${side}`]: event.target.value })} />
+                </Field>
+              </div>
+            ))}
+            <Field label="Campagne" className="w-64">
+              <input className={inputClass} value={draft.campaignId ?? ''} placeholder="Toutes les campagnes"
+                onChange={event => setDraft({ ...draft, campaignId: event.target.value })} />
             </Field>
             <button
-              type="button"
-              onClick={handleCompare}
-              disabled={!botAInput.trim() || !botBInput.trim() || botAInput.trim() === botBInput.trim() || model.comparisonStatus === 'loading'}
+              type="submit"
+              disabled={!!problem || model.comparisonStatus === 'loading'}
               className="flex items-center gap-2 rounded-xl border border-amber-400/30 bg-amber-400/[0.07] px-4 py-2.5 text-sm font-semibold text-amber-300 transition hover:border-amber-400/50 hover:bg-amber-400/[0.12] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Icon name="stats" className="size-4" />
@@ -190,14 +184,19 @@ export function BotComparisonView({ comparisonController, comparisonPresenter }:
             </button>
             <button
               type="button"
-              onClick={() => void comparisonController.refresh()}
+              onClick={() => { setDraft(matchup); void comparisonController.refresh(); }}
               disabled={model.comparisonStatus === 'loading'}
               className="flex items-center gap-2 rounded-xl border border-white/[0.08] px-3.5 py-2.5 text-sm text-slate-400 transition hover:border-white/[0.16] hover:text-slate-200 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Icon name="upload" className="size-4 rotate-180" />
               Actualiser
             </button>
-          </div>
+          </form>
+          {problem && <p className="mt-3 text-xs text-amber-300">{problem}</p>}
+          <p className="mt-3 break-all text-xs text-slate-400">
+            {matchup.campaignId ? `Campagne ${matchup.campaignId}` : 'Toutes les parties'}
+            {identical && (matchup.campaignId ? ' · Par participant A et B, même après inversion' : ' · Par siège J1 et J2')}
+          </p>
         </div>
       </div>
 
@@ -223,9 +222,10 @@ export function BotComparisonView({ comparisonController, comparisonPresenter }:
               {comparison.interruptedGames > 0 && <span>Interrompues : <span className="font-semibold text-slate-400">{comparison.interruptedGames}</span></span>}
             </div>
           </div>
-          <div className="flex gap-4 p-6">
+          <div className="flex flex-wrap gap-4 p-6">
             {comparison.bots.map((bot, i) => (
-              <BotStatsCard key={bot.botId} stats={bot} isFirst={i === 0} />
+              <BotStatsCard key={i} stats={bot} isFirst={i === 0}
+                label={identical && !matchup.campaignId ? `Siège J${i + 1}` : i === 0 ? 'A' : 'B'} />
             ))}
           </div>
         </div>

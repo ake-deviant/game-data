@@ -1,4 +1,4 @@
-import type { RecordedGame, BotComparisonResult, GameStatus } from '@game-data/application';
+import type { RecordedGame, BotComparisonResult, GameStatus, BotMatchup } from '@game-data/application';
 
 export interface BotMatchesPagination {
   readonly page: number;
@@ -8,8 +8,7 @@ export interface BotMatchesPagination {
 }
 
 export interface BotComparisonViewModel {
-  readonly botA: string;
-  readonly botB: string;
+  readonly matchup: BotMatchup;
   readonly comparisonStatus: 'idle' | 'loading' | 'ready' | 'error';
   readonly comparison?: BotComparisonResult;
   readonly comparisonError?: string;
