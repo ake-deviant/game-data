@@ -131,6 +131,26 @@ describe('Campagnes du Studio, réponses HTTP simulées', () => {
     expect(String(fetch.mock.calls[4][0])).toContain('status=finished');
   });
 
+  it.each(['online', 'human-vs-bot'])('distingue la défaite par déconnexion d’une interruption sans vainqueur en mode %s', async mode => {
+    const { statsController: controller, statsPresenter: presenter, fetch } = studio();
+    const player = { commanderId: 'Safari', commanderName: null, controller: 'human', botId: null, healthPoints: 5, rawHealthPoints: 5 };
+    const opponent = mode === 'online' ? player : { ...player, controller: 'bot', botId: 'heuristic-v5' };
+    const game = {
+      gameId: 'game-1', mode, status: 'finished', reason: 'disconnect', startedAt: '', updatedAt: '',
+      endedAt: '', durationMinutes: 2, turnCount: 3, result: { outcome: 'win', winnerId: 'B', loserId: 'A' },
+      players: [{ ...player, playerId: 'A' }, { ...opponent, playerId: 'B' }],
+    };
+    const interrupted = { ...game, gameId: 'game-2', status: 'interrupted', reason: 'removed', result: null };
+    const items = [game, interrupted];
+    fetch.mockResolvedValueOnce(reply({ items, total: 2, page: 1, pageSize: 50, totalPages: 1 }))
+      .mockResolvedValueOnce(reply(game));
+
+    await controller.load();
+    expect(presenter.getViewModel()).toMatchObject({ status: 'ready', games: items });
+    await controller.select(game.gameId);
+    expect(presenter.getViewModel()).toMatchObject({ detailStatus: 'ready', selectedGame: game });
+  });
+
   it('lit l’historique sans campagne et distingue les mêmes bots une fois les sièges inversés', async () => {
     const { statsController: controller, statsPresenter: presenter, fetch } = studio();
     const player = { ...config.players[0], commanderName: null, controller: 'bot', healthPoints: 5, rawHealthPoints: 5 };

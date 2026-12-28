@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useState, useSyncExternalStore } from 'react';
 import type { gameStatsComposition } from '../composition/gameStatsComposition';
-import type { RecordedGame, GameMode, GameStatus } from '@game-data/application';
+import type { RecordedGame, GameMode, GameReason, GameStatus } from '@game-data/application';
 import { Icon, inputClass, Field } from './ui-kit';
 import { gamePlayerLabel } from './gamePlayerLabel';
 
@@ -20,6 +20,13 @@ const STATUS_LABELS: Record<GameStatus, string> = {
   'in-progress': 'En cours',
   finished: 'Terminée',
   interrupted: 'Interrompue',
+};
+
+const REASON_LABELS: Record<NonNullable<GameReason>, string> = {
+  combat: 'Combat',
+  forfeit: 'Abandon',
+  disconnect: 'Défaite par déconnexion',
+  removed: 'Interruption',
 };
 
 const STATUS_COLORS: Record<GameStatus, string> = {
@@ -85,7 +92,7 @@ function GameDetail({ game, onClose }: { game: RecordedGame; onClose: () => void
             {game.reason && (
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Raison</p>
-                <p className="mt-1 text-xs capitalize text-slate-300">{game.reason}</p>
+                <p className="mt-1 text-xs text-slate-300">{REASON_LABELS[game.reason]}</p>
               </div>
             )}
             <div>
@@ -161,7 +168,10 @@ function GameRow({ game, isSelected, onToggle }: { game: RecordedGame; isSelecte
           </div>
         ))}
       </td>
-      <td className="px-4 py-3"><StatusBadge status={game.status} /></td>
+      <td className="px-4 py-3">
+        <StatusBadge status={game.status} />
+        {game.reason === 'disconnect' && <div className="mt-1 text-xs text-slate-400">{REASON_LABELS[game.reason]}</div>}
+      </td>
       <td className="px-4 py-3 text-xs text-slate-300 whitespace-nowrap">
         {game.result === null
           ? '—'

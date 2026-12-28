@@ -17,7 +17,7 @@ const recordedGameSchema = z.object({
   campaignId: z.string().optional(),
   mode: z.enum(['local', 'online', 'human-vs-bot', 'bot-vs-bot', 'tutorial', 'restored', 'unknown']),
   status: z.enum(['in-progress', 'finished', 'interrupted']),
-  reason: z.enum(['combat', 'forfeit', 'removed']).nullable(),
+  reason: z.enum(['combat', 'forfeit', 'disconnect', 'removed']).nullable(),
   startedAt: z.string(),
   updatedAt: z.string(),
   endedAt: z.string().nullable(),

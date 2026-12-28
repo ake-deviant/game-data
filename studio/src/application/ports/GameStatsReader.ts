@@ -8,7 +8,7 @@ export type GameMode =
   | 'unknown';
 
 export type GameStatus = 'in-progress' | 'finished' | 'interrupted';
-export type GameReason = 'combat' | 'forfeit' | 'removed' | null;
+export type GameReason = 'combat' | 'forfeit' | 'disconnect' | 'removed' | null;
 
 export interface RecordedParticipant {
   readonly playerId: string;
