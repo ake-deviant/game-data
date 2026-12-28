@@ -1,6 +1,6 @@
 import { PuzzleTranslations } from './translations/PuzzleTranslations';
 import { TranslationsView } from './translations/TranslationsView';
-import { useEffect, useState } from 'react';
+import { Activity, useEffect, useState } from 'react';
 import { createCommanderComposition } from '../composition/createCommanderComposition';
 import { updateCommanderComposition } from '../composition/updateCommanderComposition';
 import { createPawnComposition } from '../composition/createPawnComposition';
@@ -147,8 +147,8 @@ export function App() {
         {activeModule === 'grids' && <GridStudioView {...gridComposition} view={gridView} />}
         {activeModule === 'commanders' && (
           <>
-            {commanderView === 'create'  && <CommanderForm {...createComposition} />}
-            {commanderView === 'edit'    && <EditCommanderForm {...editComposition} />}
+            <Activity mode={commanderView === 'create' ? 'visible' : 'hidden'}><CommanderForm {...createComposition} /></Activity>
+            <Activity mode={commanderView === 'edit' ? 'visible' : 'hidden'}><EditCommanderForm {...editComposition} /></Activity>
             {commanderView === 'publish' && <PublishView />}
           </>
         )}

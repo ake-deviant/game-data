@@ -24,8 +24,8 @@ function LevelPill({ label, selected, onClick }: { label: string; selected: bool
       onClick={onClick}
       className={`rounded-lg border px-3 py-1.5 text-sm font-medium transition ${
         selected
-          ? 'border-amber-400/60 bg-amber-400/20 text-amber-200'
-          : 'border-white/[0.08] bg-slate-800/60 text-slate-400 hover:border-white/[0.14] hover:text-slate-200'
+          ? 'border-teal-600 bg-teal-50 text-teal-800'
+          : 'border-slate-200 bg-slate-100 text-slate-600 hover:border-teal-600 hover:text-slate-800'
       }`}
     >
       {label}
@@ -58,10 +58,10 @@ function SkillLevelPanel({ skill, initial, maximum, kind, onChange, onMaxChange 
   const hasParams = levels.some(l => Object.keys(l.implicitSkillParams ?? {}).length > 0);
 
   return (
-    <div className="mt-0.5 space-y-4 rounded-xl border border-white/[0.07] bg-slate-900/60 px-4 py-4">
+    <div className="mt-0.5 space-y-4 rounded-xl border border-slate-200 bg-white px-4 py-4">
       <div className="flex flex-wrap gap-x-8 gap-y-4">
         <fieldset className="flex flex-col gap-2">
-          <legend className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
+          <legend className="text-xs font-bold uppercase tracking-wide text-slate-600">
             Niveau initial
           </legend>
           <div className="flex gap-1.5">
@@ -77,7 +77,7 @@ function SkillLevelPanel({ skill, initial, maximum, kind, onChange, onMaxChange 
         </fieldset>
 
         <fieldset className="flex flex-col gap-2">
-          <legend className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
+          <legend className="text-xs font-bold uppercase tracking-wide text-slate-600">
             Niveau maximal
           </legend>
           <div className="flex gap-1.5">
@@ -97,10 +97,10 @@ function SkillLevelPanel({ skill, initial, maximum, kind, onChange, onMaxChange 
       </div>
 
       {kind === 'pawn' && visibleLevels.length > 0 && (
-        <div className="overflow-hidden rounded-lg border border-white/[0.06]">
+        <div className="overflow-hidden rounded-lg border border-slate-200">
           <table className="w-full text-xs">
             <thead>
-              <tr className="border-b border-white/[0.06] text-[10px] uppercase tracking-[0.12em] text-slate-500">
+              <tr className="border-b border-slate-200 text-xs uppercase tracking-[0.12em] text-slate-600">
                 <th className="px-3 py-2 text-left font-semibold">Niv</th>
                 {hasCosts && (
                   <>
@@ -115,7 +115,7 @@ function SkillLevelPanel({ skill, initial, maximum, kind, onChange, onMaxChange 
               {visibleLevels.map((lvl, i) => (
                 <tr
                   key={lvl.level}
-                  className={`${i % 2 === 0 ? 'bg-slate-950/40' : ''} ${lvl.level <= initial ? 'text-slate-300' : 'text-slate-500'}`}
+                  className={`${i % 2 === 0 ? 'bg-slate-50' : ''} ${lvl.level <= initial ? 'text-slate-800' : 'text-slate-600'}`}
                 >
                   <td className="px-3 py-2 font-mono font-semibold">{lvl.level}</td>
                   {hasCosts && (
@@ -125,7 +125,7 @@ function SkillLevelPanel({ skill, initial, maximum, kind, onChange, onMaxChange 
                     </>
                   )}
                   {hasParams && (
-                    <td className="px-3 py-2 text-slate-400">
+                    <td className="px-3 py-2 text-slate-600">
                       {Object.entries(lvl.implicitSkillParams ?? {}).map(([k, v]) => `${k} = ${v}`).join(' · ')}
                     </td>
                   )}

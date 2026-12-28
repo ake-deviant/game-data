@@ -37,20 +37,10 @@ export function EditCommanderForm({ controller, presenter }: Props) {
 
   return (
     <div className="space-y-5">
-      <div className="overflow-hidden rounded-2xl border border-white/[0.07] bg-slate-900/65 shadow-2xl shadow-black/10">
-        <div className="flex items-start gap-4 border-b border-white/[0.06] px-6 py-5">
-          <div className="grid size-10 shrink-0 place-items-center rounded-xl border border-amber-300/15 bg-amber-400/10 text-amber-300">
-            <Icon name="identity" />
-          </div>
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-amber-400/70">Sélection</p>
-            <h2 className="mt-0.5 text-lg font-semibold tracking-tight text-white">Modifier un commandant</h2>
-            <p className="mt-1 text-sm leading-6 text-slate-400">Choisissez un commandant existant pour éditer sa configuration.</p>
-          </div>
-        </div>
-        <div className="flex items-end gap-3 p-6 [&>label]:flex-1">
+      <div className="surface">
+        <div className="flex items-end gap-3 p-4 [&>label]:flex-1">
           {commanders.length === 0 ? (
-            <p className="text-sm text-slate-500">Aucun commandant dans le catalogue.</p>
+            <p className="text-sm text-slate-600">Aucun commandant dans le catalogue.</p>
           ) : (
             <Field label="Commandant à modifier">
               <select className={inputClass} value={selectedId} onChange={(e) => selectCommander(e.target.value)}>
@@ -63,6 +53,13 @@ export function EditCommanderForm({ controller, presenter }: Props) {
         </div>
       </div>
 
+      {!form && commanders.length > 0 && <div className="commander-list">
+        {commanders.map(c => <button className="surface" key={c.id} type="button" onClick={() => selectCommander(c.id)}>
+          <Icon name="crown" />
+          <span><b>{c.name}</b><br/><span className="subtle">{c.id}</span></span>
+          <Icon name="arrow" className="size-4 ml-auto" />
+        </button>)}
+      </div>}
       {form && (
         <form onSubmit={submit}>
           <CommanderFormBody
@@ -72,17 +69,17 @@ export function EditCommanderForm({ controller, presenter }: Props) {
             wallVisualSets={wallVisualSets}
             mode="edit"
             footer={
-              <div className="flex items-center justify-between rounded-2xl border border-amber-400/15 bg-gradient-to-r from-amber-400/[0.07] to-transparent p-5">
+              <div className="editor-save surface">
                 <div>
-                  <p className="text-sm font-semibold text-slate-200">Mettre à jour ce commandant ?</p>
+                  <p className="text-sm font-semibold text-slate-800">Catalogue interne · {form.name}</p>
                   {viewModel.message && (
-                    <p className={`mt-1 text-xs ${viewModel.status === 'error' ? 'text-rose-400' : 'text-emerald-400'}`}>
+                    <p role="status" className={`mt-1 text-sm ${viewModel.status === 'error' ? 'text-rose-800' : 'text-emerald-800'}`}>
                       {viewModel.message}
                     </p>
                   )}
                 </div>
                 <button
-                  className="flex items-center gap-2 rounded-xl bg-amber-400 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-amber-500/15 transition hover:bg-amber-300 active:translate-y-px disabled:opacity-50"
+                  className="action"
                   disabled={viewModel.status === 'saving'}
                   type="submit"
                 >

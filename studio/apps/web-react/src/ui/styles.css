@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./statistics.css";
+@import "./editors.css";
 
 :root {
   font-family: "Segoe UI", system-ui, sans-serif;
