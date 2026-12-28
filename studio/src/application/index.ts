@@ -102,6 +102,8 @@ export { CompareBots } from './use-cases/CompareBots.ts';
 export type * from './ports/SimulationGateway.ts';
 export type * from './ports/AnalyticsReader.ts';
 export { ReadAnalytics } from './use-cases/ReadAnalytics.ts';
+export { ReadDuel, type DuelReport } from './use-cases/ReadDuel.ts';
+export type { DuelMetric } from '@game-data/domain';
 export { ManageSimulations, simulationLimits } from './use-cases/ManageSimulations.ts';
 export type {
   TtsRequest,

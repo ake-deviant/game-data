@@ -3,6 +3,19 @@ import { z } from 'zod';
 const utc = z.iso.datetime().regex(/T\d\d:\d\d:\d\d(?:\.\d{3})?Z$/);
 const identifier = z.string().regex(/^[A-Za-z0-9._-]{1,128}$/);
 const count = z.int().nonnegative();
+export const gameId = identifier.refine(id => id !== '.' && id !== '..');
+const stat = count.nullable();
+const seat = z.strictObject({
+  seat: z.literal([0, 1]), healthBefore: stat, healthAfter: stat, healthLost: stat, backlineDamage: stat,
+  pawnPlacements: stat, commanderPlacements: stat, officerPlacements: stat, removals: stat, recruited: stat,
+  skillActivations: stat, pawnSkillActivations: stat, skillTriggers: stat, matches: stat, maxCascadeDepth: stat,
+  bonusMoves: stat, spGained: stat, spSpent: stat, ipGained: stat, ipSpent: stat,
+});
+export const duel = z.strictObject({
+  gameId, campaignId: identifier, turnCount: count.min(1).max(100),
+  quality: z.strictObject({ complete: z.boolean(), observedTurns: count, sequenceGaps: count, unreconciled: count }),
+  turns: z.array(z.strictObject({ turnNumber: count.min(1).max(100), seats: z.tuple([seat, seat]) })).min(1).max(100),
+});
 const period = z.strictObject({ fromInclusive: utc, toExclusive: utc });
 const version = z.strictObject({ rulesetVersion: identifier, catalogVersion: identifier });
 const windowAllowed = ({ fromInclusive, toExclusive }: z.infer<typeof period>) => {

@@ -26,7 +26,8 @@ describe('Retrouver un duel de bots', () => {
   it('retrouve la dernière partie sans options de simulation et dédoublonne les campagnes entre pages', async () => {
     const { fetch, historyController, statsController, statsPresenter } = setup();
     fetch.mockResolvedValueOnce(page([game, { ...game, campaignId: undefined }], 1, 2))
-      .mockResolvedValueOnce(page([game, { ...game, campaignId: 'old' }], 2, 2)).mockResolvedValueOnce(reply(game));
+      .mockResolvedValueOnce(page([game, { ...game, campaignId: 'old' }], 2, 2)).mockResolvedValueOnce(reply(game))
+      .mockResolvedValueOnce(Response.json({ success: false, error: { code: 'DUEL_UNAVAILABLE' } }, { status: 404 }));
     await historyController.load();
     await historyController.load(historyController.getViewModel().nextPage);
     const { latest, campaigns } = historyController.getViewModel();
@@ -36,6 +37,7 @@ describe('Retrouver un duel de bots', () => {
     for (const text of ['Victoire de A · bot-a', 'bot-b', 'Safari', '19 tour', '1 min 03 s', '87']) expect(markup).toContain(text);
     expect(fetch.mock.calls.map(([url]) => url)).toEqual([
       '/api/game-stats?mode=bot-vs-bot&page=1&pageSize=100', '/api/game-stats?mode=bot-vs-bot&page=2&pageSize=100', '/api/game-stats/bot-1',
+      '/api/analytics/v1/duels/bot-1',
     ]);
     expect(fetch.mock.calls.every(([, options]) => (options?.method ?? 'GET') === 'GET')).toBe(true);
   });

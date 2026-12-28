@@ -1,4 +1,4 @@
-import type { ListRecordedGames, GetRecordedGame, GameStatsFilters } from '@game-data/application';
+import type { ListRecordedGames, GetRecordedGame, GameStatsFilters, ReadDuel } from '@game-data/application';
 import type { GameStatsPresenter } from '../presenters/GameStatsPresenter.ts';
 import type { GameStatsPagination } from '../models/GameStatsViewModel.ts';
 
@@ -10,6 +10,7 @@ export class GameStatsController {
     private readonly listGames: Pick<ListRecordedGames, 'execute'>,
     private readonly getGame: Pick<GetRecordedGame, 'execute'>,
     private readonly presenter: GameStatsPresenter,
+    private readonly duel: ReadDuel,
   ) {}
 
   public async load(filters: GameStatsFilters = { page: 1, pageSize: 50 }): Promise<void> {
@@ -41,6 +42,13 @@ export class GameStatsController {
       if (version !== this.detailVersion) return;
       if (game.gameId !== gameId) throw new Error();
       this.presenter.detailLoaded(game);
+      try {
+        const report = await this.duel.execute(game);
+        if (version === this.detailVersion) this.presenter.reportLoaded(report);
+      } catch (error) {
+        if (version === this.detailVersion) this.presenter.reportLoaded({ kind: 'missing',
+          reason: error instanceof Error ? error.message : 'Analyse individuelle indisponible.' });
+      }
     } catch {
       if (version === this.detailVersion) {
         this.presenter.detailError('Bilan indisponible. Si la partie vient de finir, actualisez l’historique dans quelques instants.');

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
-import type { GameReason, RecordedGame } from '@game-data/application';
+import type { DuelReport, GameReason, RecordedGame } from '@game-data/application';
 import type { gameStatsComposition } from '../composition/gameStatsComposition';
 import { gamePlayerLabel } from './gamePlayerLabel';
+import { DuelPerformance } from './DuelPerformance';
 import { Icon } from './ui-kit';
 
 type Props = Pick<ReturnType<typeof gameStatsComposition>, 'statsPresenter' | 'statsController'> & {
@@ -36,32 +37,31 @@ export function gameOutcome(game: RecordedGame) {
   return winner ? 'Victoire de ' + gamePlayerLabel(game, winner) : 'Résultat indisponible';
 }
 
-export function GameReport({ game, onCampaign }: { game: RecordedGame; onCampaign: Props['onCampaign'] }) {
+export function GameReport({ game, report, onCampaign }: { game: RecordedGame; report?: DuelReport; onCampaign: Props['onCampaign'] }) {
   const { campaignId } = game;
   return <div className="space-y-5">
     <div>
       <h3 className="text-2xl font-semibold text-white">{gameOutcome(game)}</h3>
-      <p className="mt-1 text-slate-400">{formatDate(game.startedAt)}{game.reason && ' · ' + reasons[game.reason]}</p>
+      <p className="mt-1 text-slate-400">{game.turnCount} tour{game.turnCount !== 1 && 's'} · {formatDuration(game.durationMinutes)} · {formatDate(game.startedAt)}{game.reason && ' · ' + reasons[game.reason]}</p>
     </div>
     <div className="grid gap-3 sm:grid-cols-2">
       {game.players.map((player, index) => {
         const winner = game.result?.outcome === 'win' && game.result.winnerId === player.playerId;
         return <div key={player.playerId} className={'rounded-xl border p-4 ' + (winner
           ? 'border-amber-400/40 bg-amber-400/10' : 'border-slate-700 bg-slate-950/60')}>
-          <div className="flex items-center justify-between text-xs text-slate-400">
-            Siège {index + 1}
-            {winner && <span className="flex items-center gap-1 font-bold text-amber-300"><Icon name="crown" className="size-4" />Vainqueur</span>}
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <p className="text-xs text-slate-400">Siège {index + 1} · {player.commanderName ?? player.commanderId}</p>
+              <p className="mt-1 flex items-center gap-1 break-words text-base font-semibold" style={{ color: index ? '#fda4af' : '#7dd3fc' }}>
+                {winner && <Icon name="crown" className="size-4 text-amber-300" />}{gamePlayerLabel(game, player)}
+              </p>
+            </div>
+            <p className="text-2xl font-semibold tabular-nums">{player.healthPoints} <span className="text-sm">PV</span></p>
           </div>
-          <p className="mt-3 break-words text-base font-semibold">{gamePlayerLabel(game, player)}</p>
-          <p className="text-slate-300">{player.commanderName ?? player.commanderId}</p>
-          <p className="mt-4 text-3xl font-semibold tabular-nums">{player.healthPoints} <span className="text-sm">PV</span></p>
         </div>;
       })}
     </div>
-    <div className="flex gap-6 border-y border-white/10 py-4 text-base font-semibold">
-      <span>{game.turnCount} tour{game.turnCount !== 1 && 's'}</span>
-      <span>{formatDuration(game.durationMinutes)}</span>
-    </div>
+    <DuelPerformance game={game} report={report} />
     <details className="break-all text-xs text-slate-400">
       <summary className="cursor-pointer">Détails techniques</summary>
       {game.endedAt && <p>Fin le {formatDate(game.endedAt)}</p>}
@@ -75,17 +75,17 @@ export function GameReport({ game, onCampaign }: { game: RecordedGame; onCampaig
 }
 
 export function GameReportDialog({ statsController, statsPresenter, onCampaign }: Props) {
-  const { detailStatus, detailError, selectedGame } = useSyncExternalStore(statsPresenter.subscribe, statsPresenter.getViewModel);
+  const { detailStatus, detailError, selectedGame, report } = useSyncExternalStore(statsPresenter.subscribe, statsPresenter.getViewModel);
   const dialog = useRef<HTMLDialogElement>(null);
   const open = detailStatus !== 'idle';
   useEffect(() => {
-    if (open) dialog.current?.showModal();
+    if (open) { dialog.current?.showModal(); dialog.current?.scrollTo(0, 0); }
     else dialog.current?.close();
   }, [open]);
   const close = () => statsController.clearDetail();
   return <dialog ref={dialog} onCancel={close} aria-labelledby="game-report-title"
-    className="m-auto w-[min(94vw,40rem)] space-y-5 rounded-2xl border border-white/15 bg-slate-900 p-6 text-sm text-slate-100 shadow-2xl backdrop:bg-black/70">
-    <header className="flex items-center justify-between">
+    className="m-auto w-[min(96vw,72rem)] max-h-[94vh] rounded-2xl border border-white/15 bg-slate-900 px-5 pb-5 text-sm text-slate-100 shadow-2xl backdrop:bg-black/70">
+    <header className="sticky top-0 z-10 flex items-center justify-between bg-slate-900 py-3">
       <h2 id="game-report-title" className="text-xs font-bold uppercase tracking-widest text-amber-300">Bilan de la partie</h2>
       <button type="button" className="flex items-center gap-1 rounded-lg px-2 py-1 text-slate-300 hover:bg-slate-800" onClick={close}>
         Fermer <Icon name="close" className="size-4" />
@@ -93,6 +93,6 @@ export function GameReportDialog({ statsController, statsPresenter, onCampaign }
     </header>
     {detailStatus === 'loading' && <p role="status">Chargement du bilan…</p>}
     {detailStatus === 'error' && <p role="alert">{detailError}</p>}
-    {selectedGame && <GameReport game={selectedGame} onCampaign={id => { close(); onCampaign(id); }} />}
+    {selectedGame && <GameReport game={selectedGame} report={report} onCampaign={id => { close(); onCampaign(id); }} />}
   </dialog>;
 }

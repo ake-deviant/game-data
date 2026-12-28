@@ -1,4 +1,4 @@
-import { ListRecordedGames, GetRecordedGame, CompareBots, ManageSimulations, ReadAnalytics } from '@game-data/application';
+import { ListRecordedGames, GetRecordedGame, CompareBots, ManageSimulations, ReadAnalytics, ReadDuel } from '@game-data/application';
 import { AnalyticsController, CampaignHistoryController, GameStatsController, GameStatsPresenter, BotComparisonController, BotComparisonPresenter, SimulationController, SimulationPresenter } from '@game-data/presentation';
 import { HttpAnalyticsReader } from '../adapters/HttpAnalyticsReader';
 import { HttpGameStatsReader } from '../adapters/HttpGameStatsReader';
@@ -11,7 +11,9 @@ export function gameStatsComposition() {
   const compareBots = new CompareBots(reader);
 
   const statsPresenter = new GameStatsPresenter();
-  const statsController = new GameStatsController(listGames, getGame, statsPresenter);
+  const analyticsReader = new HttpAnalyticsReader();
+  const analytics = new ReadAnalytics(analyticsReader);
+  const statsController = new GameStatsController(listGames, getGame, statsPresenter, new ReadDuel(analyticsReader, reader, analytics));
 
   const comparisonPresenter = new BotComparisonPresenter();
   const comparisonController = new BotComparisonController(compareBots, listGames, comparisonPresenter);
@@ -20,6 +22,6 @@ export function gameStatsComposition() {
   const simulationController = new SimulationController(new ManageSimulations(new HttpSimulationGateway()), simulationPresenter);
 
   const historyController = new CampaignHistoryController(listGames);
-  const analyticsController = new AnalyticsController(new ReadAnalytics(new HttpAnalyticsReader()), historyController);
+  const analyticsController = new AnalyticsController(analytics, historyController);
   return { statsController, statsPresenter, comparisonController, comparisonPresenter, simulationController, simulationPresenter, analyticsController, historyController };
 }

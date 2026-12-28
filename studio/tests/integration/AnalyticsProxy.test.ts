@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { relayAnalytics } from '../../apps/web-react/vite/analyticsProxy.ts';
+import fixture from '../fixtures/analytics/duel.v1.exemple.json';
 
 const query = 'fromInclusive=2026-12-01T00:00:00Z&toExclusive=2026-12-08T00:00:00Z';
 const url = '/api/analytics/v1/versions?' + query;
@@ -17,6 +18,28 @@ async function relay(options: Record<string, unknown> = {}, server = target) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('Proxy analytique de développement', () => {
+  it('limite les duels au GET local sans paramètres et distingue un ancien serveur du journal absent', async () => {
+    const fetch = vi.fn();
+    vi.stubGlobal('fetch', fetch);
+    const prefix = '/api/analytics/v1/duels/';
+    const url = prefix + fixture.data.gameId;
+    for (const id of ['', '.', '..', 'a?foo=bar', 'a?', 'a/b', 'a'.repeat(129)]) {
+      expect((await relay({ url: prefix + id })).status).toBe(403);
+    }
+    expect((await relay({ url, method: 'POST' })).status).toBe(403);
+    expect(fetch).not.toHaveBeenCalled();
+    fetch.mockResolvedValueOnce(Response.json(fixture))
+      .mockResolvedValueOnce(Response.json({ success: true, data: { ...fixture.data, private: true } }))
+      .mockResolvedValueOnce(new Response('route absente', { status: 404, headers: { 'content-type': 'text/html' } }))
+      .mockResolvedValueOnce(Response.json({ success: false, error: { code: 'DUEL_UNAVAILABLE' } }, { status: 404 }));
+    expect((await relay({ url })).body).toEqual(fixture);
+    expect(fetch.mock.calls[0][0]).toBe(target + url);
+    expect((await relay({ url })).status).toBe(502);
+    for (const code of ['DUEL_UNSUPPORTED', 'DUEL_UNAVAILABLE']) {
+      expect(await relay({ url })).toMatchObject({ status: 404, body: { error: { code } } });
+    }
+  });
+
   it('reconstruit la requête sans transmettre les identifiants du navigateur ni suivre une redirection', async () => {
     const fetch = vi.fn().mockResolvedValue(Response.json({ success: true, data: { ...data, internal: 'private' } }));
     vi.stubGlobal('fetch', fetch);

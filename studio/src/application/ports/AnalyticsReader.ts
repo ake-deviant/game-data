@@ -1,4 +1,4 @@
-import type { Confrontation, GameInsights } from '@game-data/domain';
+import type { Confrontation, DuelTurns, GameInsights } from '@game-data/domain';
 
 export interface AnalyticsPeriod {
   readonly fromInclusive: string;
@@ -83,6 +83,7 @@ export interface ConfrontationAnalysis {
 }
 
 export interface AnalyticsReader {
+  duel(gameId: string): Promise<DuelTurns | 'unavailable' | 'unsupported'>;
   versions(scope: AnalyticsScope): Promise<AnalyticsVersions>;
   confrontations(selection: AnalyticsSelection): Promise<ConfrontationAnalysis>;
   insights(selection: AnalyticsScope & AnalyticsVersion): Promise<InsightsReport>;
