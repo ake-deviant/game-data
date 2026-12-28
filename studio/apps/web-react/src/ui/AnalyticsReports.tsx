@@ -147,17 +147,20 @@ export function InsightsView({ data, section }: { data: InsightAnalysis; section
     {section === 'pace' && <Pace data={data} />}
     {section === 'balance' && <Balance data={data} />}
     {section === 'quality' && <Quality data={data} />}
-    {section === 'bots' && report.bots && !report.bots.pairedGames && <p className={card}>
-      Aucun aller-retour à comparer. Il faut deux manches avec inversion des sièges pour former une paire.
-      Le bouton « Voir le duel » donne le résultat individuel.
-    </p>}
-    {section === 'bots' && report.bots && report.bots.pairedGames > 0 && pairs && <Rows title="Résultats des paires avec inversion des sièges"
-      columns={['Bot A', 'Bot B', 'Paires', ...outcomeColumns]} items={pairs}
-      cells={row => [botLabel(row.botA), botLabel(row.botB), row.pairs, ...outcome(row)]}>
-      <p>Manches appariées · {report.bots.pairedGames} sur {report.completedGames} · Hors paires · {report.bots.unpairedGames}</p>
-      <p>Chaque paire regroupe deux manches. A et B désignent les bots malgré le changement de siège.
-        Le taux décisif exclut les nuls. Le taux global les inclut.</p>
-    </Rows>}
+    {section === 'bots' && report.bots && (report.bots.pairedGames > 0
+      ? (pairs && <Rows title="Résultats des paires avec inversion des sièges"
+          columns={['Bot A', 'Bot B', 'Paires', ...outcomeColumns]} items={pairs}
+          cells={row => [botLabel(row.botA), botLabel(row.botB), row.pairs, ...outcome(row)]}>
+          <p>Manches appariées · {report.bots.pairedGames} sur {report.completedGames} · Hors paires · {report.bots.unpairedGames}</p>
+          <p>Chaque paire regroupe deux manches. A et B désignent les bots malgré le changement de siège.
+            Le taux décisif exclut les nuls. Le taux global les inclut.</p>
+        </Rows>)
+      : <Rows title="Résultats des duels individuels"
+          columns={['Commandant A', 'Commandant B', 'Combats', ...outcomeColumns]} items={data.matchups}
+          cells={row => [row.commanderA, row.commanderB, row.completedGames, ...outcome(row)]}>
+          <p>{report.bots.unpairedGames} duel{report.bots.unpairedGames !== 1 ? 's' : ''} · {report.completedGames} combat{report.completedGames !== 1 ? 's' : ''} au total</p>
+        </Rows>
+    )}
   </>;
 }
 

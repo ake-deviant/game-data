@@ -53,7 +53,8 @@ describe('Retrouver un duel de bots', () => {
     await controller.openCampaign('demo-sim');
     expect(controller.getViewModel()).toMatchObject({ status: 'ready', period, selected: 0 });
     const markup = renderToStaticMarkup(createElement(AnalyticsView, { controller, onGame: vi.fn(), onGames: vi.fn() }));
-    expect(markup).toContain('Aucun aller-retour');
+    expect(markup).toContain('Résultats des duels individuels');
+    expect(markup).not.toContain('Aucun aller-retour');
     expect(markup).toContain('Voir le duel');
     expect(markup).not.toContain('<input');
     for (const [url, options] of fetch.mock.calls) {
