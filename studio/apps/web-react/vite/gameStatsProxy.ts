@@ -9,7 +9,7 @@ export function gameStatsProxy(target: string, token?: string): ProxyOptions {
       // Do not forward credentials supplied by the browser through the general stats proxy.
       delete headers['x-whl-studio'];
       delete headers['x-whl-simulation-token'];
-      if (!url?.startsWith('/api/game-stats/simulations')) return;
+      if (!url?.startsWith('/api/game-stats/simulations')) return method === 'GET' ? undefined : false;
       const { host, origin } = headers;
       if (!host || !/^(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/.test(host)) return false;
       if ((origin || method === 'POST') && origin !== `http://${host}`) return false;

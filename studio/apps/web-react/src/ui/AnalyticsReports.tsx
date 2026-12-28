@@ -117,12 +117,16 @@ export function InsightsView({ data, section }: { data: InsightAnalysis; section
   const { report, pairs } = data;
   return <>
     <ReportHeader report={report}>
-      {report.completedGames} combats vérifiés · {report.campaignId ? 'Campagne ' + report.campaignId : 'Duels humains hors miroirs'}
+      {report.completedGames} {report.completedGames === 1 ? 'combat vérifié' : 'combats vérifiés'} · {report.campaignId ? 'Campagne de bots' : 'Duels humains hors miroirs'}
     </ReportHeader>
     {section === 'pace' && <Pace data={data} />}
     {section === 'balance' && <Balance data={data} />}
     {section === 'quality' && <Quality data={data} />}
-    {section === 'bots' && report.bots && pairs && <Rows title="Résultats des paires avec inversion des sièges"
+    {section === 'bots' && report.bots && !report.bots.pairedGames && <p className={card}>
+      Aucun aller-retour à comparer. Il faut deux manches avec inversion des sièges pour former une paire.
+      Le bouton « Voir le bilan » donne le résultat individuel.
+    </p>}
+    {section === 'bots' && report.bots && report.bots.pairedGames > 0 && pairs && <Rows title="Résultats des paires avec inversion des sièges"
       columns={['Bot A', 'Bot B', 'Paires', ...outcomeColumns]} items={pairs}
       cells={row => [row.botA, row.botB, row.pairs, ...outcome(row)]}>
       <p>Manches appariées · {report.bots.pairedGames} sur {report.completedGames} · Hors paires · {report.bots.unpairedGames}</p>

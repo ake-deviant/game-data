@@ -1,6 +1,6 @@
 import { PuzzleTranslations } from './translations/PuzzleTranslations';
 import { TranslationsView } from './translations/TranslationsView';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createCommanderComposition } from '../composition/createCommanderComposition';
 import { updateCommanderComposition } from '../composition/updateCommanderComposition';
 import { createPawnComposition } from '../composition/createPawnComposition';
@@ -12,6 +12,7 @@ import { EditCommanderForm } from './EditCommanderForm';
 import { PublishView } from './PublishView';
 import { SkillCatalogView } from './SkillCatalogView';
 import { GridStudioView } from './GridStudioView';
+import { GameReportDialog } from './GameReport';
 import { GameStatsView } from './GameStatsView';
 import { AnalyticsView } from './AnalyticsView';
 import { BotComparisonView } from './BotComparisonView';
@@ -82,6 +83,21 @@ export function App() {
   const [gridView, setGridView]   = useState<GridView>('new');
   const [statsView, setStatsView] = useState<StatsView>('games');
   const [audioView, setAudioView] = useState<AudioSubView>('generate');
+
+  useEffect(() => {
+    if (activeModule === 'stats') void statsComposition.historyController.load();
+  }, [activeModule, statsComposition]);
+  const openCampaign = (id: string) => {
+    void statsComposition.analyticsController.openCampaign(id);
+    setStatsView('analytics');
+    window.scrollTo(0, 0);
+  };
+  const openGames = (campaignId: string) => {
+    void statsComposition.statsController.load({ campaignId, page: 1, pageSize: 50 });
+    setStatsView('games');
+    window.scrollTo(0, 0);
+  };
+  const openGame = (id: string) => void statsComposition.statsController.select(id);
 
   const hasSubNav = activeModule === 'commanders' || activeModule === 'grids' || activeModule === 'stats' || activeModule === 'audio';
   const isWide = activeModule === 'translations' || activeModule === 'grids' || activeModule === 'stats' || activeModule === 'pawns' || activeModule === 'skills';
@@ -217,10 +233,12 @@ export function App() {
         )}
         {activeModule === 'stats' && (
           <>
-            {statsView === 'games'   && <GameStatsView statsController={statsComposition.statsController} statsPresenter={statsComposition.statsPresenter} />}
-            {statsView === 'analytics' && <AnalyticsView controller={statsComposition.analyticsController} />}
-            {statsView === 'compare' && <BotComparisonView comparisonController={statsComposition.comparisonController} comparisonPresenter={statsComposition.comparisonPresenter} />}
-            {statsView === 'simulations' && <SimulationView {...statsComposition} onNavigate={setStatsView} />}
+            <GameReportDialog {...statsComposition} onCampaign={openCampaign} />
+            {statsView === 'games' && <GameStatsView {...statsComposition} onCampaign={openCampaign} />}
+            {statsView === 'analytics' && <AnalyticsView controller={statsComposition.analyticsController} onGame={openGame} onGames={openGames} />}
+            {statsView === 'compare' && <BotComparisonView {...statsComposition} onGame={openGame} />}
+            {statsView === 'simulations' && <SimulationView {...statsComposition} onCampaign={openCampaign} onGames={openGames}
+              onCompare={() => setStatsView('compare')} />}
           </>
         )}
         {activeModule === 'audio' && (

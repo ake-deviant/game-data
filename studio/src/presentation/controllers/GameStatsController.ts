@@ -39,10 +39,11 @@ export class GameStatsController {
     try {
       const game = await this.getGame.execute(gameId);
       if (version !== this.detailVersion) return;
+      if (game.gameId !== gameId) throw new Error();
       this.presenter.detailLoaded(game);
     } catch {
       if (version === this.detailVersion) {
-        this.presenter.detailError('Impossible de charger le détail de cette partie.');
+        this.presenter.detailError('Bilan indisponible. Si la partie vient de finir, actualisez l’historique dans quelques instants.');
       }
     }
   }

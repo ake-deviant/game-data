@@ -29,16 +29,18 @@ Ouvrir **Statistiques → Simulations** dans le Studio local. Les choix provienn
 1. Choisir le bot et le commandant de chaque participant. Le Studio propose V4 et V5 avec Safari si le serveur les fournit. Les deux côtés peuvent être identiques.
 2. Régler le nombre total de parties (1 à 100), la grille, la graine et le temps de calcul commun (100 à 10 000 ms par bot et par tour). Avec inversion, un nombre pair donne une revanche à chaque partie.
 3. Vérifier la disponibilité de MongoDB avant de cliquer sur **Démarrer la campagne**. Le serveur exécute les parties sans Unity. Revenir dans **Simulations** pour suivre la campagne ou en demander l’arrêt.
-4. Utiliser **Voir les parties** ou **Comparer cette campagne** pour retrouver son historique par identifiant. Le bilan en direct compte les interruptions à part.
+4. Cliquer sur **Voir le bilan** en haut de **Simulations** pour ouvrir la dernière partie. Pour une série, **Voir les parties** donne accès à chaque bilan. **Comparer cette campagne** regroupe les résultats des deux participants, avec les interruptions à part.
+
+Après réouverture, **Statistiques → Parties → Dernière partie de bots** retrouve le dernier duel enregistré même si le serveur ne connaît plus la simulation en mémoire. Le filtre **Campagne de bots** utilise la date locale et les adversaires. **Charger les campagnes plus anciennes** parcourt l’historique par lots de 100 parties.
 
 Dans **Comparaison IA**, renseigner les identifiants des deux commandants pour comparer des armées précises (par exemple `Safari`, `Erwan` ou `12` pour Aegis). Avec deux bots différents, vider les deux champs permet de regrouper toutes les armées. Pour deux couples bot-commandant identiques, la comparaison distingue A et B dans une campagne et les sièges J1 et J2 sans filtre de campagne.
 
 ## Consulter les bilans analytiques
 
-Dans **Statistiques → Bilans analytiques**, choisir une source et une période UTC (début inclus, fin exclue, 31 jours maximum). Pour les parties, la date de fin détermine la période. Cliquer sur **Rechercher les versions**, puis sélectionner les versions des règles et du catalogue réellement chargées par le serveur. La sélection reste indépendante du catalogue de travail du Studio.
+Dans **Statistiques → Bilans analytiques**, choisir une source. Les campagnes se chargent automatiquement. Pour les autres sources, choisir une période UTC (début inclus, fin exclue, 31 jours maximum). Pour les duels humains, cliquer sur **Rechercher les versions**, puis sélectionner les versions des règles et du catalogue réellement chargées par le serveur. La sélection reste indépendante du catalogue de travail du Studio.
 
 - **Duels humains en ligne** ouvre les confrontations. Les mesures de rythme, d’équilibrage et de qualité portent sur les combats vérifiés hors miroirs.
-- **Campagne de bots** exige l’identifiant exact de simulation avant la recherche des versions. La vue **Bots** compare les résultats par paire de manches avec inversion des sièges. Les identités A et B restent fixes. Les manches isolées restent à part. Les autres vues de cette campagne incluent les combats entre commandants identiques.
+- **Campagne de bots** présente les séries par date et adversaires. La sélection déduit la période des fins de parties et charge la première version disponible. Si plusieurs versions existent, elles se consultent séparément. La vue **Bots** compare les manches avec inversion des sièges. Une partie isolée reste accessible via **Voir le bilan**. Les autres vues incluent les combats entre commandants identiques.
 - **Parcours client** utilise la date de réception des observations. Cliquer sur **Charger les parcours** puis filtrer les lignes par catégorie. Les totaux restent ceux de la période. Un envoi différé peut changer de période. Une tentative peut apparaître à plusieurs étapes et reste incomplète si son début ou sa fin manque. Les erreurs et les observations de disponibilité ne constituent pas des parcours. Les chiffres décrivent uniquement les messages reçus.
 
 ### Confrontations

@@ -1,4 +1,5 @@
-import type { AnalyticsPeriod, AnalyticsVersions, JourneyReport, ReadAnalytics } from '@game-data/application';
+import type { AnalyticsPeriod, AnalyticsVersions, JourneyReport, ReadAnalytics, RecordedGame } from '@game-data/application';
+import type { CampaignHistoryController } from './CampaignHistoryController.ts';
 
 export type DuelAnalysis = Awaited<ReturnType<ReadAnalytics['confrontations']>>;
 export type InsightAnalysis = Awaited<ReturnType<ReadAnalytics['insights']>>;
@@ -9,6 +10,7 @@ interface Filters {
   source: 'human' | 'simulation' | 'client';
   section: AnalyticsSection;
   campaignId: string;
+  games?: readonly RecordedGame[];
 }
 
 interface AnalyticsViewModel extends Filters {
@@ -35,10 +37,8 @@ export class AnalyticsController {
   private model: AnalyticsViewModel = {
     period: lastSevenDays(Date.now()), status: 'idle', source: 'human', section: 'confrontations', campaignId: '',
   };
-  private readonly analytics: ReadAnalytics;
-  public constructor(analytics: ReadAnalytics) {
-    this.analytics = analytics;
-  }
+  private manualPeriod = this.model.period;
+  public constructor(private readonly analytics: ReadAnalytics, public readonly history: CampaignHistoryController) {}
 
   public getViewModel = () => this.model;
   public subscribe = (listener: () => void) => {
@@ -52,8 +52,8 @@ export class AnalyticsController {
   }
 
   private filters(): Filters {
-    const { period, source, section, campaignId } = this.model;
-    return { period, source, section, campaignId };
+    const { period, source, section, campaignId, games } = this.model;
+    return { period, source, section, campaignId, games };
   }
 
   private reset(changes: Partial<Filters>) {
@@ -62,15 +62,49 @@ export class AnalyticsController {
   }
 
   public changePeriod(period: AnalyticsPeriod) {
+    if (this.model.source !== 'simulation') this.manualPeriod = period;
     this.reset({ period });
   }
 
   public changeSource(source: Filters['source']) {
-    if (source !== this.model.source) this.reset({ source, section: source === 'simulation' ? 'bots' : 'confrontations', campaignId: '' });
+    if (source !== this.model.source) this.reset({ source, section: source === 'simulation' ? 'bots' : 'confrontations',
+      period: this.manualPeriod, campaignId: '', games: undefined });
   }
 
   public changeCampaign(campaignId: string) {
-    if (this.model.source === 'simulation') this.reset({ campaignId });
+    if (this.model.source === 'simulation') this.reset({ campaignId, games: undefined });
+  }
+
+  public async openCampaign(campaignId: string) {
+    if (!campaignId) return;
+    const request = ++this.generation;
+    const base: Filters = { source: 'simulation', section: 'bots', campaignId, period: this.manualPeriod };
+    this.present({ ...base, status: 'loading' });
+    try {
+      const games = await this.history.campaign(campaignId);
+      if (request !== this.generation) return;
+      const ends = games.flatMap(game => game.endedAt ? [Date.parse(game.endedAt)] : []);
+      if (!ends.length || !ends.every(Number.isFinite)) {
+        this.present({ ...base, games, status: 'ready' });
+        return;
+      }
+      const day = 86400000;
+      const start = Math.floor(Math.min(...ends) / day) * day;
+      const end = (Math.floor(Math.max(...ends) / day) + 1) * day;
+      if (end - start > 31 * day) {
+        this.present({ ...base, games, status: 'error', error: 'Cette campagne dépasse les 31 jours autorisés pour les mesures de groupe.' });
+        return;
+      }
+      const period = { fromInclusive: new Date(start).toISOString(), toExclusive: new Date(end).toISOString() };
+      this.present({ ...base, games, period, status: 'loading' });
+      const versions = await this.analytics.versions({ ...period, campaignId });
+      if (request !== this.generation) return;
+      this.present({ ...base, games, period, versions, status: 'ready' });
+      if (versions.items.length) await this.select(0);
+    } catch (error) {
+      if (request === this.generation) this.present({ ...this.filters(), status: 'error',
+        error: error instanceof Error ? error.message : 'Historique de la campagne indisponible.' });
+    }
   }
 
   public async changeSection(section: AnalyticsSection) {

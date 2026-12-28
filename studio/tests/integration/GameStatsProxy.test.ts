@@ -24,6 +24,9 @@ describe('Proxy local des simulations', () => {
 
   it('bloque les écritures hors origine et les chemins inattendus', () => {
     expect(relay('POST', route, {}).result).toBe(false);
+    expect(relay('POST', '/api/game-stats', { origin: 'http://' + host }).result).toBe(false);
+    expect(relay('POST', route, { origin: 'http://' + host, 'sec-fetch-site': 'cross-site' }).result).toBe(false);
+    expect(relay('POST', route, { host: 'autre.test', origin: 'http://autre.test' }).result).toBe(false);
     expect(relay('POST', route, { origin: 'http://localhost:5000' }).result).toBe(false);
     expect(relay('GET', route + '/options', { host: 'autre.test' }).result).toBe(false);
     expect(relay('GET', route + '/options', { 'sec-fetch-site': 'cross-site' }).result).toBe(false);

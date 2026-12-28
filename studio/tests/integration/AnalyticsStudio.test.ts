@@ -82,7 +82,7 @@ describe('Confrontations v1 du Studio', () => {
     expect(result.rows[0].decisiveWinRateA).toBe(55);
     expect(result.rows[0].winRateA?.toFixed(1)).toBe('45.8');
     expect(result.rows[1].decisiveWinRateA).toBe(40);
-    const markup = renderToStaticMarkup(createElement(AnalyticsView, { controller }));
+    const markup = renderToStaticMarkup(createElement(AnalyticsView, { controller, onGame: vi.fn(), onGames: vi.fn() }));
     expect(markup).toContain('DÉMONSTRATION FICTIVE');
     expect(markup).toContain('55 %');
     expect(markup).toContain('45,8 %');
@@ -114,7 +114,7 @@ describe('Confrontations v1 du Studio', () => {
     await controller.loadVersions();
     await controller.select(0);
     expect(controller.getViewModel()).toMatchObject({ status: 'ready', versions: { items: [], historyOnlyGames: 12 } });
-    expect(renderToStaticMarkup(createElement(AnalyticsView, { controller }))).toContain('Aucune paire de versions');
+    expect(renderToStaticMarkup(createElement(AnalyticsView, { controller, onGame: vi.fn(), onGames: vi.fn() }))).toContain('Aucune paire de versions');
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 

@@ -21,7 +21,7 @@ function setup() {
   const controller = gameStatsComposition().analyticsController;
   controller.changePeriod(period);
   return { controller, fetch, reader: new ReadAnalytics(new HttpAnalyticsReader()),
-    render: () => renderToStaticMarkup(createElement(AnalyticsView, { controller })) };
+    render: () => renderToStaticMarkup(createElement(AnalyticsView, { controller, onGame: vi.fn(), onGames: vi.fn() })) };
 }
 
 afterEach(() => vi.unstubAllGlobals());

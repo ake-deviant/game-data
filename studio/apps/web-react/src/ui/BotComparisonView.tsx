@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { gameStatsComposition } from '../composition/gameStatsComposition';
 import type { RecordedGame, BotStats, BotMatchup } from '@game-data/application';
 import { matchupProblem } from '@game-data/presentation';
+import { CampaignSelect } from './CampaignHistory';
 import { gamePlayerLabel } from './gamePlayerLabel';
 import { Icon, inputClass, Field } from './ui-kit';
 
@@ -54,7 +55,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   );
 }
 
-function MatchRow({ game }: { game: RecordedGame }) {
+function MatchRow({ game, onGame }: { game: RecordedGame; onGame(id: string): void }) {
   const winResult = game.result?.outcome === 'win' ? game.result : null;
   const winner = winResult ? game.players.find((p) => p.playerId === winResult.winnerId) : null;
 
@@ -62,7 +63,7 @@ function MatchRow({ game }: { game: RecordedGame }) {
     <tr className="border-b border-white/[0.04]">
       <td className="px-4 py-3 text-xs text-slate-400 whitespace-nowrap">
         {formatDate(game.startedAt)}
-        {game.campaignId && <div title={game.campaignId} className="max-w-40 truncate">Campagne {game.campaignId}</div>}
+        <div><button type="button" className="mt-1 text-amber-300 hover:underline" onClick={() => onGame(game.gameId)}>Voir le bilan</button></div>
       </td>
       <td className="px-4 py-3 text-xs">
         {game.players.map((p) => (
@@ -113,7 +114,8 @@ function Pagination({ page, totalPages, onChange }: { page: number; totalPages: 
   );
 }
 
-export function BotComparisonView({ comparisonController, comparisonPresenter }: Pick<Composition, 'comparisonController' | 'comparisonPresenter'>) {
+export function BotComparisonView({ comparisonController, comparisonPresenter, historyController, onGame }:
+  Pick<Composition, 'comparisonController' | 'comparisonPresenter' | 'historyController'> & { onGame(id: string): void }) {
   const model = useSyncExternalStore(comparisonPresenter.subscribe, comparisonPresenter.getViewModel);
   const [draft, setDraft] = useState(model.matchup);
   const matchesOnlyFinished = model.matchesStatusFilter === 'finished';
@@ -150,7 +152,7 @@ export function BotComparisonView({ comparisonController, comparisonPresenter }:
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-amber-400/70">Comparaison</p>
             <h2 className="mt-0.5 text-lg font-semibold tracking-tight text-white">IA contre IA</h2>
-            <p className="mt-1 text-sm leading-6 text-slate-400">Indiquez les identifiants des deux commandants, ou laissez les deux champs vides pour comparer des bots différents toutes armées confondues.</p>
+            <p className="mt-1 text-sm leading-6 text-slate-400">Choisissez une campagne pour retrouver ses participants, ou saisissez deux bots pour une comparaison personnalisée.</p>
           </div>
         </div>
         <div className="p-6">
@@ -170,10 +172,12 @@ export function BotComparisonView({ comparisonController, comparisonPresenter }:
                 </Field>
               </div>
             ))}
-            <Field label="Campagne" className="w-64">
-              <input className={inputClass} value={draft.campaignId ?? ''} placeholder="Toutes les campagnes"
-                onChange={event => setDraft({ ...draft, campaignId: event.target.value })} />
-            </Field>
+            <CampaignSelect history={historyController} selected={draft.campaignId} onSelect={game => {
+              if (!game) return setDraft({ ...draft, campaignId: undefined });
+              const [a, b] = game.players[0].playerId === 'B' ? [game.players[1], game.players[0]] : game.players;
+              setDraft({ campaignId: game.campaignId, botA: a.botId ?? '', botB: b.botId ?? '',
+                commanderA: a.commanderId, commanderB: b.commanderId });
+            }} />
             <button
               type="submit"
               disabled={!!problem || model.comparisonStatus === 'loading'}
@@ -194,7 +198,7 @@ export function BotComparisonView({ comparisonController, comparisonPresenter }:
           </form>
           {problem && <p className="mt-3 text-xs text-amber-300">{problem}</p>}
           <p className="mt-3 break-all text-xs text-slate-400">
-            {matchup.campaignId ? `Campagne ${matchup.campaignId}` : 'Toutes les parties'}
+            {matchup.campaignId ? 'Campagne sélectionnée' : 'Toutes les parties'}
             {identical && (matchup.campaignId ? ' · Par participant A et B, même après inversion' : ' · Par siège J1 et J2')}
           </p>
         </div>
@@ -284,7 +288,7 @@ export function BotComparisonView({ comparisonController, comparisonPresenter }:
                   </tr>
                 </thead>
                 <tbody>
-                  {model.matches.map((game) => <MatchRow key={game.gameId} game={game} />)}
+                  {model.matches.map((game) => <MatchRow key={game.gameId} game={game} onGame={onGame} />)}
                 </tbody>
               </table>
             </div>
