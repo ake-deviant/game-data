@@ -6,12 +6,12 @@ import { AnalyticsView } from '../../apps/web-react/src/ui/AnalyticsView';
 import { GameReport } from '../../apps/web-react/src/ui/GameReport';
 import simulation from '../fixtures/analytics/insights.bots.v1.exemple.json';
 
-const player = { commanderId: 'Safari', commanderName: null, controller: 'bot', healthPoints: 0, rawHealthPoints: 0 };
+const player = { commanderId: 'Safari', commanderName: 'Safari', controller: 'bot', healthPoints: 0, rawHealthPoints: 0 };
 const game = {
   gameId: 'bot-1', campaignId: 'demo-sim', mode: 'bot-vs-bot', status: 'finished', reason: 'combat',
   startedAt: '2026-12-01T23:59:30Z', endedAt: '2026-12-02T00:00:33Z', updatedAt: '2026-12-02T00:00:33Z',
   durationMinutes: 1.05, turnCount: 19, result: { outcome: 'win', winnerId: 'A', loserId: 'B' },
-  players: [{ ...player, playerId: 'B', botId: 'bot-b' }, { ...player, playerId: 'A', botId: 'bot-a', healthPoints: 87 }],
+  players: [{ ...player, playerId: 'B', botId: 'heuristic-v4' }, { ...player, playerId: 'A', botId: 'heuristic-v5', healthPoints: 87 }],
 };
 const reply = (data: unknown) => Response.json({ success: true, data });
 const page = (items: unknown[], number = 1, totalPages = 1) => reply({ items, page: number, total: items.length, pageSize: 100, totalPages });
@@ -34,7 +34,7 @@ describe('Retrouver un duel de bots', () => {
     expect(campaigns.map(g => g.campaignId)).toEqual(['demo-sim', 'old']);
     await statsController.select(latest!.gameId);
     const markup = renderToStaticMarkup(createElement(GameReport, { game: statsPresenter.getViewModel().selectedGame!, onCampaign: vi.fn() }));
-    for (const text of ['Victoire de bot-a', 'bot-b', 'Safari', '19 tour', '1 min 03 s', '87']) expect(markup).toContain(text);
+    for (const text of ['Victoire de heuristic-v5', 'heuristic-v4', 'Safari', '19 tour', '1 min 03 s', '87']) expect(markup).toContain(text);
     expect(fetch.mock.calls.map(([url]) => url)).toEqual([
       '/api/game-stats?mode=bot-vs-bot&page=1&pageSize=100', '/api/game-stats?mode=bot-vs-bot&page=2&pageSize=100', '/api/game-stats/bot-1',
       '/api/analytics/v1/duels/bot-1',

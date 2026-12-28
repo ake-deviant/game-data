@@ -12,8 +12,8 @@ const game = {
   gameId, campaignId, turnCount, mode: 'bot-vs-bot', status: 'finished', reason: 'combat',
   startedAt: '2026-12-01T23:59:30Z', endedAt: '2026-12-02T00:00:33Z', updatedAt: '2026-12-02T00:00:33Z',
   durationMinutes: 1.05, result: { outcome: 'win', winnerId: 'B', loserId: 'A' },
-  players: [{ ...base, playerId: 'B', botId: 'bot-b', healthPoints: 5, rawHealthPoints: 5 },
-    { ...base, playerId: 'A', botId: 'bot-a', healthPoints: 0, rawHealthPoints: -1 }],
+  players: [{ ...base, playerId: 'B', botId: 'heuristic-v5', healthPoints: 5, rawHealthPoints: 5 },
+    { ...base, playerId: 'A', botId: 'heuristic-v4', healthPoints: 0, rawHealthPoints: -1 }],
 };
 const reply = (data: unknown) => Response.json({ success: true, data });
 const missing = (code = 'DUEL_UNSUPPORTED') => Response.json({ success: false, error: { code } }, { status: 404 });
@@ -58,7 +58,57 @@ describe('Bilan d’un duel enregistré', () => {
     } });
     expect(fetch.mock.calls[1][0]).toBe('/api/analytics/v1/duels/bot-demo');
     const body = render();
-    for (const text of ['bot-a perd 7 PV', 'bot-b passe devant', 'Partie entière', 'Tour 2', 'IP gagnés']) expect(body).toContain(text);
+    for (const text of ['heuristic-v4 perd 7 PV', 'heuristic-v5 passe devant', 'Partie entière', 'Tour 2', 'IP atteints',
+      'Matchs', 'Plus longue cascade', 'Officiers mobilisés', 'Généraux mobilisés', 'Compétences du Commander activées',
+      'Compétences de pion d’élite activées', '1 min 03 s', 'game-calendar']) expect(body).toContain(text);
+    expect(body).not.toMatch(/Alignements|Pions posés|IP gagnés|Premières pertes de PV|[AB] · heuristic/);
+    expect(body).toContain('IP atteints</th><td>—</td><td>—</td>');
+    expect(body.match(/<strong>Tour 2<\/strong>/g)).toHaveLength(1);
+    expect(body.match(/class="first-loss"/g)).toHaveLength(2);
+    expect(body.replace(/datetime="[^"]*"/gi, '')).not.toMatch(/\d{2}:\d{2}:\d{2}/);
+  });
+
+  it('lit le dernier solde IP exact et ne compte que les poses d’élites', async () => {
+    const { fetch, load, render } = setup();
+    const last = { ...turns[1].seats[0], pawnPlacements: 2, commanderPlacements: 1, officerPlacements: 3, recruited: 2,
+      skillActivations: 1, pawnSkillActivations: 2, skillTriggers: 3, matches: 4, maxCascadeDepth: 2,
+      spGained: 1, spSpent: 4, ipGained: 3, ipSpent: 0, ipReached: 15, bonusMoves: 1 };
+    fetch.mockResolvedValueOnce(reply({ ...fixture.data, turns: [
+      { turnNumber: 1, seats: turns[0].seats.map(s => ({ ...s, ipReached: 12 })) },
+      { turnNumber: 2, seats: [last, { ...turns[1].seats[1], ipReached: 0 }] },
+    ] }));
+    expect(await load()).toMatchObject({ kind: 'turns', data: {
+      turns: [{ seats: [{ ipReached: 12, elitePlacements: 0 }, { ipReached: 12 }] },
+        { seats: [{ ipReached: 15, elitePlacements: 4 }, { ipReached: 0 }] }],
+      totals: [{ ipReached: 15, elitePlacements: 4, maxCascadeDepth: 2 }, { ipReached: 0, elitePlacements: 1 }],
+    } });
+    expect(render()).toContain('IP atteints</th><td>15</td><td>0</td>');
+    expect(render()).toContain('Pions d’élite mobilisés</th><td>4</td><td>1</td>');
+  });
+
+  it('ne reprend pas le solde d’un tour antérieur et ne complète pas une somme d’élites inconnue', async () => {
+    const { fetch, load, render } = setup();
+    fetch.mockResolvedValueOnce(reply({ ...fixture.data, quality: { ...fixture.data.quality, complete: false }, turns: [
+      { turnNumber: 1, seats: turns[0].seats.map(s => ({ ...s, ipReached: 12, officerPlacements: 2 })) },
+      { turnNumber: 2, seats: [{ ...turns[1].seats[0], ipReached: null, officerPlacements: null }, turns[1].seats[1]] },
+    ] }));
+    expect(await load()).toMatchObject({ kind: 'turns', data: {
+      totals: [{ ipReached: null, elitePlacements: null }, { ipReached: null, elitePlacements: 3 }],
+    } });
+    expect(render()).toContain('IP atteints</th><td>—</td><td>—</td>');
+    expect(render()).toContain('Pions d’élite mobilisés</th><td>—</td><td>3</td>');
+  });
+
+  it('distingue deux bots identiques et masque les identifiants de joueurs jusque dans les détails', async () => {
+    const { fetch, load, render } = setup();
+    const players = game.players.map((p, index) => ({ ...p, botId: 'heuristic-v4', playerId: 'private-' + index }));
+    fetch.mockReset().mockResolvedValueOnce(reply({ ...game, players,
+      result: { outcome: 'win', winnerId: 'private-0', loserId: 'private-1' } })).mockResolvedValueOnce(Response.json(fixture));
+    await load();
+    const body = render();
+    expect(body).not.toContain('private-');
+    expect(body).toContain('Victoire de heuristic-v4 · Joueur 1');
+    expect(body).toContain('heuristic-v4 · Joueur 2 perd 7 PV');
   });
 
   it('ne comble pas un tour manquant et ne compare pas des PV à travers une lacune', async () => {
@@ -79,7 +129,7 @@ describe('Bilan d’un duel enregistré', () => {
       const { fetch, load, render } = setup();
       fetch.mockResolvedValueOnce(response);
       expect(await load()).toMatchObject({ kind: 'missing' });
-      expect(render()).toContain('Victoire de bot-b');
+      expect(render()).toContain('Victoire de heuristic-v5');
       expect(fetch).toHaveBeenCalledTimes(2);
     }
   });
@@ -91,6 +141,7 @@ describe('Bilan d’un duel enregistré', () => {
     expect(await load()).toMatchObject({ kind: 'combined' });
     const body = render();
     expect(body).toContain('Deux bots réunis');
+    expect(body).not.toMatch(/IP atteints|IP gagnés/);
     expect(body).toContain('utilisé sur 1 des 3 tours éligibles');
     expect(body).not.toContain('Évolution des PV');
     for (const [url, options] of fetch.mock.calls.slice(2)) {

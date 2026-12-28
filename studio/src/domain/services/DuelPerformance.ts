@@ -3,8 +3,12 @@ export const metrics = [
   'removals', 'recruited', 'skillActivations', 'pawnSkillActivations', 'skillTriggers', 'matches',
   'maxCascadeDepth', 'bonusMoves', 'spGained', 'spSpent', 'ipGained', 'ipSpent',
 ] as const;
-export type DuelMetric = typeof metrics[number];
-export type Seat = Readonly<Record<DuelMetric | 'healthBefore' | 'healthAfter', number | null>> & { readonly seat: 0 | 1 };
+type RecordedMetric = typeof metrics[number];
+export type DuelMetric = RecordedMetric | 'ipReached' | 'elitePlacements';
+export type Seat = Readonly<Record<RecordedMetric | 'healthBefore' | 'healthAfter', number | null>> & {
+  readonly seat: 0 | 1;
+  readonly ipReached?: number | null;
+};
 export interface DuelTurns {
   readonly gameId: string;
   readonly campaignId: string | null;
@@ -18,8 +22,18 @@ export interface DuelTurns {
   readonly turns: readonly { readonly turnNumber: number; readonly seats: readonly [Seat, Seat] }[];
 }
 
+function turnMetrics(seat: Seat) {
+  const { officerPlacements, commanderPlacements } = seat;
+  const elitePlacements = officerPlacements === null || commanderPlacements === null
+    ? null : officerPlacements + commanderPlacements;
+  return { ...seat, ipReached: seat.ipReached ?? null, elitePlacements };
+}
+
 export function analyseDuel(data: DuelTurns) {
-  const { turns, quality } = data;
+  const { quality } = data;
+  const turns = data.turns.map(turn => ({
+    turnNumber: turn.turnNumber, seats: [turnMetrics(turn.seats[0]), turnMetrics(turn.seats[1])] as const,
+  }));
   if (turns.length !== data.turnCount || quality.observedTurns > turns.length
     || quality.complete && (quality.observedTurns !== turns.length || quality.sequenceGaps || quality.unreconciled)) {
     throw new Error('Couverture des tours incohérente.');
@@ -51,7 +65,13 @@ export function analyseDuel(data: DuelTurns) {
       const value = !values.length ? null : key === 'maxCascadeDepth' ? Math.max(...values) : values.reduce((a, b) => a + b, 0);
       return [key, value] as const;
     });
-    return Object.fromEntries(entries) as Record<DuelMetric, number | null>;
+    // Un solde manquant au dernier tour ne peut pas être remplacé par le dernier solde connu.
+    const ipReached = turns.at(-1)?.seats[seat].ipReached ?? null;
+    const elitePlacements = turns.reduce<number | null>((sum, turn) => {
+      const count = turn.seats[seat].elitePlacements;
+      return sum === null || count === null ? null : sum + count;
+    }, 0);
+    return { ...Object.fromEntries(entries) as Record<RecordedMetric, number | null>, ipReached, elitePlacements };
   });
-  return { ...data, totals, peak, firstLoss, leadChange };
+  return { ...data, turns, totals, peak, firstLoss, leadChange };
 }

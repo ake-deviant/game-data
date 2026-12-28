@@ -54,9 +54,14 @@ Dans **Comparaison IA**, choisir une campagne ou utiliser les suggestions issues
 
 ### Lire le déroulé d’un duel
 
-Pour un combat terminé dans une campagne de bots, **Voir le duel** affiche les PV par tour et les mesures de chaque bot. **Retour** ou Échap retrouve la liste et ses filtres. Les phrases de la rubrique **Tours clés** permettent de choisir les tours correspondants. Le curseur démarre sur la plus forte perte nette de PV observée pour un siège. Cliquer sur un repère déplace le curseur. Le dernier changement de leader désigne une inversion stricte de l’avantage en PV entre deux fins de tours consécutives, sans égalité intermédiaire. Les repères ne déterminent pas la cause du résultat.
+Pour un combat terminé dans une campagne de bots, **Voir le duel** affiche les PV par tour et les mesures de chaque bot. **Retour** ou Échap retrouve la liste et ses filtres. Le curseur démarre sur la plus forte perte nette de PV observée pour un bot. **Tours clés** regroupe les événements d’un même tour. Cliquer sur un repère ou sur la première perte de PV dans la fiche d’un bot déplace le curseur. Le dernier changement de leader désigne une inversion stricte de l’avantage en PV entre deux fins de tours consécutives, sans égalité intermédiaire. Les repères ne déterminent pas la cause du résultat.
 
-La comparaison affiche par défaut les chiffres de la partie entière. Choisir **Tour N** puis **Combat**, **Pions**, **Ressources** ou **Compétences** pour suivre les poses, dégâts, compétences, recrutements et ressources du tour sélectionné. Les dégâts bruts infligés incluent l’excédent éventuel. Les SP gagnés et dépensés ne déterminent pas le stock final. Les IP gagnés mesurent la progression. La profondeur de cascade indique le maximum observé. En cas de journal incomplet, les chiffres ne couvrent que les valeurs connues.
+La comparaison affiche par défaut les chiffres de la partie entière. Choisir **Tour N** pour lire uniquement le tour sélectionné. Chaque colonne correspond à un joueur. Les mesures d’un journal incomplet ne couvrent que les valeurs connues. Un tiret indique une valeur indisponible.
+
+- **Combat** présente les dégâts bruts, excédent éventuel compris. La plus longue cascade compte les étapes contenant au moins un match, y compris l’étape initiale si elle en contient.
+- **Pions** additionne les poses d’officiers et de généraux pour compter les pions d’élite mobilisés. Les déplacements ordinaires sont exclus.
+- **Ressources** distingue les SP gagnés et dépensés du seuil d’IP atteint en fin de tour. Pour la partie entière, seuls les IP du dernier tour sont affichés. Un serveur qui fournit uniquement les gains d’IP laisse ce seuil inconnu.
+- **Compétences** distingue les activations du Commander qui dirige l’armée, celles des pions d’élite et les déclenchements.
 
 Le proxy analytique privé lit `GET /api/analytics/v1/duels/:gameId` sans filtre. Si le serveur ne connaît pas cette route, le Studio peut montrer **Deux bots réunis** uniquement pour une campagne avec ce seul combat, une seule version et un seul résultat vérifié. Les mesures de recrutement comptent les tours éligibles avec au moins une utilisation, pour chaque bot. Le Studio ne reconstitue aucun tour à partir des totaux.
 

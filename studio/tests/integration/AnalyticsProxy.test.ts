@@ -18,6 +18,20 @@ async function relay(options: Record<string, unknown> = {}, server = target) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('Proxy analytique de développement', () => {
+  it('préserve le solde IP de fin de tour, même inconnu, et rejette un solde mal formé', async () => {
+    const fetch = vi.fn();
+    vi.stubGlobal('fetch', fetch);
+    const url = '/api/analytics/v1/duels/' + fixture.data.gameId;
+    for (const ipReached of [15, 0, null, '15', -1]) {
+      const body = structuredClone(fixture);
+      Object.assign(body.data.turns[1].seats[0], { ipReached });
+      fetch.mockResolvedValueOnce(Response.json(body));
+      const result = await relay({ url });
+      if (ipReached === '15' || ipReached === -1) expect(result.status).toBe(502);
+      else expect(result.body).toEqual(body);
+    }
+  });
+
   it('limite les duels au GET local sans paramètres et distingue un ancien serveur du journal absent', async () => {
     const fetch = vi.fn();
     vi.stubGlobal('fetch', fetch);

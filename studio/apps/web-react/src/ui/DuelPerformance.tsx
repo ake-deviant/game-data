@@ -1,23 +1,23 @@
 import { useState } from 'react';
-import type { DuelMetric, DuelReport, RecordedGame } from '@game-data/application';
-import { readingLabel } from './gamePlayerLabel';
+import type { DuelMetric, DuelReport } from '@game-data/application';
 
 type Turns = Extract<DuelReport, { kind: 'turns' }>['data'];
 type Combined = Extract<DuelReport, { kind: 'combined' }>['data'];
+const cascadeHelp = 'Nombre maximal d’étapes avec des matchs dans une même cascade, étape initiale comprise si elle contient des matchs.';
 const groups: { label: string; metrics: [DuelMetric, string][]; help?: string }[] = [
   { label: 'Combat', metrics: [
     ['backlineDamage', 'Dégâts bruts infligés'], ['healthLost', 'PV perdus'],
-    ['bonusMoves', 'Mouvements bonus'], ['matches', 'Alignements'], ['maxCascadeDepth', 'Profondeur max. des cascades'],
-  ], help: 'Les dégâts bruts peuvent dépasser les PV restants.' },
+    ['bonusMoves', 'Mouvements bonus'], ['matches', 'Matchs'], ['maxCascadeDepth', 'Plus longue cascade'],
+  ], help: 'Les dégâts bruts peuvent dépasser les PV restants. La cascade compte chaque étape avec au moins un match, y compris la première.' },
   { label: 'Pions', metrics: [
-    ['pawnPlacements', 'Pions posés'], ['officerPlacements', 'Officiers posés'], ['commanderPlacements', 'Commandants posés'],
+    ['elitePlacements', 'Pions d’élite mobilisés'], ['officerPlacements', 'Officiers mobilisés'], ['commanderPlacements', 'Généraux mobilisés'],
     ['removals', 'Retraits'], ['recruited', 'Pions recrutés'],
-  ] },
+  ], help: 'Le total des élites additionne les poses d’officiers et de généraux. Les déplacements sont exclus.' },
   { label: 'Ressources', metrics: [
-    ['spGained', 'SP gagnés'], ['spSpent', 'SP dépensés'], ['ipGained', 'IP gagnés'],
-  ], help: 'Les SP gagnés et dépensés sont des flux. Les IP indiquent la progression.' },
+    ['spGained', 'SP gagnés'], ['spSpent', 'SP dépensés'], ['ipReached', 'IP atteints'],
+  ], help: 'Les IP indiquent le seuil atteint en fin de tour. Pour la partie entière, seul le dernier tour compte. Un tiret indique une valeur indisponible.' },
   { label: 'Compétences', metrics: [
-    ['skillActivations', 'Compétences activées'], ['pawnSkillActivations', 'Compétences de pion activées'],
+    ['skillActivations', 'Compétences du Commander activées'], ['pawnSkillActivations', 'Compétences de pion d’élite activées'],
     ['skillTriggers', 'Déclenchements de compétence'],
   ] },
 ];
@@ -49,26 +49,40 @@ function HealthChart({ data, selected, select }: { data: Turns; selected: number
   </svg>;
 }
 
-function ByTurn({ data, game }: { data: Turns; game: RecordedGame }) {
-  const { quality, peak, turnCount, turns, totals, firstLoss, leadChange } = data;
+function KeyTurns({ data, labels, selected, select }: {
+  data: Turns; labels: readonly string[]; selected: number; select(turn: number): void;
+}) {
+  const { leadChange, peak } = data;
+  const markers = data.turns.filter(t => t.turnNumber === leadChange?.turn || t.turnNumber === peak?.turn);
+  return <section className="story" aria-label="Tours clés">
+    <h4 className="eyebrow">Tours clés</h4>
+    {!markers.length && <span className="subtle">—</span>}
+    {markers.map(({ turnNumber: n }) => <button key={n} type="button" aria-pressed={selected === n}
+      onClick={() => select(n)}>
+      <strong>Tour {n}</strong>
+      <span>
+        {leadChange?.turn === n && <span title="Dernière inversion observée de l’avantage en PV">
+          {labels[leadChange.seat]} passe devant en PV.
+        </span>}
+        {peak?.turn === n && <span title="Plus forte perte nette de PV observée">
+          {labels[peak.seat]} perd {peak.loss} PV.
+        </span>}
+      </span>
+    </button>)}
+  </section>;
+}
+
+function ByTurn({ data, labels }: { data: Turns; labels: readonly string[] }) {
+  const { quality, peak, turnCount, turns, totals, firstLoss } = data;
   const [selected, select] = useState(peak?.turn ?? turnCount);
   const [topic, setTopic] = useState(0);
   const [byTurn, setByTurn] = useState(false);
-  const labels = game.players.map(p => readingLabel(game, p));
   const { seats } = turns[selected - 1];
   return <>
     {!quality.complete && <p role="status" className="notice">Bilan partiel · {quality.observedTurns} tours observés sur {turnCount}.
       Lacunes de séquence · {quality.sequenceGaps}. Écarts de ressources · {quality.unreconciled}.
       Les totaux et les repères couvrent uniquement les valeurs connues. Un tiret indique une valeur absente.</p>}
-    {(leadChange || peak) && <div className="story">
-      <span className="eyebrow">Tours clés</span>
-      {leadChange && <button title="Dernière inversion observée de l’avantage en PV" style={{ order: leadChange.turn }} key="lead" type="button" onClick={() => select(leadChange.turn)}>
-        Au tour {leadChange.turn}, {labels[leadChange.seat]} passe devant en PV.
-      </button>}
-      {peak && <button title="Plus forte perte nette de PV observée" style={{ order: peak.turn }} key="peak" type="button" onClick={() => select(peak.turn)}>
-        Au tour {peak.turn}, {labels[peak.seat]} perd {peak.loss} PV.
-      </button>}
-    </div>}
+    <KeyTurns data={data} labels={labels} selected={selected} select={select} />
     <div className="report-grid">
       <section className="surface">
         <div className="flex flex-wrap gap-3 justify-between items-center">
@@ -78,7 +92,7 @@ function ByTurn({ data, game }: { data: Turns; game: RecordedGame }) {
           </span>)}
         </div>
         <HealthChart data={data} selected={selected} select={select} />
-        <label className="flex items-center gap-4 font-semibold">Tour {selected}
+        <label className="flex items-center gap-4 font-semibold">Tour {selected} sur {turnCount}
           <input type="range" min={1} max={turnCount} value={selected} aria-label="Tour observé"
             className="min-w-0 flex-1" onChange={event => select(event.target.valueAsNumber)} />
         </label>
@@ -86,8 +100,13 @@ function ByTurn({ data, game }: { data: Turns; game: RecordedGame }) {
           {seats.map(s => <div key={s.seat} className="rounded-lg bg-slate-50 p-3">
             <b style={{ color: seatColors[s.seat] }}>{labels[s.seat]}</b>
             <p className="mt-1 text-lg font-semibold">{s.healthBefore ?? '—'} → {s.healthAfter ?? '—'} PV</p>
-            <p className="subtle">Dégâts infligés · {s.backlineDamage ?? '—'}</p>
+            <p className="subtle">Dégâts bruts infligés · {s.backlineDamage ?? '—'}</p>
             <p className="subtle">Mouvements bonus · {s.bonusMoves ?? '—'}</p>
+            {firstLoss[s.seat] && <button type="button" className="first-loss"
+              aria-label={labels[s.seat] + ' · Première perte de PV observée au tour ' + firstLoss[s.seat]}
+              aria-pressed={selected === firstLoss[s.seat]} onClick={() => select(firstLoss[s.seat]!)}>
+              Première perte de PV · Tour {firstLoss[s.seat]}
+            </button>}
           </div>)}
         </div>
       </section>
@@ -106,21 +125,13 @@ function ByTurn({ data, game }: { data: Turns; game: RecordedGame }) {
         {groups.map(({ label, metrics, help }, i) => <div key={label} hidden={i !== topic}>
           <table aria-label={label}>
             <thead><tr><th>Mesure</th>{labels.map((name, seat) => <th key={seat} style={{ color: seatColors[seat] }}>{name}</th>)}</tr></thead>
-            <tbody>{metrics.map(([key, title]) => <tr key={key}>
-              <th scope="row">{title}</th>
+            <tbody>{metrics.map(([key, title]) => <tr key={key} className={key === 'officerPlacements' || key === 'commanderPlacements' ? 'elite-detail' : undefined}>
+              <th scope="row" title={key === 'maxCascadeDepth' ? cascadeHelp : undefined}>{title}</th>
               {(byTurn ? seats : totals).map((seat, j) => <td key={j}>{seat[key] ?? '—'}</td>)}
             </tr>)}</tbody>
           </table>
           {help && <p className="subtle mt-2">{help}</p>}
         </div>)}
-        <div className="milestones mt-4">
-          {firstLoss.some(Boolean) && <details>
-            <summary>Premières pertes de PV</summary>
-            {firstLoss.map((turn, i) => turn && <button type="button" key={i} onClick={() => select(turn)}>
-              Tour {turn} · Première perte de PV observée pour {labels[i]}
-            </button>)}
-          </details>}
-        </div>
       </section>
     </div>
   </>;
@@ -138,9 +149,9 @@ function CombinedReport({ data }: { data: Combined }) {
     <h4 className={heading}>Deux bots réunis</h4>
     <p className="subtle">Cette campagne contient uniquement ce duel. Le serveur actuel ne fournit pas le détail par bot et par tour.</p>
     {report.quality.sequenceGaps > 0 && <p className="text-teal-800">Données partielles · {report.quality.sequenceGaps} lacunes de séquence</p>}
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <div className="grid grid-cols-3 gap-3">
       {([['Mouvements bonus en cascade', moves?.gained ?? '—'], ['SP gagnés', sum('SP', 'gained')],
-        ['SP dépensés', sum('SP', 'spent')], ['IP gagnés', sum('IP', 'gained')]] as const).map(([label, amount]) =>
+        ['SP dépensés', sum('SP', 'spent')]] as const).map(([label, amount]) =>
         <div key={label} className="rounded-xl bg-slate-50 p-4">
           <p className="text-2xl font-semibold text-teal-800">{amount}</p><p className="mt-1 subtle">{label}</p>
         </div>)}
@@ -155,9 +166,9 @@ function CombinedReport({ data }: { data: Combined }) {
   </div>;
 }
 
-export function DuelPerformance({ report, game }: { report?: DuelReport; game: RecordedGame }) {
+export function DuelPerformance({ report, labels }: { report?: DuelReport; labels: readonly string[] }) {
   if (!report) return <p role="status">Chargement des mesures du duel…</p>;
   if (report.kind === 'missing') return <p role="status" className={panel + ' notice'}>{report.reason}</p>;
   if (report.kind === 'combined') return <CombinedReport data={report.data} />;
-  return <ByTurn data={report.data} game={game} />;
+  return <ByTurn data={report.data} labels={labels} />;
 }

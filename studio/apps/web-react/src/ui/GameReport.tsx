@@ -1,7 +1,8 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import type { DuelReport, GameReason, RecordedGame } from '@game-data/application';
 import type { gameStatsComposition } from '../composition/gameStatsComposition';
-import { gamePlayerLabel, readingLabel } from './gamePlayerLabel';
+import { readingLabel } from './gamePlayerLabel';
+import { gamesHomeDate, gamesHomeLabels } from './gamesHomeLabels';
 import { DuelPerformance, seatColors } from './DuelPerformance';
 import { Icon } from './ui-kit';
 
@@ -28,42 +29,59 @@ export function gameTitle(game: RecordedGame) {
   return game.players.map(p => [readingLabel(game, p), p.commanderName ?? p.commanderId].filter(Boolean).join(' · ')).join(' contre ');
 }
 
-export function gameOutcome(game: RecordedGame) {
+export function gameOutcome(game: RecordedGame, names?: readonly string[]) {
   if (game.status === 'in-progress') return 'Partie en cours';
   if (game.status === 'interrupted') return 'Partie interrompue';
   const { result } = game;
   if (result?.outcome === 'draw') return 'Match nul';
   const winner = result && game.players.find(p => p.playerId === result.winnerId);
   if (!winner) return 'Résultat indisponible';
-  const name = readingLabel(game, winner);
+  const name = names?.[game.players.indexOf(winner)] ?? readingLabel(game, winner);
   return 'Victoire de ' + (name.startsWith('IA v') ? 'l’' : '') + name;
 }
 
 export function GameReport({ game, report }: { game: RecordedGame; report?: DuelReport; onCampaign: Props['onCampaign'] }) {
   const { campaignId } = game;
+  const date = gamesHomeDate(game.startedAt);
+  const players = gamesHomeLabels(game);
+  const identical = players[0].name === players[1].name;
+  const names = players.map(({ name, detail }) => identical ? name + ' · ' + detail.split(' · ')[0] : name);
   return <div className="space-y-4">
     <div className="report-result">
-      <div>
-        <h3 className="text-2xl font-semibold tracking-tight">{gameOutcome(game)}</h3>
-        <p className="subtle mt-1">{game.turnCount} tour{game.turnCount !== 1 && 's'} · {formatDuration(game.durationMinutes)} · {formatDate(game.startedAt)}{game.reason && ' · ' + reasons[game.reason]}</p>
+      <div className="report-heading">
+        <div className="game-start">
+          {date ? <time dateTime={game.startedAt} aria-label={date.full} title={date.full}>
+            <span className="game-calendar" aria-hidden="true">
+              <strong>{date.day}</strong>
+              <span>{date.month}</span>
+              {date.year !== new Date().getFullYear() && <small>{date.year}</small>}
+            </span>
+            <span className="game-clock" aria-hidden="true">{date.time}</span>
+          </time> : <span className="subtle">Date inconnue</span>}
+          <p className="game-mode">Début</p>
+        </div>
+        <div>
+          <h3 className="text-2xl font-semibold tracking-tight">{gameOutcome(game, names)}</h3>
+          <p className="subtle mt-1">{game.turnCount} tour{game.turnCount !== 1 && 's'} · {formatDuration(game.durationMinutes)}{game.reason && ' · ' + reasons[game.reason]}</p>
+        </div>
       </div>
       <div className="flex items-center flex-wrap gap-6">
         {game.players.map((player, index) => <div key={player.playerId} className="report-score">
           <div>
-            <b style={{ color: seatColors[index] }}>{readingLabel(game, player)}</b>
-            <p className="subtle">{player.commanderName ?? player.commanderId}</p>
+            <b style={{ color: seatColors[index] }}>{players[index].name}</b>
+            <p className="subtle">{players[index].detail}</p>
           </div>
           <strong>{player.healthPoints} <span className="text-sm">PV</span></strong>
         </div>)}
       </div>
     </div>
-    <DuelPerformance key={game.gameId} game={game} report={report} />
+    <DuelPerformance key={game.gameId} labels={names} report={report} />
     <details className="break-all subtle">
       <summary className="cursor-pointer">Détails techniques</summary>
-      {game.endedAt && <p>Fin le {formatDate(game.endedAt)}</p>}
+      {game.endedAt && <p>Fin le {gamesHomeDate(game.endedAt)?.full ?? '—'}</p>}
       <p>Partie · {game.gameId}</p>
       {campaignId && <p>Campagne · {campaignId}</p>}
-      {game.players.map((p, index) => <p key={p.playerId}>Siège {index + 1} · {gamePlayerLabel(game, p)} · {p.controller} · PV bruts {p.rawHealthPoints ?? 'inconnus'}</p>)}
+      {game.players.map((p, index) => <p key={p.playerId}>{names[index]} · PV bruts {p.rawHealthPoints ?? 'inconnus'}</p>)}
     </details>
 
   </div>;

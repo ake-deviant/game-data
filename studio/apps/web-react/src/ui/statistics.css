@@ -20,6 +20,8 @@
 .report > header { background: white; position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 24px; padding: 11px max(3vw, (100vw - 1300px)/2); border-bottom: 1px solid var(--line); }
 .report > :not(header) { width: min(94vw, 1300px); margin: 18px auto; }
 .report-result { display: flex; justify-content: space-between; gap: 18px; align-items: center; flex-wrap: wrap; }
+.report-heading { display: flex; gap: 22px; align-items: center; }
+.report-heading .game-start { border-right: 1px solid var(--line); padding-right: 22px; }
 .report-score { display: flex; gap: 22px; align-items: center; }
 .report-score strong { font-size: 25px; }
 .report-score + .report-score { border-left: 1px solid var(--line); padding-left: 25px; }
@@ -30,8 +32,10 @@
 .report-grid th:first-child { text-align: left; font-weight: 500; }
 .report-grid td { font-weight: 650; }
 .report-grid table thead th { font-size: 13px; }
-.report-grid .milestones button { display: block; font-size: 14px; text-align: left; padding-block: 4px; color: var(--accent); }
-.milestones button:hover, .report summary:hover { text-decoration: underline; }
+.report-grid .first-loss { margin-top: 6px; color: var(--accent); font-weight: 600; font-size: 13px; }
+.first-loss:hover, .first-loss[aria-pressed=true], .report summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+.report-grid .elite-detail th { padding-left: 18px; color: var(--muted); }
+.report-grid .elite-detail th::before { content: '↳'; margin-right: 6px; }
 .report summary { font-weight: 600; color: var(--muted); }
 .report-details { font-size: 13px; background: var(--subtle); padding: 10px 13px; border-radius: 8px; }
 .report-details summary { color: var(--accent); }
@@ -39,11 +43,19 @@
 @media (max-width: 1120px) {
   .report-grid { grid-template-columns: minmax(0, 1fr); }
 }
-.story { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; background: var(--tint); padding: 13px 20px; border-radius: 10px; }
-.story span { margin-right: 10px; }
-.story button { font-size: 17px; font-weight: 600; text-decoration: underline dotted #86bfb7; text-underline-offset: 4px; }
-.story button:hover { color: var(--accent); text-decoration-style: solid; }
-.report-grid svg { max-height: 220px; }
+.report .story { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.report .story h4 { padding-right: 10px; }
+.report .story button {
+  display: flex; gap: 14px; align-items: center; text-align: left; flex: 1 1 380px;
+  padding: 12px 16px; border-radius: 10px; border: 1px solid var(--line); background: white;
+  font-size: 16px; font-weight: 550;
+}
+.report .story button > span { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.report .story strong { padding: 5px 10px; border-radius: 6px; background: #eaf0f3; font-size: 14px; white-space: nowrap; }
+.report .story button:hover { border-color: var(--accent); }
+.report .story button[aria-pressed=true] { border-color: var(--accent); background: var(--tint); }
+.report .story [aria-pressed=true] strong { background: var(--accent); color: white; }
+.report-grid svg { max-height: 205px; }
 .analysis-sources { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .analysis-sources button { border: 1px solid var(--line); text-align: left; padding: 14px 18px; border-radius: var(--radius); background: white; }
 .analysis-sources button:hover { border-color: #69a79c; }
