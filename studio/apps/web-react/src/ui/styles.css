@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./statistics.css";
+@import "./games-home.css";
 @import "./editors.css";
 
 :root {
