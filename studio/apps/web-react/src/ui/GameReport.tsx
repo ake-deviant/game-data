@@ -1,12 +1,13 @@
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import type { DuelReport, GameReason, RecordedGame } from '@game-data/application';
 import type { gameStatsComposition } from '../composition/gameStatsComposition';
 import { readingLabel } from './gamePlayerLabel';
 import { gamesHomeDate, gamesHomeLabels } from './gamesHomeLabels';
+import { useParticipantNames } from './useParticipantNames';
 import { DuelPerformance, seatColors } from './DuelPerformance';
 import { Icon } from './ui-kit';
 
-type Props = Pick<ReturnType<typeof gameStatsComposition>, 'statsPresenter' | 'statsController'> & {
+type Props = Pick<ReturnType<typeof gameStatsComposition>, 'statsPresenter' | 'statsController' | 'participantNames'> & {
   onCampaign(campaignId: string): void;
 };
 
@@ -40,12 +41,15 @@ export function gameOutcome(game: RecordedGame, names?: readonly string[]) {
   return 'Victoire de ' + (name.startsWith('IA v') ? 'l’' : '') + name;
 }
 
-export function GameReport({ game, report }: { game: RecordedGame; report?: DuelReport; onCampaign: Props['onCampaign'] }) {
-  const { campaignId } = game;
+export function GameReport({ game, report, pseudos }: {
+  game: RecordedGame; report?: DuelReport; pseudos?: ReadonlyMap<string, string>; onCampaign: Props['onCampaign'];
+}) {
   const date = gamesHomeDate(game.startedAt);
-  const players = gamesHomeLabels(game);
-  const identical = players[0].name === players[1].name;
+  const players = gamesHomeLabels(game, game.status === 'in-progress' ? undefined : pseudos);
+  const identical = players[0].name.toLowerCase() === players[1].name.toLowerCase();
   const names = players.map(({ name, detail }) => identical ? name + ' · ' + detail.split(' · ')[0] : name);
+  const reason = game.status === 'interrupted' ? 'Sans vainqueur' :
+    game.reason === 'disconnect' ? 'Fin par déconnexion' : game.reason && reasons[game.reason];
   return <div className="space-y-4">
     <div className="report-result">
       <div className="report-heading">
@@ -62,7 +66,7 @@ export function GameReport({ game, report }: { game: RecordedGame; report?: Duel
         </div>
         <div>
           <h3 className="text-2xl font-semibold tracking-tight">{gameOutcome(game, names)}</h3>
-          <p className="subtle mt-1">{game.turnCount} tour{game.turnCount !== 1 && 's'} · {formatDuration(game.durationMinutes)}{game.reason && ' · ' + reasons[game.reason]}</p>
+          <p className="subtle mt-1">{game.turnCount} tour{game.turnCount !== 1 && 's'} · {formatDuration(game.durationMinutes)}{reason && ' · ' + reason}</p>
         </div>
       </div>
       <div className="flex items-center flex-wrap gap-6">
@@ -76,21 +80,21 @@ export function GameReport({ game, report }: { game: RecordedGame; report?: Duel
       </div>
     </div>
     <DuelPerformance key={game.gameId} labels={names} report={report} />
-    <details className="break-all subtle">
-      <summary className="cursor-pointer">Détails techniques</summary>
+    {game.status !== 'in-progress' && <details className="break-all subtle">
+      <summary className="cursor-pointer">Détails de fin de partie</summary>
       {game.endedAt && <p>Fin le {gamesHomeDate(game.endedAt)?.full ?? '—'}</p>}
-      <p>Partie · {game.gameId}</p>
-      {campaignId && <p>Campagne · {campaignId}</p>}
       {game.players.map((p, index) => <p key={p.playerId}>{names[index]} · PV bruts {p.rawHealthPoints ?? 'inconnus'}</p>)}
-    </details>
+    </details>}
 
   </div>;
 }
 
-export function GameReportDialog({ statsController, statsPresenter, onCampaign }: Props) {
+export function GameReportDialog({ statsController, statsPresenter, participantNames, onCampaign }: Props) {
   const { detailStatus, detailError, selectedGame, report } = useSyncExternalStore(statsPresenter.subscribe, statsPresenter.getViewModel);
   const dialog = useRef<HTMLDialogElement>(null);
   const open = detailStatus !== 'idle';
+  const page = useMemo(() => selectedGame && [selectedGame], [selectedGame]);
+  const names = useParticipantNames(participantNames, page);
   useEffect(() => {
     if (open) { dialog.current?.showModal(); dialog.current?.scrollTo(0, 0); }
     else dialog.current?.close();
@@ -109,6 +113,7 @@ export function GameReportDialog({ statsController, statsPresenter, onCampaign }
     </header>
     {detailStatus === 'loading' && <p role="status">Chargement du bilan…</p>}
     {detailStatus === 'error' && <p role="alert">{detailError}</p>}
-    {selectedGame && <GameReport game={selectedGame} report={report} onCampaign={id => { close(); onCampaign(id); }} />}
+    {selectedGame && <GameReport game={selectedGame} pseudos={names?.get(selectedGame)} report={report}
+      onCampaign={id => { close(); onCampaign(id); }} />}
   </dialog>;
 }

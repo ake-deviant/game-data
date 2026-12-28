@@ -33,22 +33,142 @@ const combined = {
   },
 };
 
-function setup() {
-  const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValueOnce(reply(game));
+function setup(record: unknown = game) {
+  const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValueOnce(reply(record));
   vi.stubGlobal('fetch', fetch);
   const { statsController, statsPresenter } = gameStatsComposition();
   return {
     fetch, controller: statsController,
     load: async () => { await statsController.select(gameId); return statsPresenter.getViewModel().report; },
-    render: () => {
+    render: (pseudos?: ReadonlyMap<string, string>) => {
       const { selectedGame, report } = statsPresenter.getViewModel();
-      return renderToStaticMarkup(createElement(GameReport, { game: selectedGame!, report, onCampaign: vi.fn() }));
+      return renderToStaticMarkup(createElement(GameReport, { game: selectedGame!, report, pseudos, onCampaign: vi.fn() }));
     },
   };
 }
 afterEach(() => vi.unstubAllGlobals());
 
 describe('Bilan d’un duel enregistré', () => {
+  const humans = game.players.map(p => ({ ...p, controller: 'human', botId: null }));
+  const online = { ...game, mode: 'online', reason: 'disconnect', campaignId: null, players: humans };
+  const unknown = turns[0].seats.map(s => Object.fromEntries(Object.keys(s).map(k => [k, k === 'seat' ? s.seat : null])));
+  const gap = { turnNumber: 2, seats: unknown, source: 'none', attackObserved: false };
+  const partial = { ...fixture.data, campaignId: null, quality: { ...fixture.data.quality, complete: false, observedTurns: 1 },
+    turns: [{ ...turns[0], source: 'replay', attackObserved: true }, gap] };
+
+  it('ignore le journal arrivé après la fermeture et la sélection d’une autre ligne', async () => {
+    const { fetch, load, controller, render } = setup(online);
+    let finish!: (response: Response) => void;
+    fetch.mockReturnValueOnce(new Promise(resolve => { finish = resolve; }))
+      .mockResolvedValueOnce(reply({ ...game, gameId: 'second' }))
+      .mockResolvedValueOnce(reply({ ...fixture.data, gameId: 'second' }));
+    const previous = load();
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+    controller.clearDetail();
+    await controller.select('second');
+    finish(reply(partial));
+    await previous;
+    const html = render();
+    expect(html).toContain('heuristic-v4 perd 7 PV');
+    expect(html).not.toMatch(/déconnexion|Relecture|Bilan partiel/);
+  });
+
+  it('borne la fenêtre des PV à 100 tours dans une partie de 10 000 tours', async () => {
+    const { fetch, load, render } = setup({ ...online, turnCount: 10_000 });
+    const long = Array.from({ length: 10_000 }, (_, i) => ({ ...(i === 9999 ? partial.turns[0] : gap), turnNumber: i + 1 }));
+    fetch.mockResolvedValueOnce(reply({ ...partial, turnCount: long.length, turns: long }));
+    expect((await load())?.kind).toBe('turns');
+    const html = render();
+    expect(html).toContain('du tour 9901 au tour 10000');
+    expect(html.match(/<rect /g)).toHaveLength(100);
+    expect(html).toContain('sur 1/10000 tours');
+  });
+
+  it('conserve le résultat par déconnexion et signale les totaux partiels pour chaque humain', async () => {
+    const { fetch, load, render } = setup(online);
+    fetch.mockResolvedValueOnce(reply(partial));
+    expect(await load()).toMatchObject({ kind: 'turns', data: {
+      campaignId: null, coverage: [{ healthLost: 1 }, { matches: 1 }],
+      turns: [{ source: 'replay', attackObserved: true }, gap],
+    } });
+    const html = render(new Map([['B', 'Lune'], ['A', 'Soleil']]));
+    for (const label of ['Victoire de Lune', 'Fin par déconnexion', 'Soleil', 'sur 1/2 tours', 'Relecture',
+      'Attaque de fin de tour observée', 'Bilan partiel']) expect(html).toContain(label);
+    expect(html).not.toMatch(/bot-demo|campaign-demo|campagnes de bots|passe devant/);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ['online', 'interrupted', 'removed', 'archive'],
+    ['human-vs-bot', 'finished', 'combat', 'replay'],
+    ['local', 'finished', 'forfeit', 'mixed'],
+    ['restored', 'finished', null, 'archive'],
+    ['tutorial', 'finished', 'combat', 'engine'],
+    ['unknown', 'interrupted', null, 'archive'],
+    ['bot-vs-bot', 'finished', 'combat', 'engine'],
+  ])('interroge la fiche %s, %s, %s sans campagne', async (mode, status, reason, source) => {
+    const { fetch, load, render } = setup({ ...online, mode, status, reason, campaignId: undefined,
+      players: mode === 'bot-vs-bot' ? game.players : mode === 'human-vs-bot' ? [humans[0], game.players[1]] : humans });
+    fetch.mockResolvedValueOnce(reply({ ...partial, turns: [{ ...partial.turns[0], source }, gap] }));
+    expect(await load()).toMatchObject({ kind: 'turns' });
+    expect(fetch.mock.calls[1][0]).toBe('/api/analytics/v1/duels/' + gameId);
+    if (status === 'interrupted') {
+      expect(render()).toContain('Partie interrompue');
+      expect(render()).not.toContain('Victoire');
+    }
+    if (reason === 'forfeit') expect(render()).toContain('Abandon');
+  });
+
+  it('ne lit aucun journal en cours de partie et ignore les pseudos résiduels', async () => {
+    const { fetch, load, render } = setup({ ...online, status: 'in-progress', result: null, reason: null });
+    expect(await load()).toMatchObject({ kind: 'missing' });
+    expect(fetch).toHaveBeenCalledOnce();
+    const html = render(new Map([['B', 'Lune']]));
+    expect(html).toContain('Partie en cours');
+    expect(html).not.toMatch(/Lune|PV bruts|Comparaison/);
+  });
+
+  it('garde le résumé seul sans archive ou sans tour et distingue un serveur ancien', async () => {
+    for (const count of [2, 0]) {
+      const { fetch, load, render } = setup({ ...game, turnCount: count, status: 'interrupted', reason: 'removed', result: null });
+      fetch.mockResolvedValueOnce(reply({ ...fixture.data, turnCount: count,
+        quality: { ...partial.quality, observedTurns: 0 },
+        turns: count ? [{ ...gap, turnNumber: 1 }, gap] : [] }));
+      expect(await load()).toMatchObject({ kind: 'turns', data: { totals: [{ elitePlacements: null }, { matches: null }] } });
+      expect(render()).toContain(count ? 'Aucune mesure par tour' : 'Aucun tour enregistré');
+      expect(render()).not.toMatch(/<svg|Comparaison|Victoire/);
+    }
+    const { fetch, load, render } = setup(online);
+    fetch.mockResolvedValueOnce(missing());
+    await load();
+    expect(render()).toContain('Le serveur actuel ne fournit pas le détail par tour');
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('distingue la présence d’une attaque et celle de mesures utilisables', async () => {
+    const { fetch, load, render } = setup(online);
+    fetch.mockResolvedValueOnce(reply({ ...partial, quality: { ...partial.quality, observedTurns: 0 },
+      turns: [{ ...gap, turnNumber: 1, source: 'archive', attackObserved: true }, gap] }));
+    await load();
+    expect(render()).toContain('Une attaque de fin de tour a été observée sur 1 tour.');
+    expect(render()).not.toContain('Comparaison');
+  });
+
+  it('isole les points sans relier une lacune et conserve les vrais zéros', async () => {
+    const { fetch, load, render } = setup({ ...online, turnCount: 3 });
+    const point = { ...turns[1].seats[1], healthBefore: null, healthLost: null };
+    fetch.mockResolvedValueOnce(reply({ ...partial, turnCount: 3, quality: { ...partial.quality, observedTurns: 2 },
+      turns: [partial.turns[0], gap, { turnNumber: 3, source: 'archive', attackObserved: false,
+        seats: [unknown[0], point] }] }));
+    expect(await load()).toMatchObject({ kind: 'turns', data: {
+      leadChange: undefined, totals: [{ matches: 2 }, { matches: 0 }], coverage: [{ matches: 1 }, { healthLost: 1 }],
+    } });
+    const html = render();
+    expect(html.match(/stroke-width="2.5"/g)).toHaveLength(2);
+    expect(html).toContain('cy="148"');
+    expect(html).not.toContain('passe devant');
+  });
+
   it('relie les sièges aux bons joueurs et distingue perte nette, dégâts bruts et profondeur maximale', async () => {
     const { fetch, load, render } = setup();
     fetch.mockResolvedValueOnce(Response.json(fixture));

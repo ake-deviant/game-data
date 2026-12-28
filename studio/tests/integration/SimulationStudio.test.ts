@@ -143,7 +143,8 @@ describe('Campagnes du Studio, réponses HTTP simulées', () => {
     const interrupted = { ...game, gameId: 'game-2', status: 'interrupted', reason: 'removed', result: null };
     const items = [game, interrupted];
     fetch.mockResolvedValueOnce(reply({ items, total: 2, page: 1, pageSize: 50, totalPages: 1 }))
-      .mockResolvedValueOnce(reply(game));
+      .mockResolvedValueOnce(reply(game))
+      .mockResolvedValueOnce(Response.json({ success: false, error: { code: 'DUEL_UNAVAILABLE' } }, { status: 404 }));
 
     await controller.load();
     expect(presenter.getViewModel()).toMatchObject({ status: 'ready', games: items });
@@ -159,12 +160,15 @@ describe('Campagnes du Studio, réponses HTTP simulées', () => {
       endedAt: '', durationMinutes: 1, turnCount: 2, result: { outcome: 'draw' },
       players: [{ ...player, playerId: 'B' }, { ...player, playerId: 'A' }],
     };
-    fetch.mockResolvedValueOnce(reply(game)).mockResolvedValueOnce(reply({ items: [{ ...game, campaignId: 'campaign-1' }], total: 1, page: 1, pageSize: 50, totalPages: 1 }));
+    fetch.mockResolvedValueOnce(reply(game))
+      .mockResolvedValueOnce(Response.json({ success: false, error: { code: 'DUEL_UNAVAILABLE' } }, { status: 404 }))
+      .mockResolvedValueOnce(reply({ items: [{ ...game, campaignId: 'campaign-1' }], total: 1, page: 1, pageSize: 50, totalPages: 1 }));
     await controller.select(game.gameId);
     const old = presenter.getViewModel().selectedGame!;
     expect(gamePlayerLabel(old, old.players[0])).toContain('J1');
     await controller.load({ campaignId: 'campaign-1' });
-    expect(fetch.mock.calls[1][0]).toBe('/api/game-stats?campaignId=campaign-1');
+    expect(fetch.mock.calls[1][0]).toBe('/api/analytics/v1/duels/game-1');
+    expect(fetch.mock.calls[2][0]).toBe('/api/game-stats?campaignId=campaign-1');
     const match = presenter.getViewModel().games[0];
     expect(gamePlayerLabel(match, match.players[0])).toBe('B · heuristic-v4');
   });

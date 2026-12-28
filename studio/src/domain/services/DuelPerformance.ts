@@ -19,7 +19,12 @@ export interface DuelTurns {
     readonly sequenceGaps: number;
     readonly unreconciled: number;
   };
-  readonly turns: readonly { readonly turnNumber: number; readonly seats: readonly [Seat, Seat] }[];
+  readonly turns: readonly {
+    readonly turnNumber: number;
+    readonly seats: readonly [Seat, Seat];
+    readonly source?: 'engine' | 'replay' | 'archive' | 'mixed' | 'none';
+    readonly attackObserved?: boolean;
+  }[];
 }
 
 function turnMetrics(seat: Seat) {
@@ -32,7 +37,7 @@ function turnMetrics(seat: Seat) {
 export function analyseDuel(data: DuelTurns) {
   const { quality } = data;
   const turns = data.turns.map(turn => ({
-    turnNumber: turn.turnNumber, seats: [turnMetrics(turn.seats[0]), turnMetrics(turn.seats[1])] as const,
+    ...turn, seats: [turnMetrics(turn.seats[0]), turnMetrics(turn.seats[1])] as const,
   }));
   if (turns.length !== data.turnCount || quality.observedTurns > turns.length
     || quality.complete && (quality.observedTurns !== turns.length || quality.sequenceGaps || quality.unreconciled)) {
@@ -44,6 +49,10 @@ export function analyseDuel(data: DuelTurns) {
   const firstLoss: (number | undefined)[] = [];
   for (const [index, turn] of turns.entries()) {
     if (turn.turnNumber !== index + 1) throw new Error('Numérotation des tours incohérente.');
+    if (turn.source === 'none' && (turn.attackObserved || turn.seats.some(s =>
+      s.healthBefore !== null || s.healthAfter !== null || s.ipReached !== null || metrics.some(key => s[key] !== null)))) {
+      throw new Error('Mesures présentes dans un tour sans source.');
+    }
     const [a, b] = turn.seats;
     const gap = a.healthAfter !== null && b.healthAfter !== null ? a.healthAfter - b.healthAfter : null;
     if (previousGap !== null && gap !== null && previousGap * gap < 0) {
@@ -58,9 +67,11 @@ export function analyseDuel(data: DuelTurns) {
       if (healthLost) firstLoss[seatIndex] ??= turn.turnNumber;
     }
   }
+  const coverage: Partial<Record<DuelMetric, number>>[] = [{}, {}];
   const totals = [0, 1].map(seat => {
     const entries = metrics.map(key => {
       const values = turns.map(t => t.seats[seat][key]).filter(v => v !== null);
+      if (values.length > 0 && values.length < turns.length) coverage[seat][key] = values.length;
       if (quality.complete && values.length !== turns.length) throw new Error('Mesures manquantes dans un journal annoncé complet.');
       const value = !values.length ? null : key === 'maxCascadeDepth' ? Math.max(...values) : values.reduce((a, b) => a + b, 0);
       return [key, value] as const;
@@ -70,8 +81,8 @@ export function analyseDuel(data: DuelTurns) {
     const elitePlacements = turns.reduce<number | null>((sum, turn) => {
       const count = turn.seats[seat].elitePlacements;
       return sum === null || count === null ? null : sum + count;
-    }, 0);
+    }, turns.length ? 0 : null);
     return { ...Object.fromEntries(entries) as Record<RecordedMetric, number | null>, ipReached, elitePlacements };
   });
-  return { ...data, turns, totals, peak, firstLoss, leadChange };
+  return { ...data, turns, totals, coverage, peak, firstLoss, leadChange };
 }

@@ -12,9 +12,13 @@ const seat = z.strictObject({
   bonusMoves: stat, spGained: stat, spSpent: stat, ipGained: stat, ipSpent: stat, ipReached: stat.optional(),
 });
 export const duel = z.strictObject({
-  gameId, campaignId: identifier, turnCount: count.min(1).max(100),
+  gameId, campaignId: identifier.nullable(), turnCount: count.max(10_000),
   quality: z.strictObject({ complete: z.boolean(), observedTurns: count, sequenceGaps: count, unreconciled: count }),
-  turns: z.array(z.strictObject({ turnNumber: count.min(1).max(100), seats: z.tuple([seat, seat]) })).min(1).max(100),
+  turns: z.array(z.strictObject({
+    turnNumber: count.min(1).max(10_000), seats: z.tuple([seat, seat]),
+    source: z.enum(['engine', 'replay', 'archive', 'mixed', 'none']).optional(),
+    attackObserved: z.boolean().optional(),
+  })).max(10_000),
 });
 const period = z.strictObject({ fromInclusive: utc, toExclusive: utc });
 const version = z.strictObject({ rulesetVersion: identifier, catalogVersion: identifier });

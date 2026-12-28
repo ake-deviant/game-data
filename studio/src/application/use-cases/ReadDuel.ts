@@ -19,13 +19,11 @@ export class ReadDuel {
   }
 
   public async execute(game: RecordedGame): Promise<DuelReport> {
-    if (game.status !== 'finished') return { kind: 'missing', reason: game.status === 'in-progress'
-      ? 'Les mesures seront consultables après la fin du duel.' : 'La partie interrompue ne fournit pas de bilan complet.' };
-    if (game.mode !== 'bot-vs-bot' || game.reason !== 'combat' || !game.campaignId) {
-      return { kind: 'missing', reason: 'Le détail par tour concerne les combats terminés des campagnes de bots.' };
+    if (game.status === 'in-progress') {
+      return { kind: 'missing', reason: 'Le détail des tours reste privé pendant la partie.' };
     }
     const data = await this.journal.duel(game.gameId);
-    if (data === 'unavailable') return { kind: 'missing', reason: 'Aucun journal de tours disponible pour cette partie.' };
+    if (data === 'unavailable') return { kind: 'missing', reason: 'Le serveur n’a pas trouvé de journal pour cette partie.' };
     if (data === 'unsupported') return this.singleGameSummary(game);
     if (data.gameId !== game.gameId || data.campaignId !== (game.campaignId ?? null) || data.turnCount !== game.turnCount) {
       throw new Error('Le journal reçu ne correspond pas à la partie sélectionnée.');
@@ -36,7 +34,9 @@ export class ReadDuel {
   private async singleGameSummary(game: RecordedGame): Promise<DuelReport> {
     const { campaignId, endedAt } = game;
     const reason = 'Le serveur actuel ne fournit pas le détail par tour.';
-    if (!campaignId || !endedAt || game.mode !== 'bot-vs-bot' || game.reason !== 'combat') return { kind: 'missing', reason };
+    if (!campaignId || !endedAt || game.status !== 'finished' || game.mode !== 'bot-vs-bot' || game.reason !== 'combat') {
+      return { kind: 'missing', reason };
+    }
     // Une ligne choisie dans une série ne peut pas hériter des chiffres de toute la série.
     const page = await this.games.listGames({ campaignId, page: 1, pageSize: 2 });
     const [only] = page.items;

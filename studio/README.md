@@ -35,9 +35,9 @@ La barre latérale regroupe les huit modules. Les onglets en haut de page change
 
 Le trophée désigne le vainqueur enregistré. Le nom du bot, par exemple `heuristic-v4`, figure au-dessus du commandant. Si les deux côtés sont identiques, « Joueur 1 » et « Joueur 2 » indiquent leur ordre dans cette partie.
 
-Pour les humains, l’accueil et l’historique affichent le pseudo privé de la partie quand il est disponible. « Joueur 1 » ou « Joueur 2 » reste visible si le pseudo manque, ressemble à un identifiant technique ou ne peut pas être attribué avec certitude.
+Pour les humains, l’accueil, l’historique et le bilan affichent le pseudo privé quand la partie est terminée ou interrompue. « Joueur 1 » ou « Joueur 2 » reste visible si le pseudo manque, ressemble à un identifiant technique ou ne peut pas être attribué avec certitude.
 
-Le Studio local regroupe les parties visibles avec des humains dans une lecture de `GET /api/studio-participants`. Le proxy Vite interroge uniquement la route locale `GET /api/replays/participants` en version 1. Le rapprochement utilise la partie et le joueur ensemble. Les pseudos restent en mémoire pour la page affichée. La liste reste consultable avec un serveur plus ancien ou sans archive.
+Le Studio local regroupe les parties closes visibles avec des humains dans une lecture de `GET /api/studio-participants`. Le bilan interroge cette route pour la seule fiche ouverte. Le proxy Vite interroge uniquement la route locale `GET /api/replays/participants` en version 1. Le rapprochement utilise la partie et le joueur ensemble. Les pseudos restent en mémoire pour la page ou la fiche affichée. La liste reste consultable avec un serveur plus ancien ou sans archive.
 
 ## Simuler des parties
 
@@ -54,9 +54,13 @@ Dans **Comparaison IA**, choisir une campagne ou utiliser les suggestions issues
 
 ### Lire le déroulé d’un duel
 
-Pour un combat terminé dans une campagne de bots, **Voir le duel** affiche les PV par tour et les mesures de chaque bot. **Retour** ou Échap retrouve la liste et ses filtres. Le curseur démarre sur la plus forte perte nette de PV observée pour un bot. **Tours clés** regroupe les événements d’un même tour. Cliquer sur un repère ou sur la première perte de PV dans la fiche d’un bot déplace le curseur. Le dernier changement de leader désigne une inversion stricte de l’avantage en PV entre deux fins de tours consécutives, sans égalité intermédiaire. Les repères ne déterminent pas la cause du résultat.
+Toute partie terminée ou interrompue peut afficher son bilan, avec ou sans campagne. Le résumé conserve le score et distingue une fin par déconnexion d’une interruption sans vainqueur. **Retour** ou Échap retrouve la liste et ses filtres. Le Studio ne demande ni mesures privées ni pseudos pendant la partie.
 
-La comparaison affiche par défaut les chiffres de la partie entière. Choisir **Tour N** pour lire uniquement le tour sélectionné. Chaque colonne correspond à un joueur. Les mesures d’un journal incomplet ne couvrent que les valeurs connues. Un tiret indique une valeur indisponible.
+Le curseur démarre sur la plus forte perte nette de PV observée ou, à défaut, sur le dernier tour. **Tours clés** regroupe les événements d’un même tour. Cliquer sur un repère ou sur la première perte de PV observée dans la fiche d’un joueur déplace le curseur. Le dernier changement de leader désigne une inversion stricte de l’avantage en PV entre deux fins de tours consécutives, sans égalité intermédiaire. Les repères ne déterminent pas la cause du résultat.
+
+La comparaison affiche par défaut les chiffres de la partie entière. Choisir **Tour N** pour lire uniquement le tour sélectionné. Chaque colonne correspond à un joueur. Un tiret indique une valeur indisponible. Les sommes et maxima partiels précisent combien de tours ils couvrent. Le graphique laisse des espaces quand les PV manquent et suit le curseur par fenêtres de 100 tours au maximum.
+
+Quand le serveur les fournit, la source du tour et l’observation de l’attaque de fin de tour figurent sous le curseur. Une attaque non observée ne suffit pas à conclure que le tour a été interrompu. Sans mesure exploitable, le résumé reste disponible.
 
 - **Combat** présente les dégâts bruts, excédent éventuel compris. La plus longue cascade compte les étapes contenant au moins un match, y compris l’étape initiale si elle en contient.
 - **Pions** additionne les poses d’officiers et de généraux pour compter les pions d’élite mobilisés. Les déplacements ordinaires sont exclus.

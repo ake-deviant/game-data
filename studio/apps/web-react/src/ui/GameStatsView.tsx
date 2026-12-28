@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import type { gameStatsComposition } from '../composition/gameStatsComposition';
-import type { RecordedGame, GameMode, GameStatus, ParticipantNames } from '@game-data/application';
+import type { RecordedGame, GameMode, GameStatus } from '@game-data/application';
+import { useParticipantNames } from './useParticipantNames';
 import { CampaignSelect } from './CampaignHistory';
 import { formatDate, formatDuration, reasons } from './GameReport';
 import { Icon, inputClass, Field } from './ui-kit';
@@ -137,21 +138,6 @@ function GameSummary({ game, pseudos, onOpen, onCampaign }: {
   </article>;
 }
 
-function usePageNames(reader: Composition['participantNames'], page?: readonly RecordedGame[]) {
-  const [result, setResult] = useState<{ page: readonly RecordedGame[]; names: ParticipantNames }>();
-  useEffect(() => {
-    setResult(undefined);
-    if (!page?.length) return;
-    const request = new AbortController();
-    // Au remontage, le rafraîchissement peut immédiatement remplacer la page précédente.
-    void Promise.resolve().then(() => reader.execute(page, request.signal)).then(names => {
-      if (!request.signal.aborted) setResult({ page, names });
-    });
-    return () => request.abort();
-  }, [page, reader]);
-  return result && result.page === page ? result.names : undefined;
-}
-
 export function GameStatsView({ statsController, statsPresenter, historyController, participantNames, onCampaign }:
   Pick<Composition, 'statsController' | 'statsPresenter' | 'historyController' | 'participantNames'> & { onCampaign(id: string): void }) {
   const model = useSyncExternalStore(statsPresenter.subscribe, statsPresenter.getViewModel, statsPresenter.getViewModel);
@@ -167,7 +153,7 @@ export function GameStatsView({ statsController, statsPresenter, historyControll
   }, [full, featured, model.games]);
   const games = full ? visible : visible.slice(1);
   const ready = model.status === 'ready' && (full || !history.loading);
-  const names = usePageNames(participantNames, ready ? visible : undefined);
+  const names = useParticipantNames(participantNames, ready ? visible : undefined);
 
   useEffect(() => {
     if (statsPresenter.getViewModel().status !== 'loading') void statsController.refresh();

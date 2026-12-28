@@ -16,7 +16,7 @@ const bot = { playerId: 'p2', botId: 'heuristic-v4', commanderId: 'Safari', comm
   healthPoints: 12, rawHealthPoints: 12, controller: 'bot' as const };
 const human = { ...bot, controller: 'human' as const, playerId: 'p1', botId: null };
 const game: RecordedGame = { gameId: row.gameId, mode: 'human-vs-bot', players: [human, bot], turnCount: 1,
-  status: 'in-progress', startedAt: '', updatedAt: '', endedAt: null, reason: null, result: null, durationMinutes: null };
+  status: 'interrupted', startedAt: '', updatedAt: '', endedAt: null, reason: 'removed', result: null, durationMinutes: null };
 
 function fakeServer(body: unknown = success, statusCode = 200) {
   const request = new EventEmitter();
@@ -94,9 +94,10 @@ describe('Noms humains réservés à la page visible', () => {
     vi.stubGlobal('fetch', fetch);
     const { participantNames } = gameStatsComposition();
     const { signal } = new AbortController();
-    expect((await participantNames.execute([bots], signal)).size).toBe(0);
+    const active: RecordedGame = { ...game, status: 'in-progress', gameId: 'live', reason: null };
+    expect((await participantNames.execute([bots, active], signal)).size).toBe(0);
     expect(fetch).not.toHaveBeenCalled();
-    const names = await participantNames.execute([game, other, bots], signal);
+    const names = await participantNames.execute([game, other, bots, active], signal);
     expect(fetch).toHaveBeenCalledOnce();
     expect(fetch.mock.calls[0][0]).toBe(url);
     expect(fetch.mock.calls[0][1]).toMatchObject({ credentials: 'omit', cache: 'no-store', mode: 'same-origin', redirect: 'error' });
@@ -105,6 +106,7 @@ describe('Noms humains réservés à la page visible', () => {
     expect(names.get(other)).toEqual(new Map([['p1', 'Lune']]));
     expect(names.has({ ...game })).toBe(false);
     expect(names.has(bots)).toBe(false);
+    expect(names.has(active)).toBe(false);
     expect(human).not.toHaveProperty('pseudo');
   });
 

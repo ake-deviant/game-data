@@ -31,6 +31,8 @@
 .report-grid :is(th,td) { padding-block: 9px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .report-grid th:first-child { text-align: left; font-weight: 500; }
 .report-grid td { font-weight: 650; }
+.report-coverage { display: block; color: #88500e; font-weight: 500; font-size: 12px; }
+.report-result, .report-grid, .report .story { overflow-wrap: anywhere; }
 .report-grid table thead th { font-size: 13px; }
 .report-grid .first-loss { margin-top: 6px; color: var(--accent); font-weight: 600; font-size: 13px; }
 .first-loss:hover, .first-loss[aria-pressed=true], .report summary:hover { text-decoration: underline; text-underline-offset: 3px; }

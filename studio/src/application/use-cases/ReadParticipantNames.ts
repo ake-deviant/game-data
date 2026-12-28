@@ -17,7 +17,7 @@ export class ReadParticipantNames {
   }
 
   public async execute(games: readonly RecordedGame[], signal: AbortSignal): Promise<ParticipantNames> {
-    const humanGames = games.filter(game => game.players.some(player => player.controller === 'human'));
+    const humanGames = games.filter(game => game.status !== 'in-progress' && game.players.some(player => player.controller === 'human'));
     const ids = [...new Set(humanGames.map(game => game.gameId))];
     if (!ids.length || signal.aborted) return new Map();
     try {

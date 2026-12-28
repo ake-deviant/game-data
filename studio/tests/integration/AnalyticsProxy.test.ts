@@ -18,6 +18,24 @@ async function relay(options: Record<string, unknown> = {}, server = target) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('Proxy analytique de développement', () => {
+  it('valide la provenance des tours hors campagne et les bornes du journal', async () => {
+    const fetch = vi.fn();
+    vi.stubGlobal('fetch', fetch);
+    const url = '/api/analytics/v1/duels/' + fixture.data.gameId;
+    const data = { ...fixture.data, campaignId: null };
+    for (const source of ['engine', 'replay', 'archive', 'mixed', 'none']) {
+      const body = { success: true, data: { ...data,
+        turns: data.turns.map(t => ({ ...t, source, attackObserved: source !== 'none' })) } };
+      fetch.mockResolvedValueOnce(Response.json(body));
+      expect((await relay({ url })).body).toEqual(body);
+    }
+    for (const extra of [{ turnCount: 10_001 }, { turns: [{ ...data.turns[0], source: 'other' }] },
+      { turns: [{ ...data.turns[0], attackObserved: 1 }] }]) {
+      fetch.mockResolvedValueOnce(Response.json({ success: true, data: { ...data, ...extra } }));
+      expect((await relay({ url })).status).toBe(502);
+    }
+  });
+
   it('préserve le solde IP de fin de tour, même inconnu, et rejette un solde mal formé', async () => {
     const fetch = vi.fn();
     vi.stubGlobal('fetch', fetch);
