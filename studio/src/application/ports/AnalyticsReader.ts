@@ -1,4 +1,4 @@
-import type { Confrontation } from '@game-data/domain';
+import type { Confrontation, GameInsights } from '@game-data/domain';
 
 export interface AnalyticsPeriod {
   readonly fromInclusive: string;
@@ -11,6 +11,35 @@ export interface AnalyticsVersion {
 }
 
 export type AnalyticsSelection = AnalyticsPeriod & AnalyticsVersion;
+export type AnalyticsScope = AnalyticsPeriod & { readonly campaignId?: string };
+
+interface AnalyticsReport {
+  readonly period: AnalyticsPeriod;
+  readonly generatedAt: string;
+  readonly synthetic: boolean;
+  readonly schemaVersion: '1.0.0';
+}
+
+export interface InsightsReport extends AnalyticsReport, AnalyticsVersion, GameInsights {
+  readonly metricVersion: 'insights-v1';
+  readonly campaignId: string | null;
+}
+
+export interface JourneyReport extends AnalyticsReport {
+  readonly metricVersion: 'journeys-v1';
+  readonly receivedEvents: number;
+  readonly incompleteAttempts: number;
+  readonly items: readonly {
+    readonly clientVersion: string;
+    readonly kind: 'search' | 'tutorial' | 'puzzle' | 'replay' | 'spectator' | 'availability' | 'error';
+    readonly stage: string;
+    readonly contentId: string | null;
+    readonly contentVersion: string | null;
+    readonly events: number;
+    readonly attempts: number;
+    readonly meanElapsedMs: number | null;
+  }[];
+}
 
 export interface AnalyticsVersions {
   readonly items: readonly AnalyticsVersion[];
@@ -54,6 +83,8 @@ export interface ConfrontationAnalysis {
 }
 
 export interface AnalyticsReader {
-  versions(period: AnalyticsPeriod): Promise<AnalyticsVersions>;
+  versions(scope: AnalyticsScope): Promise<AnalyticsVersions>;
   confrontations(selection: AnalyticsSelection): Promise<ConfrontationAnalysis>;
+  insights(selection: AnalyticsScope & AnalyticsVersion): Promise<InsightsReport>;
+  journeys(period: AnalyticsPeriod): Promise<JourneyReport>;
 }

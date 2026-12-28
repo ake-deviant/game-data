@@ -8,7 +8,7 @@ export interface Confrontation {
   readonly decisiveGames: number;
 }
 
-function percentage(wins: number, games: number): number | null {
+export function percentage(wins: number, games: number): number | null {
   return games === 0 ? null : 100 * wins / games;
 }
 

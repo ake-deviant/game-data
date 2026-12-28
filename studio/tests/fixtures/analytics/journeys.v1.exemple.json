@@ -1,0 +1,154 @@
+{
+  "schemaVersion": "1.0.0",
+  "metricVersion": "journeys-v1",
+  "synthetic": true,
+  "generatedAt": "2026-12-08T06:00:00Z",
+  "period": {
+    "fromInclusive": "2026-12-01T00:00:00Z",
+    "toExclusive": "2026-12-08T00:00:00Z"
+  },
+  "receivedEvents": 14,
+  "items": [
+    {
+      "clientVersion": "1.2.3",
+      "kind": "search",
+      "stage": "started",
+      "contentId": null,
+      "contentVersion": null,
+      "events": 1,
+      "attempts": 1,
+      "meanElapsedMs": 0
+    },
+    {
+      "clientVersion": "1.2.3",
+      "kind": "search",
+      "stage": "matched",
+      "contentId": null,
+      "contentVersion": null,
+      "events": 1,
+      "attempts": 1,
+      "meanElapsedMs": 3250
+    },
+    {
+      "clientVersion": "1.2.3",
+      "kind": "search",
+      "stage": "ready",
+      "contentId": null,
+      "contentVersion": null,
+      "events": 1,
+      "attempts": 1,
+      "meanElapsedMs": 4000
+    },
+    {
+      "clientVersion": "1.2.3",
+      "kind": "availability",
+      "stage": "blocked",
+      "contentId": null,
+      "contentVersion": null,
+      "events": 1,
+      "attempts": 1,
+      "meanElapsedMs": 5000
+    },
+    {
+      "clientVersion": "1.2.3",
+      "kind": "availability",
+      "stage": "unblocked",
+      "contentId": null,
+      "contentVersion": null,
+      "events": 1,
+      "attempts": 1,
+      "meanElapsedMs": 5800
+    },
+    {
+      "clientVersion": "1.2.3",
+      "kind": "tutorial",
+      "stage": "started",
+      "contentId": "demo-tutorial",
+      "contentVersion": "1.0",
+      "events": 1,
+      "attempts": 1,
+      "meanElapsedMs": 0
+    },
+    {
+      "clientVersion": "1.2.3",
+      "kind": "tutorial",
+      "stage": "step",
+      "contentId": "demo-tutorial",
+      "contentVersion": "1.0",
+      "events": 1,
+      "attempts": 1,
+      "meanElapsedMs": 2300
+    },
+    {
+      "clientVersion": "1.2.3",
+      "kind": "tutorial",
+      "stage": "completed",
+      "contentId": "demo-tutorial",
+      "contentVersion": "1.0",
+      "events": 1,
+      "attempts": 1,
+      "meanElapsedMs": 9000
+    },
+    {
+      "clientVersion": "1.2.3",
+      "kind": "puzzle",
+      "stage": "started",
+      "contentId": "demo-puzzle",
+      "contentVersion": "1.0",
+      "events": 1,
+      "attempts": 1,
+      "meanElapsedMs": 0
+    },
+    {
+      "clientVersion": "1.2.3",
+      "kind": "puzzle",
+      "stage": "exited",
+      "contentId": "demo-puzzle",
+      "contentVersion": "1.0",
+      "events": 1,
+      "attempts": 1,
+      "meanElapsedMs": 2500
+    },
+    {
+      "clientVersion": "1.2.3",
+      "kind": "replay",
+      "stage": "started",
+      "contentId": null,
+      "contentVersion": null,
+      "events": 1,
+      "attempts": 1,
+      "meanElapsedMs": 0
+    },
+    {
+      "clientVersion": "1.2.3",
+      "kind": "replay",
+      "stage": "progress",
+      "contentId": null,
+      "contentVersion": null,
+      "events": 1,
+      "attempts": 1,
+      "meanElapsedMs": 12000
+    },
+    {
+      "clientVersion": "1.2.3",
+      "kind": "error",
+      "stage": "load",
+      "contentId": null,
+      "contentVersion": null,
+      "events": 1,
+      "attempts": 1,
+      "meanElapsedMs": 12400
+    },
+    {
+      "clientVersion": "1.2.3",
+      "kind": "replay",
+      "stage": "failed",
+      "contentId": null,
+      "contentVersion": null,
+      "events": 1,
+      "attempts": 1,
+      "meanElapsedMs": 12400
+    }
+  ],
+  "incompleteAttempts": 0
+}

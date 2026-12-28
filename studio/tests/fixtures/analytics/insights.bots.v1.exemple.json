@@ -1,0 +1,90 @@
+{
+  "schemaVersion": "1.0.0",
+  "metricVersion": "insights-v1",
+  "synthetic": true,
+  "generatedAt": "2026-12-08T06:00:00Z",
+  "period": {
+    "fromInclusive": "2026-12-01T00:00:00Z",
+    "toExclusive": "2026-12-08T00:00:00Z"
+  },
+  "rulesetVersion": "demo-rules-1",
+  "catalogVersion": "demo-catalog-1",
+  "campaignId": "demo-sim",
+  "population": "bot-vs-bot",
+  "completedGames": 5,
+  "pace": {
+    "durationKnown": 0,
+    "meanMinutes": null,
+    "medianMinutes": null,
+    "p90Minutes": null,
+    "below15": 0,
+    "from15To50": 0,
+    "above50": 0,
+    "activeKnown": 0,
+    "meanActiveMinutes": null,
+    "commonTurns": 0,
+    "meanWindowMs": null,
+    "timedSeatTurns": 0,
+    "expiredWithAction": 0,
+    "expiredWithoutAction": 0,
+    "spClosuresChecked": 0,
+    "spMismatches": 0,
+    "spDuplicateGrants": 0
+  },
+  "balance": {
+    "matchups": [
+      {
+        "commanderA": "demo-01",
+        "commanderB": "demo-02",
+        "seatA": 1,
+        "grid": null,
+        "completedGames": 3,
+        "winsA": 1,
+        "winsB": 2,
+        "draws": 0,
+        "levelA": null,
+        "levelB": null
+      },
+      {
+        "commanderA": "demo-01",
+        "commanderB": "demo-02",
+        "seatA": 2,
+        "grid": null,
+        "completedGames": 2,
+        "winsA": 1,
+        "winsB": 0,
+        "draws": 1,
+        "levelA": null,
+        "levelB": null
+      }
+    ],
+    "recruitment": [],
+    "resources": []
+  },
+  "bots": {
+    "pairedGames": 4,
+    "unpairedGames": 1,
+    "items": [
+      {
+        "botA": "heuristic-v1",
+        "botB": "heuristic-v2",
+        "pairs": 2,
+        "winsA": 1,
+        "winsB": 2,
+        "draws": 1
+      }
+    ]
+  },
+  "quality": {
+    "withTurnFacts": 0,
+    "withEngineFacts": 5,
+    "withManifest": 5,
+    "withExperience": 0,
+    "absenceEpisodes": 0,
+    "resumedEpisodes": 0,
+    "meanBlockedMs": null,
+    "sequenceGaps": 0,
+    "knownAbsenceGames": 0,
+    "blockedSamples": 0
+  }
+}

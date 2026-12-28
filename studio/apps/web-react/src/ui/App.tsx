@@ -178,7 +178,7 @@ export function App() {
                   </button>
                   <button type="button" onClick={() => setStatsView('analytics')}
                     className={`flex items-center gap-1.5 border-b-2 px-4 py-2.5 text-xs font-medium transition-colors ${statsView === 'analytics' ? 'border-amber-400 text-white' : 'border-transparent text-slate-500 hover:text-slate-300'}`}>
-                    <Icon name="stats" className="size-3" /> Bilan des duels
+                    <Icon name="stats" className="size-3" /> Bilans analytiques
                   </button>
                 </>
               )}

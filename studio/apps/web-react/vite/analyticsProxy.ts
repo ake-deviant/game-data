@@ -33,8 +33,8 @@ export async function relayAnalytics(req: IncomingMessage, res: ServerResponse, 
 
   const url = req.url ?? '';
   const path = url.split('?')[0];
-  if (path !== analyticsPrefix + 'versions' && path !== analyticsPrefix + 'confrontations') return reject(403);
-  const route = path === analyticsPrefix + 'versions' ? analyticsRoutes.versions : analyticsRoutes.confrontations;
+  const route = Object.entries(analyticsRoutes).find(([name]) => path === analyticsPrefix + name)?.[1];
+  if (!route) return reject(403);
   const params = new URLSearchParams(url.slice(path.length + 1));
   const query = route.query.safeParse(Object.fromEntries(params));
   if (!query.success || params.size !== Object.keys(query.data).length) return reject(400);

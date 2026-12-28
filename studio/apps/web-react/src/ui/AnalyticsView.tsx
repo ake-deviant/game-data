@@ -1,23 +1,37 @@
 import { useSyncExternalStore } from 'react';
-import type { AnalyticsController, DuelAnalysis } from '@game-data/presentation';
+import type { AnalyticsController, AnalyticsSection, DuelAnalysis } from '@game-data/presentation';
+import { InsightsView, JourneysView } from './AnalyticsReports';
+import { card, table, rate } from './analyticsStyles';
 
 const field = 'block mt-1 rounded-lg border border-slate-700 bg-slate-900 p-2 text-sm text-slate-100';
 const button = 'rounded-lg bg-amber-300 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-amber-200 disabled:opacity-50';
-const card = 'space-y-4 rounded-2xl border border-white/10 bg-slate-900/60 p-5';
-const table = 'w-full text-right tabular-nums whitespace-nowrap [&_th]:p-3 [&_td]:p-3 [&_tr]:border-b [&_tr]:border-white/10';
-const rate = (percent: number | null) => percent === null ? 'Indisponible' : percent.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %';
+const sources = { human: 'Duels humains en ligne', simulation: 'Campagne de bots', client: 'Parcours client' };
+const sections = { confrontations: 'Confrontations', pace: 'Rythme', balance: 'Équilibrage', bots: 'Bots', quality: 'Qualité' };
+const choice = 'rounded-lg border border-transparent px-3 py-2 font-semibold hover:bg-white/5 aria-pressed:border-amber-400/30 aria-pressed:bg-amber-400/10 aria-pressed:text-amber-300';
 
 export function AnalyticsView({ controller }: { controller: AnalyticsController }) {
-  const { period, versions, selected, status, result, error } = useSyncExternalStore(
+  const { period, versions, selected, status, result, error, source, campaignId, section, insights, journeys } = useSyncExternalStore(
     controller.subscribe, controller.getViewModel, controller.getViewModel,
   );
   const busy = status === 'loading';
+  const client = source === 'client';
+  const simulation = source === 'simulation';
+  const available: AnalyticsSection[] = [simulation ? 'bots' : 'confrontations', 'pace', 'balance', 'quality'];
   return (
     <section className="space-y-5 text-sm text-slate-300">
       <div className={card}>
-        <h2 className="text-xl font-semibold text-white">Duels humains en ligne</h2>
-        <p>Filtrer par date de fin en UTC, sur 31 jours maximum. Les versions correspondent aux données chargées par le serveur.</p>
-        <form className="flex flex-wrap items-end gap-4" onSubmit={event => { event.preventDefault(); void controller.loadVersions(); }}>
+        <nav className="flex flex-wrap gap-2" aria-label="Source du bilan">
+          {(['human', 'simulation', 'client'] as const).map(key =>
+            <button type="button" className={choice} key={key} aria-pressed={key === source}
+              onClick={() => controller.changeSource(key)}>{sources[key]}</button>)}
+        </nav>
+        <p>{client ? 'Réception des observations en UTC. Un envoi différé peut changer de période.'
+          : 'Fin de partie en UTC. Les versions sont celles chargées par le serveur.'} Période de 31 jours maximum.</p>
+        <form className="flex flex-wrap items-end gap-4" onSubmit={event => {
+          event.preventDefault();
+          if (client) void controller.loadJourneys();
+          else void controller.loadVersions();
+        }}>
           {(['fromInclusive', 'toExclusive'] as const).map(key => (
             <label key={key}>{key === 'fromInclusive' ? 'Début inclus' : 'Fin exclue'}
               <input className={field} type="date" required value={period[key].slice(0, 10)} onChange={event => {
@@ -26,7 +40,11 @@ export function AnalyticsView({ controller }: { controller: AnalyticsController 
               }} />
             </label>
           ))}
-          <button type="submit" className={button} disabled={busy}>Rechercher les versions</button>
+          {simulation && <label>Identifiant exact de campagne
+            <input className={field} required maxLength={128} value={campaignId} autoComplete="off"
+              onChange={event => controller.changeCampaign(event.target.value)} />
+          </label>}
+          <button type="submit" className={button} disabled={busy}>{client ? 'Charger les parcours' : 'Rechercher les versions'}</button>
         </form>
         {versions && (versions.items.length === 0
           ? <p role="status">Aucune paire de versions disponible sur cette période.</p>
@@ -39,11 +57,17 @@ export function AnalyticsView({ controller }: { controller: AnalyticsController 
               </label>
               {selected !== undefined && <button className={button} disabled={busy} onClick={() => void controller.select(selected)}>Actualiser</button>}
             </div>)}
-        {versions && <p>Bilans historiques seuls, sans version attribuée sur la période · {result?.quality.historyOnlyGames ?? versions.historyOnlyGames}</p>}
+        {versions && !simulation && <p>Bilans historiques seuls, sans version attribuée sur la période · {result?.quality.historyOnlyGames ?? versions.historyOnlyGames}</p>}
+        {!client && <nav className="flex flex-wrap gap-2 border-t border-white/10 pt-3" aria-label="Indicateurs">
+          {available.map(key => <button type="button" key={key} className={choice} aria-pressed={key === section}
+            disabled={busy} onClick={() => void controller.changeSection(key)}>{sections[key]}</button>)}
+        </nav>}
         {busy && <p role="status">Chargement…</p>}
         {error && <p role="alert" className="text-rose-300">{error}</p>}
       </div>
       {result && <DuelReport result={result} />}
+      {insights && <InsightsView data={insights} section={section} />}
+      {journeys && <JourneysView report={journeys} />}
     </section>
   );
 }

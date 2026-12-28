@@ -48,10 +48,29 @@ describe('Proxy analytique de développement', () => {
     const fetch = vi.fn();
     vi.stubGlobal('fetch', fetch);
     for (const path of [
-      url + '&' + query, url + '&campaignId=test', url.replace('12-08', '11-30'), url.replace('12-08', '12-32'),
+      url + '&' + query, url + '&marketingCampaignId=test', url.replace('12-08', '11-30'), url.replace('12-08', '12-32'),
+      url + '&campaignId=', url + '&campaignId=test&campaignId=test', url + '&campaignId=../test',
+      url.replace('versions', 'journeys') + '&campaignId=test',
+      url.replace('versions', 'journeys') + '&rulesetVersion=r&catalogVersion=c',
+      url.replace('versions', 'confrontations') + '&rulesetVersion=r&catalogVersion=c&campaignId=test',
+      url.replace('versions', 'insights') + '&rulesetVersion=r',
       url.replace('versions', 'confrontations') + '&catalogVersion=test',
     ]) expect((await relay({ url: path })).status).toBe(400);
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('limite les campagnes aux versions et mesures, filtre les réponses invalides avant le navigateur', async () => {
+    const fetch = vi.fn().mockResolvedValueOnce(Response.json({ success: true, data }));
+    vi.stubGlobal('fetch', fetch);
+    expect((await relay({ url: url + '&campaignId=demo-sim' })).status).toBe(200);
+    expect(fetch.mock.calls[0][0]).toContain('&campaignId=demo-sim');
+    for (const route of ['insights', 'journeys']) {
+      const filters = route === 'insights' ? '&rulesetVersion=r&catalogVersion=c&campaignId=test' : '';
+      fetch.mockResolvedValueOnce(Response.json({ success: true, data: { sessionId: 'private' } }));
+      const response = await relay({ url: url.replace('versions', route) + filters });
+      expect(response.status).toBe(502);
+      expect(JSON.stringify(response.body)).not.toContain('private');
+    }
   });
 
   it('distingue les erreurs de requête, d’accès et de stockage, sans transférer les détails internes', async () => {

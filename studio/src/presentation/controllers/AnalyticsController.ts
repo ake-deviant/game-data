@@ -1,13 +1,23 @@
-import type { AnalyticsPeriod, AnalyticsVersions, ReadAnalytics } from '@game-data/application';
+import type { AnalyticsPeriod, AnalyticsVersions, JourneyReport, ReadAnalytics } from '@game-data/application';
 
 export type DuelAnalysis = Awaited<ReturnType<ReadAnalytics['confrontations']>>;
+export type InsightAnalysis = Awaited<ReturnType<ReadAnalytics['insights']>>;
+export type AnalyticsSection = 'confrontations' | 'pace' | 'balance' | 'bots' | 'quality';
 
-interface AnalyticsViewModel {
+interface Filters {
   period: AnalyticsPeriod;
+  source: 'human' | 'simulation' | 'client';
+  section: AnalyticsSection;
+  campaignId: string;
+}
+
+interface AnalyticsViewModel extends Filters {
   status: 'idle' | 'loading' | 'ready' | 'error';
   versions?: AnalyticsVersions;
   selected?: number;
   result?: DuelAnalysis;
+  insights?: InsightAnalysis;
+  journeys?: JourneyReport;
   error?: string;
 }
 
@@ -22,7 +32,9 @@ function lastSevenDays(now: number): AnalyticsPeriod {
 export class AnalyticsController {
   private generation = 0;
   private readonly listeners = new Set<() => void>();
-  private model: AnalyticsViewModel = { period: lastSevenDays(Date.now()), status: 'idle' };
+  private model: AnalyticsViewModel = {
+    period: lastSevenDays(Date.now()), status: 'idle', source: 'human', section: 'confrontations', campaignId: '',
+  };
   private readonly analytics: ReadAnalytics;
   public constructor(analytics: ReadAnalytics) {
     this.analytics = analytics;
@@ -39,39 +51,79 @@ export class AnalyticsController {
     this.listeners.forEach(listener => listener());
   }
 
-  public changePeriod(period: AnalyticsPeriod) {
+  private filters(): Filters {
+    const { period, source, section, campaignId } = this.model;
+    return { period, source, section, campaignId };
+  }
+
+  private reset(changes: Partial<Filters>) {
     ++this.generation;
-    this.present({ period, status: 'idle' });
+    this.present({ ...this.filters(), ...changes, status: 'idle' });
+  }
+
+  public changePeriod(period: AnalyticsPeriod) {
+    this.reset({ period });
+  }
+
+  public changeSource(source: Filters['source']) {
+    if (source !== this.model.source) this.reset({ source, section: source === 'simulation' ? 'bots' : 'confrontations', campaignId: '' });
+  }
+
+  public changeCampaign(campaignId: string) {
+    if (this.model.source === 'simulation') this.reset({ campaignId });
+  }
+
+  public async changeSection(section: AnalyticsSection) {
+    const { source, selected, insights, status } = this.model;
+    if (source === 'client' || status === 'loading' || section === this.model.section
+      || (source === 'human' ? section === 'bots' : section === 'confrontations')) return;
+    if (selected !== undefined && (!insights || section === 'confrontations')) {
+      await this.loadSelection(selected, section);
+    } else {
+      this.present({ ...this.model, section });
+    }
+  }
+
+  private async request(base: Filters & Pick<AnalyticsViewModel, 'versions' | 'selected'>,
+    load: () => Promise<Pick<AnalyticsViewModel, 'versions' | 'result' | 'insights' | 'journeys'>>) {
+    const request = ++this.generation;
+    this.present({ ...base, status: 'loading' });
+    try {
+      const data = await load();
+      if (request === this.generation) this.present({ ...base, ...data, status: 'ready' });
+    } catch (error) {
+      if (request === this.generation) this.present({ ...base, status: 'error',
+        error: error instanceof Error ? error.message : 'Bilan indisponible.' });
+    }
+  }
+
+  private scope() {
+    const { source, period, campaignId } = this.model;
+    return source === 'simulation' ? { ...period, campaignId } : period;
   }
 
   public async loadVersions() {
-    const request = ++this.generation;
-    const { period } = this.model;
-    this.present({ period, status: 'loading' });
-    try {
-      const versions = await this.analytics.versions(period);
-      if (request === this.generation) this.present({ period, status: 'ready', versions });
-    } catch (error) {
-      if (request === this.generation) this.present({ period, status: 'error', error: message(error) });
-    }
+    if (this.model.source === 'client') return;
+    const scope = this.scope();
+    await this.request(this.filters(), async () => ({ versions: await this.analytics.versions(scope) }));
   }
 
-  public async select(index: number) {
-    const { period, versions } = this.model;
+  public async loadJourneys() {
+    const { source, period } = this.model;
+    if (source === 'client') await this.request(this.filters(), async () => ({ journeys: await this.analytics.journeys(period) }));
+  }
+
+  public select(index: number) {
+    return this.loadSelection(index, this.model.section);
+  }
+
+  private async loadSelection(index: number, section: AnalyticsSection) {
+    const { versions } = this.model;
     const version = versions?.items[index];
     if (!version) return;
-    const request = ++this.generation;
-    const base = { period, versions, selected: index };
-    this.present({ ...base, status: 'loading' });
-    try {
-      const result = await this.analytics.confrontations({ ...period, ...version });
-      if (request === this.generation) this.present({ ...base, result, status: 'ready' });
-    } catch (error) {
-      if (request === this.generation) this.present({ ...base, status: 'error', error: message(error) });
-    }
+    const selection = { ...this.scope(), ...version };
+    await this.request({ ...this.filters(), section, versions, selected: index }, async () => section === 'confrontations'
+      ? { result: await this.analytics.confrontations(selection) }
+      : { insights: await this.analytics.insights(selection) });
   }
-}
-
-function message(error: unknown) {
-  return error instanceof Error ? error.message : 'Bilan indisponible.';
 }
