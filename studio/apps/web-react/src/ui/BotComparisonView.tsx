@@ -1,3 +1,4 @@
+import { botLabel } from './gamePlayerLabel';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { gameStatsComposition } from '../composition/gameStatsComposition';
 import type { BotMatchup } from '@game-data/application';
@@ -15,6 +16,10 @@ function formatRate(value: number | null): string {
 export function BotComparisonView({ comparisonController, comparisonPresenter, historyController, onGame }:
   Pick<Composition, 'comparisonController' | 'comparisonPresenter' | 'historyController'> & { onGame(id: string): void }) {
   const model = useSyncExternalStore(comparisonPresenter.subscribe, comparisonPresenter.getViewModel);
+  const { campaigns } = useSyncExternalStore(historyController.subscribe, historyController.getViewModel);
+  const known = campaigns.flatMap(game => game.players);
+  const bots = [...new Set(known.flatMap(p => p.botId ? [p.botId] : []))];
+  const commanders = new Map(known.map(p => [p.commanderId, p.commanderName]));
   const [draft, setDraft] = useState(model.matchup);
   const matchesOnlyFinished = model.matchesStatusFilter === 'finished';
   const filters: BotMatchup = {
@@ -44,7 +49,7 @@ export function BotComparisonView({ comparisonController, comparisonPresenter, h
       <div className="task-columns">
         <section className="surface p-5 space-y-3">
           <h2 className="section-title">Qui comparer ?</h2>
-          <p className="subtle">Choisissez une campagne pour remplir les deux côtés ou saisissez les identifiants des IA.</p>
+          <p className="subtle">Choisissez une campagne ou une IA suggérée. Vous pouvez aussi saisir un identifiant.</p>
           <form className="space-y-3" onSubmit={event => {
             event.preventDefault();
             if (!problem) void comparisonController.compare(filters, model.matchesStatusFilter);
@@ -55,14 +60,16 @@ export function BotComparisonView({ comparisonController, comparisonPresenter, h
               setDraft({ campaignId: game.campaignId, botA: a.botId ?? '', botB: b.botId ?? '',
                 commanderA: a.commanderId, commanderB: b.commanderId });
             }} />
+            <datalist id="known-bots">{bots.map(id => <option key={id} value={id}>{botLabel(id)}</option>)}</datalist>
+            <datalist id="known-commanders">{[...commanders].map(([id, name]) => <option key={id} value={id}>{name}</option>)}</datalist>
             {(['A', 'B'] as const).map(side => (
               <div key={side} className="grid grid-cols-2 gap-3">
                 <Field label={`Bot ${side}`}>
-                  <input className={inputClass} value={draft[`bot${side}`]}
+                  <input list="known-bots" className={inputClass} value={draft[`bot${side}`]}
                     onChange={event => setDraft({ ...draft, [`bot${side}`]: event.target.value })} />
                 </Field>
                 <Field label={`Commandant ${side}`}>
-                  <input className={inputClass} placeholder="Tous" value={draft[`commander${side}`] ?? ''}
+                  <input list="known-commanders" className={inputClass} placeholder="Tous" value={draft[`commander${side}`] ?? ''}
                     onChange={event => setDraft({ ...draft, [`commander${side}`]: event.target.value })} />
                 </Field>
               </div>
@@ -111,7 +118,7 @@ export function BotComparisonView({ comparisonController, comparisonPresenter, h
           <table className="analysis-table text-sm">
             <thead><tr><th>IA et commandant</th><th>Victoires</th><th>Défaites</th><th>Hors nuls</th><th>Nuls inclus</th></tr></thead>
             <tbody>{comparison.bots.map((bot, i) => <tr key={i}>
-              <th scope="row">{identical && !matchup.campaignId ? `Siège J${i + 1}` : i === 0 ? 'A' : 'B'} · {bot.botId}
+              <th scope="row">{identical && !matchup.campaignId ? `Siège J${i + 1}` : i === 0 ? 'A' : 'B'} · {botLabel(bot.botId)}
                 <p className="font-normal">{bot.commanderId ?? 'Tous les commandants'}</p>
               </th>
               <td className="text-xl font-semibold">{bot.wins}</td><td>{bot.losses}</td>

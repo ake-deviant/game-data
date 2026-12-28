@@ -15,6 +15,8 @@ const questions = {
   client: 'Suivre les étapes et les erreurs signalées.',
 };
 
+const dayLabel = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { timeZone: 'UTC', dateStyle: 'medium' });
+
 export function AnalyticsView({ controller, onGame, onGames }: {
   controller: AnalyticsController; onGame(id: string): void; onGames(id: string): void;
 }) {
@@ -27,6 +29,8 @@ export function AnalyticsView({ controller, onGame, onGames }: {
   const { campaigns, error: historyError, loading } = useSyncExternalStore(
     controller.history.subscribe, controller.history.getViewModel, controller.history.getViewModel,
   );
+  const hasSelection = selected !== undefined || !!journeys;
+  const historyOnly = result?.quality.historyOnlyGames ?? versions?.historyOnlyGames;
   const first = campaigns[0]?.campaignId;
   useEffect(() => {
     if (simulation && !campaignId && first) void controller.openCampaign(first);
@@ -73,9 +77,9 @@ export function AnalyticsView({ controller, onGame, onGames }: {
           {games && !busy && !versions && !error && <p>{games.length === 0 ? 'Aucune partie trouvée pour cette campagne.'
             : 'Aucune fin de partie enregistrée. Actualisez après la fin du duel.'}</p>}
         </> : <>
-        <details key={selected !== undefined || journeys ? 'loaded' : 'query'} open={selected === undefined && !journeys} className="space-y-3">
-          <summary>{selected !== undefined || journeys
-            ? `Du ${period.fromInclusive.slice(0, 10)} au ${period.toExclusive.slice(0, 10)} exclu · UTC · Modifier la période`
+        <details open={!hasSelection} className="space-y-3">
+          <summary>{hasSelection
+            ? `Du ${dayLabel(period.fromInclusive)} au ${dayLabel(period.toExclusive)} exclu · UTC · Modifier les filtres`
             : 'Période du bilan'}</summary>
         <h2 className="text-base font-semibold">{client ? 'Quand les observations ont-elles été reçues ?' : 'Sur quelle période les duels se sont-ils terminés ?'}</h2>
         <form className="flex flex-wrap items-end gap-4" onSubmit={event => {
@@ -94,26 +98,25 @@ export function AnalyticsView({ controller, onGame, onGames }: {
           <button type="submit" className={button} disabled={busy}>{client ? 'Charger les parcours' : 'Rechercher les versions'}</button>
           <p className="subtle self-end mb-2">31 jours maximum · UTC{client && ' · Un envoi différé peut changer de période.'}</p>
         </form>
+        {versions && versions.items.length > 0 && <VersionChoice controller={controller} />}
         </details>
         </>}
-        {versions && (versions.items.length === 0
-          ? <p role="status">{simulation ? 'Aucune mesure de groupe enregistrée. Le bilan individuel reste accessible.' : 'Aucune paire de versions disponible sur cette période. Bilans sans version · ' + versions.historyOnlyGames}</p>
-          : (!simulation || versions.items.length > 1) && <div className="flex flex-wrap items-end gap-4">
-              {simulation && <p>Cette campagne couvre plusieurs versions. Les mesures portent sur la version affichée.</p>}
-              <label className="max-w-full"><span className="studio-label">Règles et catalogue du serveur</span>
-                <select className={field + ' max-w-full'} value={selected ?? ''} onChange={event => void controller.select(Number(event.target.value))}>
-                  <option value="" disabled>Choisir les versions</option>
-                  {versions.items.map((v, i) => <option key={i} value={i}>{v.rulesetVersion} · {v.catalogVersion}</option>)}
-                </select>
-              </label>
-              {!simulation && selected !== undefined && <button className="secondary" disabled={busy} onClick={() => void controller.select(selected)}>Actualiser</button>}
-              {!simulation && <p className="subtle mb-2">Bilans sans version sur cette période · {result?.quality.historyOnlyGames ?? versions.historyOnlyGames}</p>}
-            </div>)}
-
+        {simulation && versions && versions.items.length > 1 && <VersionChoice controller={controller} />}
+        {simulation && versions?.items.length === 1 && <details>
+          <summary>Version du serveur</summary>
+          {versions.items[0].rulesetVersion} · {versions.items[0].catalogVersion}
+        </details>}
+        {versions && versions.items.length === 0 && <p role="status">{simulation
+          ? 'Aucune mesure de groupe enregistrée. Le bilan individuel reste accessible.'
+          : 'Aucune paire de versions disponible sur cette période.'}</p>}
+        {!simulation && !!historyOnly && <p className="notice">Bilans sans version sur cette période · {historyOnly}</p>}
+        <div className="flex items-center justify-between gap-3 flex-wrap">
         {!client && selected !== undefined && (!simulation || insights) && <nav className="segmented" aria-label="Indicateurs">
           {available.map(key => <button type="button" key={key} aria-pressed={key === section}
             disabled={busy} onClick={() => void controller.changeSection(key)}>{sections[key]}</button>)}
         </nav>}
+        {!simulation && selected !== undefined && <button className="secondary" disabled={busy} onClick={() => void controller.select(selected)}>Actualiser</button>}
+        </div>
         {busy && <p role="status">Chargement…</p>}
         {error && <p role="alert" className="text-rose-800">{error}</p>}
       </div>
@@ -122,6 +125,25 @@ export function AnalyticsView({ controller, onGame, onGames }: {
       {journeys && <JourneysView report={journeys} />}
     </section>
   );
+}
+
+function VersionChoice({ controller }: { controller: AnalyticsController }) {
+  const { versions, selected } = useSyncExternalStore(controller.subscribe, controller.getViewModel, controller.getViewModel);
+  if (!versions?.items.length) return null;
+  if (versions.items.length === 1) {
+    const { rulesetVersion, catalogVersion } = versions.items[0];
+    return <div className="flex items-center gap-4">
+      {selected === undefined && <button type="button" className="action" onClick={() => void controller.select(0)}>Afficher le bilan</button>}
+      <span className="subtle">Version du serveur · {rulesetVersion} · {catalogVersion}</span>
+    </div>;
+  }
+  return <label className="block max-w-full">
+    <span className="studio-label">Plusieurs versions disponibles · Choisir les règles et le catalogue du serveur</span>
+    <select className={field} value={selected ?? ''} onChange={event => void controller.select(Number(event.target.value))}>
+      <option value="" disabled>Choisir les versions</option>
+      {versions.items.map((v, i) => <option key={i} value={i}>{v.rulesetVersion} · {v.catalogVersion}</option>)}
+    </select>
+  </label>;
 }
 
 function DuelReport({ result }: { result: DuelAnalysis }) {
@@ -148,7 +170,8 @@ function DuelReport({ result }: { result: DuelAnalysis }) {
             <p>Décisions · {row.decisiveGames}. Taux sur tous les duels, nuls inclus · {row.commanderA} {rate(row.winRateA)} · {row.commanderB} {rate(row.winRateB)}.</p>
           </details>
         ))}
-        <p className={reconciled ? 'subtle' : 'notice'}>{reconciled ? 'Aucun écart détecté entre les bilans.' : 'Écart ou données incomplètes.'} Bilans incomplets · {quality.incompleteGames} · Divergences · {quality.mismatchedGames}</p>
+        <p className={reconciled ? 'subtle' : 'notice'}>{reconciled ? 'Aucun écart détecté entre les bilans.' : 'Écart ou données incomplètes.'} {!reconciled && <>Bilans incomplets · {quality.incompleteGames} · Divergences · {quality.mismatchedGames}</>}</p>
+        {!!quality.dropped && <p className="notice">Pertes depuis le démarrage du serveur, toutes sources · {quality.dropped}</p>}
         <details className="report-details space-y-3">
           <summary>Contrôle des résultats et méthode</summary>
           <p>A et B suivent l’ordre des identifiants des commandants, tous sièges confondus. Les parties ouvertes hors miroirs incluent les interruptions. Les totaux peuvent différer du tableau des combats vérifiés.</p>

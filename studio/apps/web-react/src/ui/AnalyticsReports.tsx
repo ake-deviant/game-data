@@ -1,3 +1,4 @@
+import { botLabel } from './gamePlayerLabel';
 import { useState, type ReactNode } from 'react';
 import type { JourneyReport } from '@game-data/application';
 import type { AnalyticsSection, InsightAnalysis } from '@game-data/presentation';
@@ -72,10 +73,19 @@ function Pace({ data }: { data: InsightAnalysis }) {
   </>;
 }
 
-const outcomeColumns = ['Victoires A', 'Victoires B', 'Nuls', 'Décisions', 'Taux décisifs', 'Nuls inclus'];
+const outcomeColumns = ['Victoires A', 'Victoires B', 'Nuls', 'Taux hors nuls', 'Détails'];
 function outcome(row: InsightAnalysis['matchups'][number] | NonNullable<InsightAnalysis['pairs']>[number]) {
   const rates = (a: number | null, b: number | null) => <span className="pair-rates">A · {rate(a)}<br/>B · {rate(b)}</span>;
-  return [row.winsA, row.winsB, row.draws, row.decisions, rates(row.decisiveA, row.decisiveB), rates(row.globalA, row.globalB)];
+  return [row.winsA, row.winsB, row.draws, rates(row.decisiveA, row.decisiveB), <details>
+    <summary>{'grid' in row ? 'Grille et taux' : 'Taux globaux'}</summary>
+    {'botA' in row && <p>{row.botA} · {row.botB}</p>}
+    {'grid' in row && <>
+      <p>Grille · {row.grid ?? 'Inconnu'}</p>
+      <p>Niveaux · A {row.levelA ?? 'Inconnu'} · B {row.levelB ?? 'Inconnu'}</p>
+    </>}
+    <p>Décisions · {row.decisions}</p>
+    <p>Nuls inclus</p>{rates(row.globalA, row.globalB)}
+  </details>];
 }
 
 function Balance({ data }: { data: InsightAnalysis }) {
@@ -87,8 +97,8 @@ function Balance({ data }: { data: InsightAnalysis }) {
     </nav>
     <div hidden={detail !== 'Commandants'}>
     <Rows title="Confrontations par siège et grille" items={data.matchups}
-      columns={['Commandant A', 'Commandant B', 'Siège de A', 'Grille initiale', 'Combats', ...outcomeColumns]}
-      cells={row => [<>{row.commanderA}<br/>Niv. {row.levelA ?? 'Inconnu'}</>, <>{row.commanderB}<br/>Niv. {row.levelB ?? 'Inconnu'}</>, row.seatA, row.grid, row.completedGames, ...outcome(row)]}>
+      columns={['Commandant A', 'Commandant B', 'Siège de A', 'Combats', ...outcomeColumns]}
+      cells={row => [row.commanderA, row.commanderB, row.seatA, row.completedGames, ...outcome(row)]}>
       <p>A et B suivent l’ordre des identifiants des commandants. Le taux décisif exclut les nuls. Le taux global les inclut.
         La grille est une empreinte des positions initiales.</p>
     </Rows>
@@ -143,7 +153,7 @@ export function InsightsView({ data, section }: { data: InsightAnalysis; section
     </p>}
     {section === 'bots' && report.bots && report.bots.pairedGames > 0 && pairs && <Rows title="Résultats des paires avec inversion des sièges"
       columns={['Bot A', 'Bot B', 'Paires', ...outcomeColumns]} items={pairs}
-      cells={row => [row.botA, row.botB, row.pairs, ...outcome(row)]}>
+      cells={row => [botLabel(row.botA), botLabel(row.botB), row.pairs, ...outcome(row)]}>
       <p>Manches appariées · {report.bots.pairedGames} sur {report.completedGames} · Hors paires · {report.bots.unpairedGames}</p>
       <p>Chaque paire regroupe deux manches. A et B désignent les bots malgré le changement de siège.
         Le taux décisif exclut les nuls. Le taux global les inclut.</p>
@@ -165,10 +175,12 @@ export function JourneysView({ report }: { report: JourneyReport }) {
   return <>
     <ReportHeader report={report}>{report.receivedEvents} événements reçus · Tentatives incomplètes · {report.incompleteAttempts}</ReportHeader>
     <Rows key={kind} title="Étapes déclarées par le client"
-      columns={['Client', 'Parcours', 'Étape', 'Contenu', 'Version du contenu', 'Événements', 'Tentatives', 'Temps écoulé moyen']}
+      columns={['Parcours', 'Étape', 'Événements', 'Tentatives', 'Temps moyen', 'Détails']}
       items={report.items.filter(row => !kind || row.kind === kind)}
-      cells={row => [row.clientVersion, kinds[row.kind], stages[row.stage], row.contentId ?? '—', row.contentVersion ?? '—',
-        row.events, row.attempts, measure(row.meanElapsedMs, 'ms')]}>
+      cells={row => [kinds[row.kind], stages[row.stage], row.events, row.attempts, measure(row.meanElapsedMs, 'ms'),
+        <details><summary>{row.contentId ?? 'Versions'}</summary>
+          Client · {row.clientVersion}<br/>Version du contenu · {row.contentVersion ?? '—'}
+        </details>]}>
       <p>Le filtre agit sur les lignes. Les totaux couvrent toute la période. Une tentative peut traverser plusieurs étapes. Les tentatives sans début ou sans fin apparaissent dans le total des parcours incomplets.
         Les erreurs et la disponibilité sont comptées séparément.</p>
       <label>Afficher les lignes du parcours

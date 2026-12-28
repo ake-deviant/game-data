@@ -1,3 +1,4 @@
+import { botLabel } from './gamePlayerLabel';
 import { useEffect, useSyncExternalStore } from 'react';
 import { simulationLimits, type Campaign, type SimulationOptions, type SimulationConfig } from '@game-data/application';
 import { campaignMatchup } from '@game-data/presentation';
@@ -30,7 +31,7 @@ function Settings({ config, options, edit }: {
               <Field label={`Bot ${side}`}>
                 <select required className={inputClass} value={player.botId} onChange={event => change({ botId: event.target.value })}>
                   <option value="">Choisir un bot</option>
-                  {options.bots.map(bot => <option key={bot.id} value={bot.id}>{bot.id}</option>)}
+                  {options.bots.map(bot => <option key={bot.id} value={bot.id}>{botLabel(bot.id)}</option>)}
                 </select>
               </Field>
               <Field label={`Commandant ${side}`}>
@@ -45,7 +46,7 @@ function Settings({ config, options, edit }: {
       </div>
       <div className="mt-5 grid gap-4 grid-cols-2 border-t border-slate-200 pt-4">
         {([['games', 'Nombre de parties'], ['budgetMs', 'Temps par bot et par tour (ms)'], ['seed', 'Graine']] as const).map(([key, label]) => (
-          <Field key={key} label={label}>
+          <Field key={key} label={label} hint={key === 'seed' ? 'Point de départ du tirage aléatoire.' : key === 'budgetMs' ? '1 000 ms = 1 seconde.' : undefined}>
             <input required className={inputClass} type="number" step={1} {...simulationLimits[key]}
               value={Number.isNaN(config[key]) ? '' : config[key]}
               onChange={event => edit({ ...config, [key]: event.target.valueAsNumber })} />
@@ -89,7 +90,7 @@ function Results({ campaign, options }: { campaign: Campaign; options: Simulatio
           const commander = options.commanders.find(cmd => cmd.id === player.commanderId);
           return (
             <div key={index} className="rounded-lg bg-slate-50 p-4">
-              <p className="text-sm text-slate-700">{index === 0 ? 'A' : 'B'} · {player.botId} · {commander?.name ?? player.commanderId}</p>
+              <p className="text-sm text-slate-700">{index === 0 ? 'A' : 'B'} · {botLabel(player.botId)} · {commander?.name ?? player.commanderId}</p>
               <p className="mt-2 text-xl font-semibold text-slate-900">{wins} victoire{wins > 1 ? 's' : ''}
                 <span className="ml-3 text-sm text-slate-600">{completed ? (100 * wins / completed).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %' : '—'}</span>
               </p>
