@@ -19,7 +19,7 @@ describe('Proxy local des simulations', () => {
       expect(result).toBeUndefined();
       expect(headers).toEqual({ host, 'x-whl-studio': '1', 'x-whl-simulation-token': 'test-token' });
     }
-    expect(relay('GET', '/api/game-stats', {}).headers).toEqual({ host });
+    expect(relay('GET', '/api/game-stats', { 'x-whl-replays': '1', 'x-whl-participants-read': '1' }).headers).toEqual({ host });
   });
 
   it('bloque les écritures hors origine et les chemins inattendus', () => {

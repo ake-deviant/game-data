@@ -1,10 +1,11 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import type { gameStatsComposition } from '../composition/gameStatsComposition';
-import type { RecordedGame, GameMode, GameStatus } from '@game-data/application';
+import type { RecordedGame, GameMode, GameStatus, ParticipantNames } from '@game-data/application';
 import { CampaignSelect } from './CampaignHistory';
 import { formatDate, formatDuration, reasons } from './GameReport';
 import { Icon, inputClass, Field } from './ui-kit';
 import { readingLabel } from './gamePlayerLabel';
+import { gamesHomeLabels, gamesHomeTitle } from './gamesHomeLabels';
 
 type Composition = ReturnType<typeof gameStatsComposition>;
 
@@ -71,19 +72,20 @@ export function Pagination({ page, totalPages, onChange }: { page: number; total
   );
 }
 
-function FaceOff({ game }: { game: RecordedGame }) {
+function FaceOff({ game, pseudos }: { game: RecordedGame; pseudos?: ReadonlyMap<string, string> }) {
   const { result, status, players } = game;
+  const labels = gamesHomeLabels(game, pseudos);
   const winner = status === 'finished' && result?.outcome === 'win'
     ? players.find(p => p.playerId === result.winnerId) : undefined;
   const label = status !== 'finished' ? STATUS_LABELS[status] : result?.outcome === 'draw'
     ? 'Match nul' : winner ? 'contre' : 'Résultat indisponible';
 
-  const participant = (player: RecordedGame['players'][number]) =>
-    <div className="face-player" data-winner={player === winner || undefined}>
+  const participant = (index: 0 | 1) =>
+    <div className="face-player" data-winner={players[index] === winner || undefined}>
       <div>
         <div className="face-name">
-          <strong>{readingLabel(game, player)}</strong>
-          {player === winner && <span className="face-badge">
+          <strong>{labels[index].name}</strong>
+          {players[index] === winner && <span className="face-badge">
             <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M6 3h12v5c0 4-2 7-6 7s-6-3-6-7zM6 5H2c0 5 2 6 5 6m11-6h4c0 5-2 6-5 6m-5 4v5m-4 1h8"/>
@@ -91,19 +93,19 @@ function FaceOff({ game }: { game: RecordedGame }) {
             Vainqueur
           </span>}
         </div>
-        <span className="subtle">{player.commanderName ?? player.commanderId}</span>
+        <span className="subtle">{labels[index].detail}</span>
       </div>
-      <b>{player.healthPoints} <small>PV</small></b>
+      <b>{players[index].healthPoints} <small>PV</small></b>
     </div>;
   return <div className="face-off">
-    {participant(players[0])}
+    {participant(0)}
     <span className="face-state" data-status={status}>{label}</span>
-    {participant(players[1])}
+    {participant(1)}
   </div>;
 }
 
-function GameSummary({ game, onOpen, onCampaign }: {
-  game: RecordedGame; onOpen(): void; onCampaign?(campaign: string): void;
+function GameSummary({ game, pseudos, onOpen, onCampaign }: {
+  game: RecordedGame; pseudos?: ReadonlyMap<string, string>; onOpen(): void; onCampaign?(campaign: string): void;
 }) {
   const { startedAt, mode, reason, campaignId, turnCount } = game;
   const date = formatDate(startedAt);
@@ -113,7 +115,7 @@ function GameSummary({ game, onOpen, onCampaign }: {
       <p className="subtle">{MODE_LABELS[mode]}</p>
       {(reason === 'disconnect' || reason === 'forfeit') && <p className="subtle">{reasons[reason]}</p>}
     </div>
-    <FaceOff game={game} />
+    <FaceOff game={game} pseudos={pseudos} />
     <div className="game-duration">
       {turnCount} tour{turnCount !== 1 && 's'}
       <p className="subtle">{formatDuration(game.durationMinutes)}</p>
@@ -127,8 +129,23 @@ function GameSummary({ game, onOpen, onCampaign }: {
   </article>;
 }
 
-export function GameStatsView({ statsController, statsPresenter, historyController, onCampaign }:
-  Pick<Composition, 'statsController' | 'statsPresenter' | 'historyController'> & { onCampaign(id: string): void }) {
+function usePageNames(reader: Composition['participantNames'], page?: readonly RecordedGame[]) {
+  const [result, setResult] = useState<{ page: readonly RecordedGame[]; names: ParticipantNames }>();
+  useEffect(() => {
+    setResult(undefined);
+    if (!page?.length) return;
+    const request = new AbortController();
+    // Au remontage, le rafraîchissement peut immédiatement remplacer la page précédente.
+    void Promise.resolve().then(() => reader.execute(page, request.signal)).then(names => {
+      if (!request.signal.aborted) setResult({ page, names });
+    });
+    return () => request.abort();
+  }, [page, reader]);
+  return result && result.page === page ? result.names : undefined;
+}
+
+export function GameStatsView({ statsController, statsPresenter, historyController, participantNames, onCampaign }:
+  Pick<Composition, 'statsController' | 'statsPresenter' | 'historyController' | 'participantNames'> & { onCampaign(id: string): void }) {
   const model = useSyncExternalStore(statsPresenter.subscribe, statsPresenter.getViewModel, statsPresenter.getViewModel);
   const history = useSyncExternalStore(historyController.subscribe, historyController.getViewModel, historyController.getViewModel);
   const { mode, status, campaignId, page } = model.filters;
@@ -136,7 +153,13 @@ export function GameStatsView({ statsController, statsPresenter, historyControll
   const browsingHistory = filtered || (page ?? 1) > 1;
   const [full, setFull] = useState(browsingHistory);
   const featured = history.latest ?? model.games[0];
-  const games = full ? model.games : model.games.filter(game => game.gameId !== featured?.gameId).slice(0, 4);
+  const visible = useMemo(() => {
+    if (full || !featured) return model.games;
+    return [featured, ...model.games.filter(game => game.gameId !== featured.gameId).slice(0, 4)];
+  }, [full, featured, model.games]);
+  const games = full ? visible : visible.slice(1);
+  const ready = model.status === 'ready' && (full || !history.loading);
+  const names = usePageNames(participantNames, ready ? visible : undefined);
 
   useEffect(() => {
     if (statsPresenter.getViewModel().status !== 'loading') void statsController.refresh();
@@ -152,7 +175,7 @@ export function GameStatsView({ statsController, statsPresenter, historyControll
       {!full && history.error && <p role="alert">{history.error}</p>}
       {!full && featured && <section className="surface games-featured">
         <h2 className="eyebrow">{history.latest ? 'Dernière partie de bots' : 'Dernière partie'}</h2>
-        <GameSummary game={featured} onOpen={() => open(featured.gameId)} onCampaign={onCampaign} />
+        <GameSummary game={featured} pseudos={names?.get(featured)} onOpen={() => open(featured.gameId)} onCampaign={onCampaign} />
       </section>}
       <section className="surface">
         <header className="games-header">
@@ -197,7 +220,7 @@ export function GameStatsView({ statsController, statsPresenter, historyControll
               ))}
             </select>
           </Field>
-          <CampaignSelect history={historyController} selected={campaignId}
+          <CampaignSelect history={historyController} selected={campaignId} title={gamesHomeTitle}
             onSelect={game => void statsController.load({ page: 1, pageSize: 50, status, mode: game ? 'bot-vs-bot' : mode, campaignId: game?.campaignId })} />
           {campaignId && <button type="button" className="link-button"
             onClick={() => onCampaign(campaignId)}>Analyser la campagne</button>}
@@ -231,7 +254,7 @@ export function GameStatsView({ statsController, statsPresenter, historyControll
         )}
 
         {model.status === 'ready' && games.map(game =>
-          <GameSummary key={game.gameId} game={game} onOpen={() => open(game.gameId)} />)}
+          <GameSummary key={game.gameId} game={game} pseudos={names?.get(game)} onOpen={() => open(game.gameId)} />)}
         {full && model.status === 'ready' && games.length > 0 && (
           <div className="flex items-center justify-between border-t border-slate-200 px-4 py-2">
             <span className="text-xs text-slate-600">{model.pagination.total} partie{model.pagination.total !== 1 ? 's' : ''}</span>

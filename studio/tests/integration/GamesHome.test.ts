@@ -4,9 +4,10 @@ import { describe, expect, it, vi } from 'vitest';
 import type { RecordedGame, RecordedParticipant } from '@game-data/application';
 import { gameStatsComposition } from '../../apps/web-react/src/composition/gameStatsComposition';
 import { GameStatsView } from '../../apps/web-react/src/ui/GameStatsView';
+import { gamesHomeLabels } from '../../apps/web-react/src/ui/gamesHomeLabels';
 
 const player: RecordedParticipant = {
-  playerId: 'A', botId: 'heuristic-v4', commanderId: 'Safari', commanderName: null,
+  playerId: 'A', botId: 'heuristic-v4', commanderId: 'Safari', commanderName: 'Safari',
   controller: 'bot', healthPoints: 0, rawHealthPoints: 0,
 };
 const date = '2026-12-01T12:00:00Z';
@@ -45,7 +46,7 @@ describe('Accueil des parties', () => {
       .split('<article').slice(1);
     for (const html of [main, rematch]) {
       expect(html.match(/Vainqueur/g)).toHaveLength(1);
-      expect(html).toMatch(/data-winner="true"><div><div class="face-name"><strong>IA v5<\/strong>.*<svg.*Vainqueur/);
+      expect(html).toMatch(/data-winner="true"><div><div class="face-name"><strong>heuristic-v5<\/strong>.*<svg.*Vainqueur/);
     }
     expect(main.indexOf('Vainqueur')).toBeGreaterThan(main.indexOf('>contre<'));
     expect(rematch.indexOf('Vainqueur')).toBeLessThan(rematch.indexOf('>contre<'));
@@ -63,11 +64,47 @@ describe('Accueil des parties', () => {
     expect(html).not.toContain('Vainqueur');
   });
 
-  it('distingue deux IA identiques, y compris si leur ordre est inversé', () => {
+  it('distingue deux bots identiques par commandant puis par numéro, y compris après inversion', () => {
     const game: RecordedGame = { ...duel, players: [{ ...duel.players[1], botId: player.botId }, player] };
-    expect(render([game], game)).toMatch(/B · IA v4.*Vainqueur.*A · IA v4/);
+    expect(render([game], game)).toMatch(/heuristic-v4.*Vainqueur.*Joueur 1 · Safari.*heuristic-v4.*Joueur 2 · Safari/);
     const outside = { ...game, campaignId: undefined };
-    expect(render([outside], outside)).toMatch(/J1 · IA v4.*Vainqueur.*J2 · IA v4/);
+    expect(render([outside], outside)).toMatch(/Joueur 1 · Safari.*Joueur 2 · Safari/);
+    const distinct: RecordedGame = { ...game, players: [game.players[0], { ...player, commanderName: 'Erwan' }] };
+    const html = render([distinct], distinct);
+    expect(html).toMatch(/heuristic-v4.*Safari.*heuristic-v4.*Erwan/);
+    expect(html).not.toMatch(/Joueur|IA v|Level|[AB] · /);
+  });
+
+  it('filtre les identifiants jusque dans les champs de texte et le choix des campagnes', () => {
+    const uuid = '11111111-2222-4333-8444-555555555555';
+    const game = { ...duel, campaignId: 'test', players: [
+      { ...player, botId: uuid, commanderName: 'test ' + uuid },
+      { ...duel.players[1], playerId: uuid, commanderName: null, commanderId: '12' },
+    ] as const };
+    const composition = gameStatsComposition();
+    composition.statsPresenter.gamesLoaded([game], { page: 1, pageSize: 50, total: 1, totalPages: 1 }, { campaignId: 'test' });
+    vi.spyOn(composition.historyController, 'getViewModel').mockReturnValue({ campaigns: [game], loading: false, latest: game });
+    const html = renderToStaticMarkup(createElement(GameStatsView, { ...composition, onCampaign: vi.fn() }));
+    expect(html).toContain('Bot · Commandant inconnu contre heuristic-v5 · Commandant inconnu');
+    for (const markup of [html, render([game], game)]) {
+      expect(markup).not.toContain(uuid);
+      expect(markup).not.toMatch(/>12<|IA v|Level|[AB] · /);
+    }
+  });
+
+  it('utilise les pseudos privés lisibles et distingue les homonymes', () => {
+    const human = { ...player, controller: 'human' as const, botId: null, playerId: 'private-id' };
+    const game: RecordedGame = { ...duel, mode: 'online', players: [human, { ...human, playerId: 'other-id' }] };
+    const names = new Map([['private-id', '  Élise '], ['other-id', 'élise']]);
+    expect(gamesHomeLabels(game, names)).toEqual([
+      { name: 'Élise', detail: 'Joueur 1 · Safari' }, { name: 'élise', detail: 'Joueur 2 · Safari' },
+    ]);
+    for (const value of [' ', '11111111-2222-4333-8444-555555555555', 'Player private-id', 'private-id',
+      'other-id', 'A', 'B', 'bot-127', '0123456789abcdef01234567', 'Lune\n']) {
+      names.set('private-id', value);
+      expect(gamesHomeLabels(game, names)[0].name).toBe('Joueur 1');
+    }
+    expect(gamesHomeLabels(game)[1].name).toBe('Joueur 2');
   });
 
   it('présente aussi une partie sans bot et un historique vide', () => {

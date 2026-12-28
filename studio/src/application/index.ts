@@ -97,6 +97,7 @@ export type {
   GameStatsReader,
 } from './ports/GameStatsReader.ts';
 export { ListRecordedGames } from './use-cases/ListRecordedGames.ts';
+export { ReadParticipantNames, type ParticipantNames, type ParticipantNamesReader } from './use-cases/ReadParticipantNames.ts';
 export { GetRecordedGame } from './use-cases/GetRecordedGame.ts';
 export { CompareBots } from './use-cases/CompareBots.ts';
 export type * from './ports/SimulationGateway.ts';

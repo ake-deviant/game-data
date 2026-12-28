@@ -26,10 +26,18 @@ npm run build
 
 La barre latérale regroupe les huit modules. Les onglets en haut de page changent de tâche. Dans une fiche, les sections permettent d’examiner un sujet à la fois. Changer de section conserve la saisie en cours. Enregistrez avant de quitter le module ou de changer d’élément.
 
-- **Statistiques → Parties** présente l’historique. Chaque ligne ouvre un bilan. Le dernier duel de bots est accessible directement au-dessus des filtres.
+- **Statistiques → Parties** présente la dernière partie de bots et jusqu’à quatre autres parties récentes. **Voir tout l’historique** donne accès aux filtres et à la pagination. Chaque ligne ouvre un bilan.
 - **Commandants**, **Pions** et **Compétences** donnent accès aux fiches. La proposition en production se prépare séparément depuis **Commandants**.
 - **Grilles → Éditeur** ouvre le choix de l’armée. Passez par **Grilles enregistrées** pour retrouver une composition existante.
 - **Puzzles** regroupe les titres et les objectifs. **Traductions** permet la révision par langue et par domaine. **Audio** sépare la préparation des répliques des crédits.
+
+### Lire les noms dans Parties
+
+Le trophée désigne le vainqueur enregistré. Le nom du bot, par exemple `heuristic-v4`, figure au-dessus du commandant. Si les deux côtés sont identiques, « Joueur 1 » et « Joueur 2 » indiquent leur ordre dans cette partie.
+
+Pour les humains, l’accueil et l’historique affichent le pseudo privé de la partie quand il est disponible. « Joueur 1 » ou « Joueur 2 » reste visible si le pseudo manque, ressemble à un identifiant technique ou ne peut pas être attribué avec certitude.
+
+Le Studio local regroupe les parties visibles avec des humains dans une lecture de `GET /api/studio-participants`. Le proxy Vite interroge uniquement la route locale `GET /api/replays/participants` en version 1. Le rapprochement utilise la partie et le joueur ensemble. Les pseudos restent en mémoire pour la page affichée. La liste reste consultable avec un serveur plus ancien ou sans archive.
 
 ## Simuler des parties
 
