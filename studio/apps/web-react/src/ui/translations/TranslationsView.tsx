@@ -104,10 +104,10 @@ export function TranslationsView({ dirty, onDirty }: { dirty: boolean; onDirty: 
     <div className="tr-heading">
       <div>
         <div className="tr-kicker">Catalogue interne · {data.entries.length} clés · {data.languages.length} langues</div>
-        <h2>Traductions</h2>
+        <h2>Réviser les textes du jeu</h2>
       </div>
       <div className="tr-actions">
-        <button onClick={() => navigate(() => setModal('batch'), true)}><Icon name="upload" className="size-4" />Lot agent</button>
+        <button onClick={() => navigate(() => setModal('batch'), true)}><Icon name="upload" className="size-4" />Lot de traductions</button>
         <button onClick={() => navigate(() => setModal('language'), true)}><Icon name="languages" className="size-4" />Ajouter une langue</button>
         <button className="primary" onClick={() => navigate(() => setModal('key'), true)}><Icon name="plus" className="size-4" />Nouvelle clé</button>
       </div>
@@ -159,14 +159,14 @@ export function TranslationsView({ dirty, onDirty }: { dirty: boolean; onDirty: 
           </select>
         </div>
         <div className="tr-columns">
-          <span>Clé · {rows.length}</span><span>English</span><span>{target === '*' ? 'Langue' : isEnglish ? 'Français' : names[target]}</span><span>État</span>
+          <span>Texte · {rows.length}</span><span>Anglais</span><span>{target === '*' ? 'Langue' : isEnglish ? 'Français' : names[target]}</span><span>État</span>
         </div>
         <div className="tr-scroll">
           {rows.map(row => {
             const translation = row.entry.texts[isEnglish ? 'fr' : row.code];
             return <button key={row.id} id={'tr-row-' + row.id} className="tr-row" aria-pressed={active?.id === row.id}
               onClick={() => go(row.id)} title={row.entry.key}>
-              <span><code>{row.entry.key}</code><small>{row.entry.context}</small></span>
+              <span><b>{row.entry.context || row.entry.key}</b><code>{row.entry.key}</code></span>
               <span lang="en">{row.entry.texts.en?.value || <i>Vide</i>}</span>
               <span dir="auto">{target === '*' && <b>{row.code.toUpperCase()} </b>}{translation?.value || <i>Vide</i>}</span>
               <span className={'tr-tag ' + row.state}>{status[row.state]}</span>

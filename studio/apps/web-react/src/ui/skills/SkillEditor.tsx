@@ -73,6 +73,7 @@ export function SkillEditor({ target, catalog, onSaved, onDeleted, onDirty, onCa
     ...(creating ? skillTextsProblems(texts, draft) : []),
   ];
   const shown = submitted ? problems : undefined;
+  const singleFieldError = problems.length === 1 && ['displayName', 'id', 'visualKey'].includes(problems[0].field);
   const dirty = JSON.stringify(draft) !== JSON.stringify(initial) || (creating && Object.values(texts).some(value => value.trim()));
   const names = (list: SkillDraft['descriptionParams']) => list.map(param => param.name).sort().join();
   const variablesChanged = !creating && (names(draft.descriptionParams) !== names(initial.descriptionParams)
@@ -94,8 +95,13 @@ export function SkillEditor({ target, catalog, onSaved, onDeleted, onDirty, onCa
     setSubmitted(true);
     if (problems.length) {
       setPage(problemPage(problems[0].field));
-      requestAnimationFrame(() => document.getElementById('skill-errors')?.focus());
-      setError(problems.length === 1 ? 'Un point est à corriger avant d’enregistrer.' : problems.length + ' points sont à corriger avant d’enregistrer.');
+      requestAnimationFrame(() => {
+        const firstError = document.getElementById('skill-errors') ?? document.querySelector<HTMLElement>('.editor-pages [data-field-error]');
+        const input = firstError?.closest('label')?.querySelector('input, textarea, select');
+        if (input instanceof HTMLElement) input.focus();
+        else firstError?.focus();
+      });
+      setError('');
       return;
     }
     setSaving(true);
@@ -203,6 +209,18 @@ export function SkillEditor({ target, catalog, onSaved, onDeleted, onDirty, onCa
               <Icon name="trash" className="size-4" /> Supprimer
             </button>
           </div>
+        </div>
+      )}
+
+      {shown && problems.length > 0 && !singleFieldError && (
+        <div id="skill-errors" tabIndex={-1} role="alert" className="rounded-xl border border-rose-400/25 bg-rose-500/[0.06] p-4">
+          <p className="flex items-center gap-2 text-sm font-semibold text-rose-800"><Icon name="warning" className="size-4" /> À corriger</p>
+          <ul className="mt-2 space-y-1 text-xs text-rose-800">
+            {problems.map((problem, index) => <li key={index}><button type="button" className="text-left underline" onClick={() => {
+              setPage(problemPage(problem.field));
+              requestAnimationFrame(() => document.querySelector('.editor-pages')?.scrollIntoView({ block: 'center' }));
+            }}>{where(problem.field)} · {problem.message}</button></li>)}
+          </ul>
         </div>
       )}
 
@@ -323,18 +341,6 @@ export function SkillEditor({ target, catalog, onSaved, onDeleted, onDirty, onCa
           </>}
       </Panel> },
       ]} />
-
-      {submitted && problems.length > 0 && (
-        <div id="skill-errors" tabIndex={-1} role="alert" className="rounded-xl border border-rose-400/25 bg-rose-500/[0.06] p-4">
-          <p className="flex items-center gap-2 text-sm font-semibold text-rose-800"><Icon name="warning" className="size-4" /> À corriger</p>
-          <ul className="mt-2 space-y-1 text-xs text-rose-800">
-            {problems.map((problem, index) => <li key={index}><button type="button" className="text-left underline" onClick={() => {
-              setPage(problemPage(problem.field));
-              requestAnimationFrame(() => document.querySelector('.editor-pages')?.scrollIntoView({ block: 'center' }));
-            }}>{where(problem.field)} · {problem.message}</button></li>)}
-          </ul>
-        </div>
-      )}
 
       <div className="sticky bottom-2 z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-md backdrop-blur">
         <p role={error ? 'alert' : 'status'} className={'min-w-0 flex-1 whitespace-pre-line text-xs ' + (error ? 'text-rose-800' : dirty ? 'text-teal-800' : 'text-slate-600')}>

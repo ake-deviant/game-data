@@ -41,8 +41,8 @@ export function SkillLevelsEditor({ draft, onChange, problems, disabled }: {
                 ? <Badge tone="emerald">Achetable en partie</Badge>
                 : <Badge>Niveau de départ uniquement</Badge>)}
             </div>
-            <div className="space-y-4 p-4">
-              <div className="grid gap-3 sm:grid-cols-2">
+            <div className="level-settings">
+              <div className="grid gap-3">
                 {(['skillPointCost', 'requiredInfluencePoints'] as const).map(key => (
                   <label key={key} className="block">
                     <span className="mb-1.5 flex items-center gap-1 text-xs font-bold uppercase tracking-wide text-slate-600">
@@ -56,10 +56,10 @@ export function SkillLevelsEditor({ draft, onChange, problems, disabled }: {
                     <FieldError problems={problems} field={at + '.' + key} />
                   </label>
                 ))}
+                <FieldError problems={problems} field={at + '.costs'} />
               </div>
-              <FieldError problems={problems} field={at + '.costs'} />
 
-              <div>
+              <div className="min-w-0">
                 <p className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-600">Effets réglés</p>
                 <div className="space-y-2">
                   {level.effects.length === 0 && (
@@ -72,8 +72,8 @@ export function SkillLevelsEditor({ draft, onChange, problems, disabled }: {
                       <div key={effect.key + effectIndex}>
                         <div className="grid grid-cols-[minmax(0,1fr)_9rem_auto] items-center gap-2">
                           <span className="min-w-0">
-                            <span className="block truncate text-sm text-slate-800">{option?.label ?? effect.key}</span>
-                            <span className="block truncate font-mono text-xs text-slate-600">{effect.key}</span>
+                            <span title={effect.key} className="block text-sm text-slate-800">{option?.label ?? effect.key}</span>
+                            {option && <span className="sr-only">{effect.key}</span>}
                           </span>
                           <div className="relative">
                             <input type="number" min="0" max={option?.rule.percent ? 100 : undefined} step={option?.rule.integer ? 1 : 'any'}

@@ -22,6 +22,15 @@ npm run dev
 npm run build
 ```
 
+## Se repérer dans le Studio
+
+La barre latérale regroupe les huit modules. Les onglets en haut de page changent de tâche. Dans une fiche, les sections permettent d’examiner un sujet à la fois. Changer de section conserve la saisie en cours. Enregistrez avant de quitter le module ou de changer d’élément.
+
+- **Statistiques → Parties** présente l’historique. Chaque ligne ouvre un bilan. Le dernier duel de bots est accessible directement au-dessus des filtres.
+- **Commandants**, **Pions** et **Compétences** donnent accès aux fiches. La proposition en production se prépare séparément depuis **Commandants**.
+- **Grilles → Éditeur** ouvre le choix de l’armée. Passez par **Grilles enregistrées** pour retrouver une composition existante.
+- **Puzzles** regroupe les titres et les objectifs. **Traductions** permet la révision par langue et par domaine. **Audio** sépare la préparation des répliques des crédits.
+
 ## Simuler des parties
 
 Ouvrir **Statistiques → Simulations** dans le Studio local. Les choix proviennent du serveur de jeu configuré avec `GAME_STATS_SERVER_URL` (par défaut `http://localhost:3000`). Le catalogue de travail reste séparé. Si le serveur exige `SBA_SIMULATION_TOKEN`, définir la même variable dans l’environnement de Vite avant son démarrage. Le proxy local transmet le jeton au serveur.
@@ -29,31 +38,31 @@ Ouvrir **Statistiques → Simulations** dans le Studio local. Les choix provienn
 1. Choisir le bot et le commandant de chaque participant. Le Studio propose V4 et V5 avec Safari si le serveur les fournit. Les deux côtés peuvent être identiques.
 2. Régler le nombre total de parties (1 à 100), la grille, la graine et le temps de calcul commun (100 à 10 000 ms par bot et par tour). Avec inversion, un nombre pair donne une revanche à chaque partie.
 3. Vérifier la disponibilité de MongoDB avant de cliquer sur **Démarrer la campagne**. Le serveur exécute les parties sans Unity. Revenir dans **Simulations** pour suivre la campagne ou en demander l’arrêt.
-4. Cliquer sur **Voir le bilan** en haut de **Simulations** pour ouvrir la dernière partie. Pour une série, **Voir les parties** donne accès à chaque bilan. **Comparer cette campagne** regroupe les résultats des deux participants, avec les interruptions à part.
+4. Cliquer sur **Voir le duel** ou **Voir le dernier duel** dans **Simulations** pour ouvrir la dernière partie. Pour une série, **Voir les parties** donne accès à chaque bilan. **Comparer cette campagne** regroupe les résultats des deux participants, avec les interruptions à part.
 
 Après réouverture, **Statistiques → Parties → Dernière partie de bots** retrouve le dernier duel enregistré même si le serveur ne connaît plus la simulation en mémoire. Le filtre **Campagne de bots** utilise la date locale et les adversaires. **Charger les campagnes plus anciennes** parcourt l’historique par lots de 100 parties.
 
-Dans **Comparaison IA**, renseigner les identifiants des deux commandants pour comparer des armées précises (par exemple `Safari`, `Erwan` ou `12` pour Aegis). Avec deux bots différents, vider les deux champs permet de regrouper toutes les armées. Pour deux couples bot-commandant identiques, la comparaison distingue A et B dans une campagne et les sièges J1 et J2 sans filtre de campagne.
+Dans **Comparaison IA**, choisir une campagne ou utiliser les suggestions issues des campagnes chargées. Renseigner les identifiants des deux commandants pour comparer des armées précises (par exemple `Safari`, `Erwan` ou `12` pour Aegis). Avec deux bots différents, vider les deux champs permet de regrouper toutes les armées. Pour deux couples bot-commandant identiques, la comparaison distingue A et B dans une campagne et les sièges J1 et J2 sans filtre de campagne.
 
 ### Lire le déroulé d’un duel
 
-Pour un combat terminé dans une campagne de bots, **Voir le bilan** affiche les PV par tour et les mesures de chaque bot. Le curseur démarre sur la plus forte perte nette de PV observée pour un siège. Cliquer sur un repère déplace le curseur. Le dernier changement de leader désigne une inversion stricte de l’avantage en PV entre deux fins de tours consécutives, sans égalité intermédiaire. Les repères ne déterminent pas la cause du résultat.
+Pour un combat terminé dans une campagne de bots, **Voir le duel** affiche les PV par tour et les mesures de chaque bot. **Retour** ou Échap retrouve la liste et ses filtres. Les phrases de la rubrique **Tours clés** permettent de choisir les tours correspondants. Le curseur démarre sur la plus forte perte nette de PV observée pour un siège. Cliquer sur un repère déplace le curseur. Le dernier changement de leader désigne une inversion stricte de l’avantage en PV entre deux fins de tours consécutives, sans égalité intermédiaire. Les repères ne déterminent pas la cause du résultat.
 
-La comparaison affiche par défaut les chiffres de la partie entière. Choisir **Tour N** pour suivre les poses, dégâts, compétences, recrutements et ressources du tour sélectionné. Les dégâts bruts infligés incluent l’excédent éventuel. Les SP gagnés et dépensés ne déterminent pas le stock final. Les IP gagnés mesurent la progression. La profondeur de cascade indique le maximum observé. En cas de journal incomplet, les chiffres ne couvrent que les valeurs connues.
+La comparaison affiche par défaut les chiffres de la partie entière. Choisir **Tour N** puis **Combat**, **Pions**, **Ressources** ou **Compétences** pour suivre les poses, dégâts, compétences, recrutements et ressources du tour sélectionné. Les dégâts bruts infligés incluent l’excédent éventuel. Les SP gagnés et dépensés ne déterminent pas le stock final. Les IP gagnés mesurent la progression. La profondeur de cascade indique le maximum observé. En cas de journal incomplet, les chiffres ne couvrent que les valeurs connues.
 
 Le proxy analytique privé lit `GET /api/analytics/v1/duels/:gameId` sans filtre. Si le serveur ne connaît pas cette route, le Studio peut montrer **Deux bots réunis** uniquement pour une campagne avec ce seul combat, une seule version et un seul résultat vérifié. Les mesures de recrutement comptent les tours éligibles avec au moins une utilisation, pour chaque bot. Le Studio ne reconstitue aucun tour à partir des totaux.
 
 ## Consulter les bilans analytiques
 
-Dans **Statistiques → Bilans analytiques**, choisir une source. Les campagnes se chargent automatiquement. Pour les autres sources, choisir une période UTC (début inclus, fin exclue, 31 jours maximum). Pour les duels humains, cliquer sur **Rechercher les versions**, puis sélectionner les versions des règles et du catalogue réellement chargées par le serveur. La sélection reste indépendante du catalogue de travail du Studio.
+Dans **Statistiques → Bilans analytiques**, choisir une source. Les campagnes se chargent automatiquement. Pour les autres sources, choisir une période UTC (début inclus, fin exclue, 31 jours maximum). Pour les duels humains, cliquer sur **Rechercher les versions**, puis sélectionner les versions des règles et du catalogue chargées par le serveur. Si une seule version est disponible, choisir **Afficher le bilan**. **Modifier les filtres** redonne accès à la période et aux versions. La sélection reste indépendante du catalogue de travail du Studio.
 
 - **Duels humains en ligne** ouvre les confrontations. Les mesures de rythme, d’équilibrage et de qualité portent sur les combats vérifiés hors miroirs.
-- **Campagne de bots** présente les séries par date et adversaires. La sélection déduit la période des fins de parties et charge la première version disponible. Si plusieurs versions existent, elles se consultent séparément. La vue **Bots** compare les manches avec inversion des sièges. Une partie isolée reste accessible via **Voir le bilan**. Les autres vues incluent les combats entre commandants identiques.
+- **Campagne de bots** présente les séries par date et adversaires. La sélection déduit la période des fins de parties et charge la première version disponible. Si plusieurs versions existent, elles se consultent séparément. La vue **Bots** compare les manches avec inversion des sièges. Une partie isolée reste accessible via **Voir le duel**. Les autres vues incluent les combats entre commandants identiques.
 - **Parcours client** utilise la date de réception des observations. Cliquer sur **Charger les parcours** puis filtrer les lignes par catégorie. Les totaux restent ceux de la période. Un envoi différé peut changer de période. Une tentative peut apparaître à plusieurs étapes et reste incomplète si son début ou sa fin manque. Les erreurs et les observations de disponibilité ne constituent pas des parcours. Les chiffres décrivent uniquement les messages reçus.
 
 ### Confrontations
 
-Le tableau compte les combats terminés et vérifiés, hors miroirs. A et B suivent l’ordre des identifiants des commandants, indépendamment du siège. Le taux décisif divise les victoires par les décisions, le taux global par tous les combats du tableau. Une division sans dénominateur disponible affiche « Indisponible ». Le jeu fictif de recette donne 55 % sur 100 décisions et 45,8 % sur 120 combats pour le premier commandant de la première paire.
+Chaque ligne se déplie pour afficher les décisions et les taux incluant les nuls. Le tableau compte les combats terminés et vérifiés, hors miroirs. A et B suivent l’ordre des identifiants des commandants, indépendamment du siège. Le taux décisif divise les victoires par les décisions, le taux global par tous les combats du tableau. Une division sans dénominateur disponible affiche « Indisponible ». Le jeu fictif de recette donne 55 % sur 100 décisions et 45,8 % sur 120 combats pour le premier commandant de la première paire.
 
 Le serveur dédoublonne les faits et les rapproche de `gameResults` par partie. Le panneau de contrôle compare les deux bilans agrégés sur les ouvertures hors miroirs de la version sélectionnée, interruptions comprises. Un écart par partie reste signalé même si les totaux se compensent. Le compteur des anciens bilans seuls couvre la période sans attribution de version. Les doublons, pertes et écritures en attente concernent toutes les sources depuis le démarrage du serveur.
 

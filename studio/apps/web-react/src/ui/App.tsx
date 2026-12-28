@@ -132,8 +132,8 @@ export function App() {
           {activeModule === 'commanders' && <Tabs<CommanderView> current={commanderView} select={setCommanderView}
             items={{ edit: 'Modifier', create: 'Créer', publish: 'Proposer en production' }} />}
           {activeModule === 'grids' && <Tabs<GridView> current={gridView}
-            select={id => { setGridView(id); if (id === 'new') gridComposition.controller.select(''); }}
-            items={{ new: 'Nouvelle grille', load: 'Grilles enregistrées' }} />}
+            select={setGridView}
+            items={{ new: 'Éditeur', load: 'Grilles enregistrées' }} />}
           {activeModule === 'audio' && <Tabs<AudioSubView> current={audioView} select={setAudioView}
             items={{ generate: 'Générer', credits: 'Crédits' }} />}
         </header>

@@ -79,7 +79,7 @@ export function messagesFor(problems: readonly SkillDraftProblem[] | undefined, 
 export function FieldError({ problems, field }: { problems?: readonly SkillDraftProblem[]; field: string }) {
   const messages = messagesFor(problems, field);
   if (!messages.length) return null;
-  return <p className="mt-1.5 flex items-start gap-1.5 text-xs text-rose-800"><Icon name="warning" className="mt-px size-3.5 shrink-0" />{messages.join(' ')}</p>;
+  return <p role="alert" data-field-error tabIndex={-1} className="mt-1.5 flex items-start gap-1.5 text-xs text-rose-800"><Icon name="warning" className="mt-px size-3.5 shrink-0" />{messages.join(' ')}</p>;
 }
 
 export function invalidClass(problems: readonly SkillDraftProblem[] | undefined, field: string) {

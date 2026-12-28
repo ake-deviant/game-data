@@ -32,5 +32,42 @@ button.pawn-row:hover { background: #f1faf8; }
 .module-skills .editor-pages > nav { flex-wrap: wrap; }
 .module-skills .editor-pages .report-details[open] { background: white; }
 .module-skills .editor-pages div[hidden] { display: none; }
-.module-skills .editor-pages + [role=alert] { margin-bottom: 90px; }
+
 .module-skills .workspace-body { padding-top: 20px; }
+.grid-editor { display: grid; grid-template-columns: minmax(270px, 1fr) minmax(375px, 1.4fr) minmax(258px, .87fr); align-items: start; gap: 16px; }
+.grid-editor > :first-child { display: flex; flex-direction: column; max-height: max(540px, calc(100dvh - 186px)); padding: 16px; }
+.grid-editor > :first-child ul { padding: 3px; }
+.grid-editor > :first-child ul button { height: 100%; }
+.board-frame { position: sticky; top: 88px; }
+.grid-playfield { display: grid; grid-template-columns: 26px minmax(0, 1fr); grid-template-rows: 26px auto; }
+.grid-axis { display: grid; align-items: center; justify-items: center; font-size: 13px; font-weight: 600; color: var(--muted); }
+.grid-cols-axis { grid-column: 2; }
+.grid-rows-axis { grid-row: 2; }
+.module-grids .workspace-body { padding-top: 16px; padding-bottom: 12px; }
+.grid-editor > div:last-child > section { padding: 14px; }
+.grid-editor > div:last-child > section:last-child button[type="button"] { margin-top: 8px; padding-block: 4px; }
+.grid-editor > div:last-child > section:last-child form { gap: 8px; }
+.grid-editor form button { display: block; }
+.grid-playfield button[draggable] { line-height: 1.05; }
+.grid-playfield button[draggable] span:last-child { font-size: 11px; }
+.audio-editor { display: grid; grid-template-columns: minmax(270px, 1fr) minmax(350px, 1.8fr); gap: 32px; padding: 26px; }
+.audio-editor > div + div { padding-left: 32px; border-left: 1px solid var(--line); }
+.audio-editor .studio-input.resize-y { min-height: 204px; font-size: 16px; line-height: 1.6; }
+.puzzle-library { display: grid; gap: 18px; grid-template-columns: 1fr auto; }
+.puzzle-library > :not(.segmented, input) { grid-column: 1 / -1; }
+.module-puzzles .form-section .segmented { flex-wrap: wrap; }
+@media (max-width: 1180px) {
+  .grid-editor { grid-template-columns: minmax(270px, 1fr) minmax(375px, 1.5fr); }
+  .grid-editor > :last-child { grid-column: 1 / -1; }
+  .board-frame { position: static; }
+  .puzzle-library { grid-template-columns: 1fr; }
+}
+.level-settings { display: grid; grid-template-columns: minmax(155px, .75fr) minmax(300px, 2fr); align-items: start; gap: 20px; padding: 14px; }
+.level-settings > :nth-child(3) { grid-column: 1 / -1; }
+.workspace-body .studio-input.pr-8 { padding-right: 32px; }
+.module-skills .editor-pages section header { padding-block: 12px; }
+.module-skills .editor-pages section > div { padding: 14px; }
+.module-skills form > .surface { padding: 14px 18px; }
+@media (max-width: 1180px) {
+  .level-settings { grid-template-columns: minmax(0, 1fr); }
+}

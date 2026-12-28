@@ -136,7 +136,7 @@ export function EditorPages({ pages, selection }: {
   return <div className="editor-pages">
     <nav className="segmented" aria-label="Sections de la fiche">
       {pages.map(({ name, errors }, i) => <button key={name} type="button" aria-pressed={i === selected}
-        onClick={() => setSelected(i)}>{name}{!!errors && <span className="text-rose-800"> · {errors} à corriger</span>}</button>)}
+        onClick={() => setSelected(i)}>{name}{!!errors && i !== selected && <span className="text-rose-800"> · {errors} à corriger</span>}</button>)}
     </nav>
     {pages.map(({ name, content }, i) => <div key={name} hidden={i !== selected}
       onInvalidCapture={event => {
