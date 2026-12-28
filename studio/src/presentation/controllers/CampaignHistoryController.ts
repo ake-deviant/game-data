@@ -1,4 +1,4 @@
-import { simulationLimits, type ListRecordedGames, type RecordedGame } from '@game-data/application';
+import { type ListRecordedGames, type RecordedGame } from '@game-data/application';
 
 export type CampaignGame = RecordedGame & { campaignId: string };
 
@@ -53,10 +53,22 @@ export class CampaignHistoryController {
   }
 
   public async campaign(campaignId: string): Promise<readonly RecordedGame[]> {
-    const page = await this.games.execute({ mode: 'bot-vs-bot', campaignId, page: 1, pageSize: simulationLimits.games.max });
-    if (page.total !== page.items.length || page.items.some(game => game.campaignId !== campaignId || game.mode !== 'bot-vs-bot')) {
+    const PAGE_SIZE = 100;
+    const MAX_PAGES = 3;
+    const all: RecordedGame[] = [];
+    let total = 0;
+    for (let p = 1; p <= MAX_PAGES; p++) {
+      const result = await this.games.execute({ mode: 'bot-vs-bot', campaignId, page: p, pageSize: PAGE_SIZE });
+      if (p === 1) total = result.total;
+      if (result.total !== total || result.items.some(game => game.campaignId !== campaignId || game.mode !== 'bot-vs-bot')) {
+        throw new Error('Historique incomplet ou différent de la campagne choisie. Actualisez pour réessayer.');
+      }
+      all.push(...result.items);
+      if (p >= result.totalPages) break;
+    }
+    if (all.length !== total || new Set(all.map(game => game.gameId)).size !== total) {
       throw new Error('Historique incomplet ou différent de la campagne choisie. Actualisez pour réessayer.');
     }
-    return page.items;
+    return all;
   }
 }

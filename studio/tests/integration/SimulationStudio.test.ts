@@ -81,7 +81,7 @@ describe('Campagnes du Studio, réponses HTTP simulées', () => {
     await controller.start();
     expect(presenter.getViewModel().error).toContain('disponibles');
     const valid = { ...config, players: [config.players[0], config.players[0]] } as const;
-    for (const patch of [{ games: 0 }, { games: 101 }, { games: 1.5 }, { budgetMs: 99 }, { budgetMs: 10001 }]) {
+    for (const patch of [{ games: 0 }, { games: 301 }, { games: 1.5 }, { budgetMs: 99 }, { budgetMs: 10001 }]) {
       presenter.edit({ ...valid, ...patch });
       await controller.start();
       expect(presenter.getViewModel().error).toContain('Vérifiez');
@@ -175,6 +175,25 @@ describe('Campagnes du Studio, réponses HTTP simulées', () => {
     expect(body).not.toHaveProperty('swapSeats');
     expect(body.games).toBe(100);
     expect(body.initialGridMode).toBe('shared');
+  });
+
+  it('accepte 1, 101 et 300 parties et transmet chaque nombre dans le POST', async () => {
+    const { simulationController: controller, simulationPresenter: presenter, fetch } = studio();
+    fetch.mockResolvedValueOnce(reply(options));
+    await controller.load();
+    const base = { players: config.players, initialGridMode: 'shared' as const, budgetMs: config.budgetMs };
+    for (const games of [1, 101, 300] as const) {
+      const cfg = { ...base, games };
+      presenter.edit(cfg);
+      fetch.mockResolvedValueOnce(reply({ ...running, config: cfg }));
+      await controller.start();
+      expect(presenter.getViewModel().error).toBeUndefined();
+      expect(presenter.getViewModel().active).toBe(true);
+      fetch.mockResolvedValueOnce(reply({ ...running, config: cfg, status: 'completed', completed: games }));
+      await controller.poll();
+    }
+    const simPosts = fetch.mock.calls.filter(([url]) => url === '/api/game-stats/simulations');
+    expect(simPosts.map(([, init]) => JSON.parse(init?.body as string).games)).toEqual([1, 101, 300]);
   });
 
   it('lit l’historique sans campagne et distingue les mêmes bots une fois les sièges inversés', async () => {

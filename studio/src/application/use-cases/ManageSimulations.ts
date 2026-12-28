@@ -1,7 +1,7 @@
 import type { SimulationGateway, SimulationConfig, SimulationOptions } from '../ports/SimulationGateway.ts';
 
 export const simulationLimits = {
-  games: { min: 1, max: 100 },
+  games: { min: 1, max: 300 },
   budgetMs: { min: 100, max: 10000 },
 } as const;
 

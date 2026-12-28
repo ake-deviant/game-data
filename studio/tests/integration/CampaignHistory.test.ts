@@ -14,13 +14,95 @@ const game = {
   players: [{ ...player, playerId: 'B', botId: 'heuristic-v4' }, { ...player, playerId: 'A', botId: 'heuristic-v5', healthPoints: 87 }],
 };
 const reply = (data: unknown) => Response.json({ success: true, data });
-const page = (items: unknown[], number = 1, totalPages = 1) => reply({ items, page: number, total: items.length, pageSize: 100, totalPages });
+const page = (items: unknown[], number = 1, totalPages = 1, total = items.length) => reply({ items, page: number, total, pageSize: 100, totalPages });
 function setup() {
   const fetch = vi.fn<typeof globalThis.fetch>();
   vi.stubGlobal('fetch', fetch);
   return { ...gameStatsComposition(), fetch };
 }
 afterEach(() => vi.unstubAllGlobals());
+
+describe('Recuperer toutes les parties d\'une campagne', () => {
+  it('recupere 1 partie sur 1 page', async () => {
+    const { fetch, historyController } = setup();
+    fetch.mockResolvedValueOnce(page([game], 1, 1, 1));
+    const result = await historyController.campaign('demo-sim');
+    expect(result).toHaveLength(1);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    const params = new URLSearchParams(String(fetch.mock.calls[0][0]).split('?')[1]);
+    expect(params.get('campaignId')).toBe('demo-sim');
+    expect(params.get('pageSize')).toBe('100');
+  });
+
+  it('recupere 101 parties sur 2 pages', async () => {
+    const { fetch, historyController } = setup();
+    const p1 = Array.from({ length: 100 }, (_, i) => ({ ...game, gameId: `g-${i + 1}` }));
+    const p2 = [{ ...game, gameId: 'g-101' }];
+    fetch.mockResolvedValueOnce(page(p1, 1, 2, 101)).mockResolvedValueOnce(page(p2, 2, 2, 101));
+    const result = await historyController.campaign('demo-sim');
+    expect(result).toHaveLength(101);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(new URLSearchParams(String(fetch.mock.calls[1][0]).split('?')[1]).get('page')).toBe('2');
+  });
+
+  it('recupere 300 parties sur 3 pages de 100', async () => {
+    const { fetch, historyController } = setup();
+    const makeGames = (from: number) => Array.from({ length: 100 }, (_, i) => ({ ...game, gameId: `g-${from + i}` }));
+    fetch
+      .mockResolvedValueOnce(page(makeGames(1), 1, 3, 300))
+      .mockResolvedValueOnce(page(makeGames(101), 2, 3, 300))
+      .mockResolvedValueOnce(page(makeGames(201), 3, 3, 300));
+    const result = await historyController.campaign('demo-sim');
+    expect(result).toHaveLength(300);
+    expect(fetch).toHaveBeenCalledTimes(3);
+    for (const [url] of fetch.mock.calls) {
+      expect(String(url)).toContain('campaignId=demo-sim');
+      expect(String(url)).toContain('pageSize=100');
+    }
+    expect(new URLSearchParams(String(fetch.mock.calls[2][0]).split('?')[1]).get('page')).toBe('3');
+  });
+
+  it('interrompt la lecture si la 300ᵉ partie arrive entre les deux premières pages', async () => {
+    const { fetch, historyController } = setup();
+    const games = Array.from({ length: 300 }, (_, i) => ({ ...game, gameId: `g-${300 - i}` }));
+    fetch
+      .mockResolvedValueOnce(page(games.slice(1, 101), 1, 3, 299))
+      .mockResolvedValueOnce(page(games.slice(100, 200), 2, 3, 300))
+      .mockResolvedValueOnce(page(games.slice(200), 3, 3, 300));
+    await expect(historyController.campaign('demo-sim')).rejects.toThrow('Historique incomplet');
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('refuse un identifiant de partie répété entre deux pages à total constant', async () => {
+    const { fetch, historyController } = setup();
+    const games = Array.from({ length: 100 }, (_, i) => ({ ...game, gameId: `g-${i + 1}` }));
+    fetch.mockResolvedValueOnce(page(games, 1, 2, 101)).mockResolvedValueOnce(page([games[99]], 2, 2, 101));
+    await expect(historyController.campaign('demo-sim')).rejects.toThrow('Historique incomplet');
+  });
+
+  it.each([1, 3])('refuse deux parties distinctes pour un total annoncé de %i', async total => {
+    const { fetch, historyController } = setup();
+    fetch.mockResolvedValueOnce(page([game, { ...game, gameId: 'bot-2' }], 1, 1, total));
+    await expect(historyController.campaign('demo-sim')).rejects.toThrow('Historique incomplet');
+  });
+
+  it('rejette si un item n\'appartient pas a la campagne demandee', async () => {
+    const { fetch, historyController } = setup();
+    fetch.mockResolvedValueOnce(page([{ ...game, campaignId: 'autre' }], 1, 1, 1));
+    await expect(historyController.campaign('demo-sim')).rejects.toThrow();
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('remonte l\'erreur si le serveur echoue sur une page intermediaire', async () => {
+    const { fetch, historyController } = setup();
+    const p1 = Array.from({ length: 100 }, (_, i) => ({ ...game, gameId: `g-${i + 1}` }));
+    fetch
+      .mockResolvedValueOnce(page(p1, 1, 2, 101))
+      .mockResolvedValueOnce(Response.json({ success: false, error: { code: 'SERVER_ERROR', message: 'Erreur serveur' } }, { status: 500 }));
+    await expect(historyController.campaign('demo-sim')).rejects.toThrow();
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+});
 
 describe('Retrouver un duel de bots', () => {
   it('retrouve la dernière partie sans options de simulation et dédoublonne les campagnes entre pages', async () => {
