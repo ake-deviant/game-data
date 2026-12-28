@@ -100,6 +100,8 @@ export { ListRecordedGames } from './use-cases/ListRecordedGames.ts';
 export { GetRecordedGame } from './use-cases/GetRecordedGame.ts';
 export { CompareBots } from './use-cases/CompareBots.ts';
 export type * from './ports/SimulationGateway.ts';
+export type * from './ports/AnalyticsReader.ts';
+export { ReadAnalytics } from './use-cases/ReadAnalytics.ts';
 export { ManageSimulations, simulationLimits } from './use-cases/ManageSimulations.ts';
 export type {
   TtsRequest,

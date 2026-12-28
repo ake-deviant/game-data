@@ -13,6 +13,7 @@ import { PublishView } from './PublishView';
 import { SkillCatalogView } from './SkillCatalogView';
 import { GridStudioView } from './GridStudioView';
 import { GameStatsView } from './GameStatsView';
+import { AnalyticsView } from './AnalyticsView';
 import { BotComparisonView } from './BotComparisonView';
 import { SimulationView } from './SimulationView';
 import { AudioView, type AudioSubView } from './AudioView';
@@ -21,7 +22,7 @@ import { gridCatalogComposition } from '../composition/gridCatalogComposition';
 import { Icon, type IconName } from './ui-kit';
 
 type Module = 'commanders' | 'pawns' | 'skills' | 'grids' | 'stats' | 'audio' | 'translations' | 'puzzles';
-type StatsView = 'games' | 'compare' | 'simulations';
+type StatsView = 'games' | 'compare' | 'simulations' | 'analytics';
 type CommanderView = 'create' | 'edit' | 'publish';
 type GridView = 'new' | 'load';
 
@@ -175,6 +176,10 @@ export function App() {
                     className={`flex items-center gap-1.5 border-b-2 px-4 py-2.5 text-xs font-medium transition-colors ${statsView === 'simulations' ? 'border-amber-400 text-white' : 'border-transparent text-slate-500 hover:text-slate-300'}`}>
                     <Icon name="grid" className="size-3" /> Simulations
                   </button>
+                  <button type="button" onClick={() => setStatsView('analytics')}
+                    className={`flex items-center gap-1.5 border-b-2 px-4 py-2.5 text-xs font-medium transition-colors ${statsView === 'analytics' ? 'border-amber-400 text-white' : 'border-transparent text-slate-500 hover:text-slate-300'}`}>
+                    <Icon name="stats" className="size-3" /> Bilan des duels
+                  </button>
                 </>
               )}
               {activeModule === 'audio' && (
@@ -213,6 +218,7 @@ export function App() {
         {activeModule === 'stats' && (
           <>
             {statsView === 'games'   && <GameStatsView statsController={statsComposition.statsController} statsPresenter={statsComposition.statsPresenter} />}
+            {statsView === 'analytics' && <AnalyticsView controller={statsComposition.analyticsController} />}
             {statsView === 'compare' && <BotComparisonView comparisonController={statsComposition.comparisonController} comparisonPresenter={statsComposition.comparisonPresenter} />}
             {statsView === 'simulations' && <SimulationView {...statsComposition} onNavigate={setStatsView} />}
           </>

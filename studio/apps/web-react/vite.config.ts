@@ -35,6 +35,7 @@ import { SavedGridApiHandler } from './vite/SavedGridApiHandler.ts';
 import { SkillCatalogApiHandler } from './vite/SkillCatalogApiHandler.ts';
 import { createSkillUsage } from './vite/SkillUsage.ts';
 import { gameStatsProxy } from './vite/gameStatsProxy.ts';
+import { analyticsProxy } from './vite/analyticsProxy.ts';
 
 const catalogPath = fileURLToPath(
   new URL('../../store/catalog/commanders.json', import.meta.url),
@@ -124,7 +125,8 @@ const gameStatsTarget = process.env['GAME_STATS_SERVER_URL'] ?? 'http://localhos
 const audioAiTarget = process.env['AUDIO_AI_SERVER_URL'] ?? 'http://127.0.0.1:8000';
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), translationsPlugin(translations), commanderCatalogApiPlugin(handler, pawnHandler, pawnApiHandler, wallVisualSetHandler, publishHandler, savedGridHandler, skillCatalogHandler, translations)],
+  plugins: [react(), tailwindcss(), analyticsProxy(gameStatsTarget, process.env['SBA_ANALYTICS_TOKEN']),
+    translationsPlugin(translations), commanderCatalogApiPlugin(handler, pawnHandler, pawnApiHandler, wallVisualSetHandler, publishHandler, savedGridHandler, skillCatalogHandler, translations)],
   server: {
     host: '127.0.0.1',
     port: 5174,

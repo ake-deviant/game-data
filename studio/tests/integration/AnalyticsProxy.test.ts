@@ -1,0 +1,71 @@
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { relayAnalytics } from '../../apps/web-react/vite/analyticsProxy.ts';
+
+const query = 'fromInclusive=2026-12-01T00:00:00Z&toExclusive=2026-12-08T00:00:00Z';
+const url = '/api/analytics/v1/versions?' + query;
+const target = 'http://localhost:3000';
+const headers = { host: '127.0.0.1:5174', 'sec-fetch-site': 'same-origin', 'x-whl-analytics-read': '1' };
+const data = { items: [], historyOnlyGames: 2 };
+async function relay(options: Record<string, unknown> = {}, server = target) {
+  const request = { url, headers, method: 'GET', socket: { remoteAddress: '127.0.0.1' }, ...options };
+  const response = { statusCode: 200, setHeader: vi.fn(), end: vi.fn() };
+  await relayAnalytics(request as unknown as IncomingMessage, response as unknown as ServerResponse, server, 'configured-test-token');
+  expect(response.setHeader).toHaveBeenCalledWith('Cache-Control', 'no-store');
+  return { status: response.statusCode, body: JSON.parse(response.end.mock.calls[0][0]) };
+}
+afterEach(() => vi.unstubAllGlobals());
+
+describe('Proxy analytique de développement', () => {
+  it('reconstruit la requête sans transmettre les identifiants du navigateur ni suivre une redirection', async () => {
+    const fetch = vi.fn().mockResolvedValue(Response.json({ success: true, data: { ...data, internal: 'private' } }));
+    vi.stubGlobal('fetch', fetch);
+    const result = await relay({ headers: { ...headers, origin: 'http://' + headers.host,
+      'x-whl-analytics-token': 'invalid', 'x-whl-studio': 'spoof', authorization: 'private', cookie: 'private' } });
+    expect(result).toEqual({ status: 200, body: { success: true, data } });
+    const [path, options] = fetch.mock.calls[0];
+    expect(path).toBe(target + '/api/analytics/v1/versions?' + new URLSearchParams(query));
+    expect(options.headers).toEqual({ 'X-WHL-Studio': '1', 'X-WHL-Analytics-Token': 'configured-test-token' });
+    expect(options.redirect).toBe('error');
+  });
+
+  it('rejette les accès distants, écritures et chemins inattendus avant tout envoi', async () => {
+    const fetch = vi.fn();
+    vi.stubGlobal('fetch', fetch);
+    for (const change of [
+      { method: 'POST' }, { headers: { ...headers, origin: 'http://localhost:9000' } },
+      { headers: { ...headers, 'sec-fetch-site': 'cross-site' } }, { headers: { host: headers.host } },
+      { headers: { ...headers, host: 'localhost.example' } }, { socket: { remoteAddress: '192.0.2.1' } },
+      { url: '/api/analytics/v1/other?' + query }, { url: '/api/analytics/v1/../v1/versions?' + query },
+    ]) expect((await relay(change)).status).toBe(403);
+    for (const server of ['https://example.org', 'http://localhost@example.org', 'http://user@localhost', target + '/other']) {
+      expect((await relay({}, server)).status).toBe(403);
+    }
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('refuse les doublons, champs superflus et périodes hors limites, exige les deux versions ensemble', async () => {
+    const fetch = vi.fn();
+    vi.stubGlobal('fetch', fetch);
+    for (const path of [
+      url + '&' + query, url + '&campaignId=test', url.replace('12-08', '11-30'), url.replace('12-08', '12-32'),
+      url.replace('versions', 'confrontations') + '&catalogVersion=test',
+    ]) expect((await relay({ url: path })).status).toBe(400);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('distingue les erreurs de requête, d’accès et de stockage, sans transférer les détails internes', async () => {
+    const fetch = vi.fn();
+    vi.stubGlobal('fetch', fetch);
+    for (const status of [400, 403, 503]) {
+      fetch.mockResolvedValueOnce(Response.json({ error: 'private' }, { status }));
+      const response = await relay();
+      expect(response.status).toBe(status);
+      expect(JSON.stringify(response.body)).not.toContain('private');
+    }
+    fetch.mockResolvedValueOnce(Response.json({ success: true, data: { invalid: true } }));
+    expect((await relay()).status).toBe(502);
+    fetch.mockRejectedValueOnce(new Error('private'));
+    expect((await relay()).status).toBe(503);
+  });
+});

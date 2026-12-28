@@ -34,3 +34,4 @@ export { buildPawnSkillsFromParams } from './services/BuildPawnSkills.ts';
 export * from './entities/TranslationCatalog.ts';
 export * from './services/ContentTranslationKeys.ts';
 export * from './services/SkillCatalogRules.ts';
+export { analyseConfrontations, type Confrontation } from './services/Confrontations.ts';
