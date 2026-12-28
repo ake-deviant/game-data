@@ -25,7 +25,7 @@ const STATUS_LABELS: Record<GameStatus, string> = {
 };
 
 
-function GameRow({ game, onOpen }: { game: RecordedGame; onOpen(): void }) {
+export function GameRow({ game, onOpen }: { game: RecordedGame; onOpen(): void }) {
   const result = game.result;
   const winner = result?.outcome === 'win' ? game.players.find(p => p.playerId === result.winnerId) : null;
   return <tr className="cursor-pointer" onClick={onOpen}>
@@ -46,7 +46,7 @@ function GameRow({ game, onOpen }: { game: RecordedGame; onOpen(): void }) {
   </tr>;
 }
 
-function Pagination({ page, totalPages, onChange }: { page: number; totalPages: number; onChange: (p: number) => void }) {
+export function Pagination({ page, totalPages, onChange }: { page: number; totalPages: number; onChange: (p: number) => void }) {
   if (totalPages <= 1) return null;
   return (
     <div className="flex items-center justify-between px-4 py-3 border-t border-slate-200">
