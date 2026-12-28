@@ -26,6 +26,19 @@ function render(games: RecordedGame[], latest?: RecordedGame) {
 }
 
 describe('Accueil des parties', () => {
+  it('sépare le jour et l’heure locale à la minute sans tronquer la durée', () => {
+    const startedAt = '2026-09-17T09:34:56Z';
+    const local = new Date(startedAt);
+    const time = local.toLocaleTimeString('fr-FR', { timeStyle: 'short' });
+    const full = local.toLocaleDateString('fr-FR', { dateStyle: 'long' }) + ' à ' + time;
+    const html = render([{ ...duel, startedAt, durationMinutes: 1.05 }]);
+    expect(html).toContain('aria-label="Voir le duel du ' + full + '"');
+    expect(html).toContain('class="game-clock" aria-hidden="true">' + time);
+    expect(html).toContain('<strong>' + local.getDate() + '</strong>');
+    expect(html).toContain('1 min 03 s');
+    expect(html.replace(/dateTime="[^"]*"/gi, '')).not.toMatch(/\d{2}:\d{2}:\d{2}/);
+  });
+
   it('isole la dernière partie de bots et garde quatre autres parties récentes', () => {
     const records = Array.from({ length: 6 }, (_, index) => ({
       ...duel, gameId: String(index), turnCount: index + 1,
@@ -86,6 +99,7 @@ describe('Accueil des parties', () => {
     vi.spyOn(composition.historyController, 'getViewModel').mockReturnValue({ campaigns: [game], loading: false, latest: game });
     const html = renderToStaticMarkup(createElement(GameStatsView, { ...composition, onCampaign: vi.fn() }));
     expect(html).toContain('Bot · Commandant inconnu contre heuristic-v5 · Commandant inconnu');
+    expect(html.match(/<option[^>]*>[^<]+ · Bot · Commandant inconnu/)?.[0]).toMatch(/ à \d{2}:\d{2} · Bot/);
     for (const markup of [html, render([game], game)]) {
       expect(markup).not.toContain(uuid);
       expect(markup).not.toMatch(/>12<|IA v|Level|[AB] · /);

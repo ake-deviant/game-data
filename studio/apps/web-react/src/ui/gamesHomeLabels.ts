@@ -31,6 +31,22 @@ export function gamesHomeLabels(game: RecordedGame, pseudos?: ReadonlyMap<string
   }));
 }
 
+const day = new Intl.DateTimeFormat('fr-FR', { day: 'numeric' });
+const month = new Intl.DateTimeFormat('fr-FR', { month: 'short' });
+const calendar = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' });
+const clock = new Intl.DateTimeFormat('fr-FR', { timeStyle: 'short' });
+
+export function gamesHomeDate(iso: string) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return undefined;
+  const time = clock.format(date);
+  return {
+    day: day.format(date), month: month.format(date).replace(/\.$/, ''), time,
+    year: date.getFullYear(), full: calendar.format(date) + ' à ' + time,
+  };
+}
+
 export function gamesHomeTitle(game: RecordedGame) {
-  return gamesHomeLabels(game).map(label => label.name + ' · ' + label.detail).join(' contre ');
+  const date = gamesHomeDate(game.startedAt)?.full ?? 'Date inconnue';
+  return date + ' · ' + gamesHomeLabels(game).map(label => label.name + ' · ' + label.detail).join(' contre ');
 }

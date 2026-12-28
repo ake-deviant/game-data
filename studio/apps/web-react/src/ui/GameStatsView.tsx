@@ -5,7 +5,7 @@ import { CampaignSelect } from './CampaignHistory';
 import { formatDate, formatDuration, reasons } from './GameReport';
 import { Icon, inputClass, Field } from './ui-kit';
 import { readingLabel } from './gamePlayerLabel';
-import { gamesHomeLabels, gamesHomeTitle } from './gamesHomeLabels';
+import { gamesHomeDate, gamesHomeLabels, gamesHomeTitle } from './gamesHomeLabels';
 
 type Composition = ReturnType<typeof gameStatsComposition>;
 
@@ -99,7 +99,7 @@ function FaceOff({ game, pseudos }: { game: RecordedGame; pseudos?: ReadonlyMap<
     </div>;
   return <div className="face-off">
     {participant(0)}
-    <span className="face-state" data-status={status}>{label}</span>
+    <span className="face-state" data-status={winner ? 'decided' : status}>{label}</span>
     {participant(1)}
   </div>;
 }
@@ -108,11 +108,19 @@ function GameSummary({ game, pseudos, onOpen, onCampaign }: {
   game: RecordedGame; pseudos?: ReadonlyMap<string, string>; onOpen(): void; onCampaign?(campaign: string): void;
 }) {
   const { startedAt, mode, reason, campaignId, turnCount } = game;
-  const date = formatDate(startedAt);
+  const date = gamesHomeDate(startedAt);
+  const openLabel = date ? 'Voir le duel du ' + date.full : 'Voir le duel · date inconnue';
   return <article className="game-summary">
-    <div>
-      <time dateTime={startedAt}>{date}</time>
-      <p className="subtle">{MODE_LABELS[mode]}</p>
+    <div className="game-start">
+      {date ? <time dateTime={startedAt} aria-label={date.full} title={date.full}>
+        <span className="game-calendar" aria-hidden="true">
+          <strong>{date.day}</strong>
+          <span>{date.month}</span>
+          {date.year !== new Date().getFullYear() && <small>{date.year}</small>}
+        </span>
+        <span className="game-clock" aria-hidden="true">{date.time}</span>
+      </time> : <span className="subtle">Date inconnue</span>}
+      <p className="game-mode">{MODE_LABELS[mode]}</p>
       {(reason === 'disconnect' || reason === 'forfeit') && <p className="subtle">{reasons[reason]}</p>}
     </div>
     <FaceOff game={game} pseudos={pseudos} />
@@ -122,7 +130,7 @@ function GameSummary({ game, pseudos, onOpen, onCampaign }: {
     </div>
     <div className="game-links">
       <button type="button" className={onCampaign ? 'action' : 'link-button'}
-        aria-label={'Voir le duel du ' + date} onClick={onOpen}>Voir le duel <Icon name="arrow" className="size-4" /></button>
+        aria-label={openLabel} title={openLabel} onClick={onOpen}>Voir le duel <Icon name="arrow" className="size-4" /></button>
       {onCampaign && campaignId && <button type="button" className="link-button"
         onClick={() => onCampaign(campaignId)}>Analyser la campagne</button>}
     </div>
@@ -177,7 +185,7 @@ export function GameStatsView({ statsController, statsPresenter, historyControll
         <h2 className="eyebrow">{history.latest ? 'Dernière partie de bots' : 'Dernière partie'}</h2>
         <GameSummary game={featured} pseudos={names?.get(featured)} onOpen={() => open(featured.gameId)} onCampaign={onCampaign} />
       </section>}
-      <section className="surface">
+      <section className="surface games-list">
         <header className="games-header">
           <h2 className="section-title">{full ? 'Historique des parties' :
             featured && !games.length && model.status === 'ready' ? 'Historique' : 'Parties récentes'}</h2>

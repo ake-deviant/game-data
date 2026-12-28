@@ -17,7 +17,7 @@ export function HistoryControls({ history }: Props) {
   </>;
 }
 
-export function CampaignSelect({ history, selected, onSelect, title = gameTitle }: Props & {
+export function CampaignSelect({ history, selected, onSelect, title }: Props & {
   selected?: string; onSelect(game?: CampaignGame): void; title?(game: CampaignGame): string;
 }) {
   const { campaigns } = useSyncExternalStore(history.subscribe, history.getViewModel, history.getViewModel);
@@ -28,7 +28,7 @@ export function CampaignSelect({ history, selected, onSelect, title = gameTitle 
         <option value="">Toutes les campagnes</option>
         {selected && !campaigns.some(g => g.campaignId === selected) && <option value={selected}>Campagne sélectionnée</option>}
         {campaigns.map(game => <option key={game.campaignId} value={game.campaignId}>
-          {formatDate(game.startedAt)} · {title(game)}
+          {title ? title(game) : formatDate(game.startedAt) + ' · ' + gameTitle(game)}
         </option>)}
       </select>
     </Field>}
