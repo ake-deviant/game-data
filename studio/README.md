@@ -44,7 +44,7 @@ Le Studio local regroupe les parties closes visibles avec des humains dans une l
 Ouvrir **Statistiques → Simulations** dans le Studio local. Les simulations passent par le serveur Docker configuré avec `SIMULATION_SERVER_URL` (par défaut `http://127.0.0.1:3001`). Les lectures de parties utilisent `GAME_STATS_SERVER_URL` (par défaut `http://localhost:3000`) et restent accessibles même si Docker est arrêté. Le catalogue de travail reste séparé. Définir `SBA_SIMULATION_TOKEN` dans l’environnement de Vite avant son démarrage ; sans ce jeton, les simulations renvoient une erreur claire dans l’interface. Le proxy local transmet le jeton uniquement vers Docker et ne l’expose jamais au navigateur.
 
 1. Choisir le bot et le commandant de chaque participant. Le Studio propose V4 et V5 avec Safari si le serveur les fournit. Les deux côtés peuvent être identiques.
-2. Régler le nombre total de parties (1 à 100), la grille, la graine et le temps de calcul commun (100 à 10 000 ms par bot et par tour). Avec inversion, un nombre pair donne une revanche à chaque partie.
+2. Régler le nombre total de parties (1 à 100), la grille et le temps de calcul commun (100 à 10 000 ms par bot et par tour). En mode « Grilles identiques », la grille change à chaque partie.
 3. Vérifier la disponibilité de MongoDB avant de cliquer sur **Démarrer la campagne**. Le serveur exécute les parties sans Unity. Revenir dans **Simulations** pour suivre la campagne ou en demander l’arrêt.
 4. Cliquer sur **Voir le duel** ou **Voir le dernier duel** dans **Simulations** pour ouvrir la dernière partie. Pour une série, **Voir les parties** donne accès à chaque bilan. **Comparer cette campagne** regroupe les résultats des deux participants, avec les interruptions à part.
 

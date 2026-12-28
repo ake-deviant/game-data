@@ -6,10 +6,8 @@ export interface SimulationPlayer {
 export interface SimulationConfig {
   readonly players: readonly [SimulationPlayer, SimulationPlayer];
   readonly games: number;
-  readonly swapSeats: boolean;
   readonly initialGridMode: 'shared' | 'independent';
   readonly budgetMs: number;
-  readonly seed: number;
 }
 
 export interface Campaign {

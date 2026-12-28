@@ -16,7 +16,7 @@ function defaults(options: SimulationOptions): SimulationConfig {
   });
   return {
     players: [player('heuristic-v4'), player('heuristic-v5')],
-    games: 2, swapSeats: true, initialGridMode: 'shared', budgetMs: 2000, seed: 27,
+    games: 2, initialGridMode: 'shared', budgetMs: 2000,
   };
 }
 

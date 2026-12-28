@@ -45,29 +45,21 @@ function Settings({ config, options, edit }: {
         })}
       </div>
       <div className="mt-5 grid gap-4 grid-cols-2 border-t border-slate-200 pt-4">
-        {([['games', 'Nombre de parties'], ['budgetMs', 'Temps par bot et par tour (ms)'], ['seed', 'Graine']] as const).map(([key, label]) => (
-          <Field key={key} label={label} hint={key === 'seed' ? 'Point de départ du tirage aléatoire.' : key === 'budgetMs' ? '1 000 ms = 1 seconde.' : undefined}>
+        {([['games', 'Nombre de parties'], ['budgetMs', 'Temps par bot et par tour (ms)']] as const).map(([key, label]) => (
+          <Field key={key} label={label} hint={key === 'budgetMs' ? '1 000 ms = 1 seconde.' : undefined}>
             <input required className={inputClass} type="number" step={1} {...simulationLimits[key]}
               value={Number.isNaN(config[key]) ? '' : config[key]}
               onChange={event => edit({ ...config, [key]: event.target.valueAsNumber })} />
           </Field>
         ))}
-        <Field label="Grille de départ">
+        <Field label="Grille de départ" hint="Une nouvelle grille est tirée pour chaque partie.">
           <select className={inputClass} value={config.initialGridMode}
             onChange={event => edit({ ...config, initialGridMode: event.target.value === 'shared' ? 'shared' : 'independent' })}>
-            <option value="shared">Partagée</option>
+            <option value="shared">Grilles identiques pour les deux joueurs</option>
             <option value="independent">Indépendante</option>
           </select>
         </Field>
       </div>
-      <label className="mt-5 flex items-center gap-2 text-sm text-slate-700">
-        <input type="checkbox" className="size-4 accent-teal-700" checked={config.swapSeats}
-          onChange={event => edit({ ...config, swapSeats: event.target.checked })} />
-        Inverser les sièges une partie sur deux
-      </label>
-      {config.swapSeats && config.games % 2 === 1 && (
-        <p className="mt-2 text-xs text-teal-800">La dernière partie n’aura pas de revanche.</p>
-      )}
     </>
   );
 }
@@ -99,7 +91,7 @@ function Results({ campaign, options }: { campaign: Campaign; options: Simulatio
         })}
       </div>
       <p className="mt-4 text-sm text-slate-700">{completed} terminées · {draws} nulles · {interrupted} interrompues</p>
-      <p className="mt-2 text-xs text-slate-600">Taux sur les parties terminées, nulles comprises. {config.budgetMs} ms · Graine {config.seed} · Grille {config.initialGridMode === 'shared' ? 'partagée' : 'indépendante'} · {config.swapSeats ? 'Sièges alternés' : 'Sièges fixes'}</p>
+      <p className="mt-2 text-xs text-slate-600">Taux sur les parties terminées, nulles comprises. {config.budgetMs} ms · {config.initialGridMode === 'shared' ? 'Grilles identiques' : 'Grille indépendante'}</p>
       {campaign.error && <p role="alert" className="mt-3 text-sm text-rose-800">{campaign.error}</p>}
     </>
   );
@@ -125,7 +117,7 @@ export function SimulationView({ simulationController, simulationPresenter, stat
         <>
           <h2 className="section-title">{active ? 'Campagne en cours' : 'Dernière campagne'}</h2>
           <Results campaign={campaign} options={options} />
-          <p className="subtle">A et B désignent les participants, quel que soit leur siège.</p>
+          <p className="subtle">A et B désignent les participants.</p>
           <div className="flex flex-wrap gap-4 items-center border-t border-slate-200 pt-4">
             {campaign.lastGameId ? <>
               <button type="button" className={reportButton}

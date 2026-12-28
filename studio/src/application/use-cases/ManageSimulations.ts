@@ -3,7 +3,6 @@ import type { SimulationGateway, SimulationConfig, SimulationOptions } from '../
 export const simulationLimits = {
   games: { min: 1, max: 100 },
   budgetMs: { min: 100, max: 10000 },
-  seed: { min: 0, max: 2147483647 },
 } as const;
 
 export class ManageSimulations {
@@ -24,10 +23,10 @@ export class ManageSimulations {
         throw new Error('Choisissez un bot et un commandant disponibles pour chaque participant.');
       }
     }
-    for (const key of ['games', 'budgetMs', 'seed'] as const) {
+    for (const key of ['games', 'budgetMs'] as const) {
       const { min, max } = simulationLimits[key];
       if (!Number.isInteger(config[key]) || config[key] < min || config[key] > max) {
-        throw new Error('Vérifiez le nombre de parties, le temps de calcul et la graine.');
+        throw new Error('Vérifiez le nombre de parties et le temps de calcul.');
       }
     }
     return this.gateway.start(config);

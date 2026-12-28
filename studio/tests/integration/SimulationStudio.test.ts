@@ -6,7 +6,7 @@ import { gamePlayerLabel } from '../../apps/web-react/src/ui/gamePlayerLabel';
 
 const config = {
   players: [{ botId: 'heuristic-v4', commanderId: 'Safari' }, { botId: 'heuristic-v5', commanderId: 'Safari' }],
-  games: 2, swapSeats: true, initialGridMode: 'shared', budgetMs: 2000, seed: 27,
+  games: 2, initialGridMode: 'shared', budgetMs: 2000,
 } as const;
 const running: Campaign = {
   campaignId: 'campaign-1', status: 'running', config, completed: 0, winsA: 0, winsB: 0, interrupted: 0,
@@ -36,7 +36,7 @@ describe('Campagnes du Studio, réponses HTTP simulées', () => {
     expect(fetch.mock.calls[0][0]).toBe('/api/game-stats/simulations/options');
     expect(presenter.getViewModel().config).toEqual(config);
     const a = { botId: 'heuristic-v4', commanderId: '12' };
-    const input = { ...config, players: [a, a], initialGridMode: 'independent', games: 1, seed: 0 } as const;
+    const input = { ...config, players: [a, a], initialGridMode: 'independent', games: 1 } as const;
     presenter.edit(input);
     fetch.mockResolvedValueOnce(reply({ ...running, config: input }));
     await Promise.all([controller.start(), controller.start()]);
@@ -81,7 +81,7 @@ describe('Campagnes du Studio, réponses HTTP simulées', () => {
     await controller.start();
     expect(presenter.getViewModel().error).toContain('disponibles');
     const valid = { ...config, players: [config.players[0], config.players[0]] } as const;
-    for (const patch of [{ games: 0 }, { games: 101 }, { games: 1.5 }, { budgetMs: 99 }, { budgetMs: 10001 }, { seed: -1 }, { seed: 2147483648 }]) {
+    for (const patch of [{ games: 0 }, { games: 101 }, { games: 1.5 }, { budgetMs: 99 }, { budgetMs: 10001 }]) {
       presenter.edit({ ...valid, ...patch });
       await controller.start();
       expect(presenter.getViewModel().error).toContain('Vérifiez');
@@ -150,6 +150,31 @@ describe('Campagnes du Studio, réponses HTTP simulées', () => {
     expect(presenter.getViewModel()).toMatchObject({ status: 'ready', games: items });
     await controller.select(game.gameId);
     expect(presenter.getViewModel()).toMatchObject({ detailStatus: 'ready', selectedGame: game });
+  });
+
+  it('POST de 100 parties en mode identique : exactement 4 cles, sans graine ni siege, ancienne config non renvoyee', async () => {
+    const { simulationController: controller, simulationPresenter: presenter, fetch } = studio();
+    const oldCampaign: Campaign = { ...running, status: 'completed', completed: 2, winsA: 1, winsB: 1 };
+    fetch.mockResolvedValueOnce(reply({ ...options, current: oldCampaign }));
+    await controller.load();
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(presenter.getViewModel().campaign).toEqual(oldCampaign);
+    expect(presenter.getViewModel().active).toBe(false);
+    const cfg100 = { players: config.players, games: 100, initialGridMode: 'shared', budgetMs: config.budgetMs } as const;
+    presenter.edit(cfg100);
+    const campaign100: Campaign = { ...running, config: cfg100 };
+    fetch.mockResolvedValueOnce(reply(campaign100));
+    await controller.start();
+    expect(fetch).toHaveBeenCalledTimes(2);
+    const [url, init] = fetch.mock.calls[1];
+    expect(url).toBe('/api/game-stats/simulations');
+    expect(init?.method).toBe('POST');
+    const body = JSON.parse(init?.body as string);
+    expect(Object.keys(body).sort()).toEqual(['budgetMs', 'games', 'initialGridMode', 'players'].sort());
+    expect(body).not.toHaveProperty('seed');
+    expect(body).not.toHaveProperty('swapSeats');
+    expect(body.games).toBe(100);
+    expect(body.initialGridMode).toBe('shared');
   });
 
   it('lit l’historique sans campagne et distingue les mêmes bots une fois les sièges inversés', async () => {

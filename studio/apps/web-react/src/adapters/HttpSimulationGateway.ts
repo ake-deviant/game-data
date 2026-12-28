@@ -11,10 +11,8 @@ const campaign = z.object({
   config: z.object({
     players: z.tuple([player, player]),
     games: count.positive(),
-    swapSeats: z.boolean(),
     initialGridMode: z.enum(['shared', 'independent']),
     budgetMs: count.positive(),
-    seed: count,
   }),
   completed: count,
   winsA: count,
