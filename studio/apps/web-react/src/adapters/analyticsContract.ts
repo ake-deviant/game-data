@@ -9,6 +9,7 @@ const seat = z.strictObject({
   seat: z.literal([0, 1]), healthBefore: stat, healthAfter: stat, healthLost: stat, backlineDamage: stat,
   pawnPlacements: stat, commanderPlacements: stat, officerPlacements: stat, removals: stat, recruited: stat,
   skillActivations: stat, pawnSkillActivations: stat, skillTriggers: stat, matches: stat, maxCascadeDepth: stat,
+  maxMatchesInCascade: stat.optional(),
   bonusMoves: stat, spGained: stat, spSpent: stat, ipGained: stat, ipSpent: stat, ipReached: stat.optional(),
 });
 export const duel = z.strictObject({

@@ -62,7 +62,7 @@ La comparaison affiche par défaut les chiffres de la partie entière. Choisir *
 
 Quand le serveur les fournit, la source du tour et l’observation de l’attaque de fin de tour figurent sous le curseur. Une attaque non observée ne suffit pas à conclure que le tour a été interrompu. Sans mesure exploitable, le résumé reste disponible.
 
-- **Combat** présente les dégâts bruts, excédent éventuel compris. La plus longue cascade compte les étapes contenant au moins un match, y compris l’étape initiale si elle en contient.
+- **Combat** présente les dégâts bruts, excédent éventuel compris.
 - **Pions** additionne les poses d’officiers et de généraux pour compter les pions d’élite mobilisés. Les déplacements ordinaires sont exclus.
 - **Ressources** distingue les SP gagnés et dépensés du seuil d’IP atteint en fin de tour. Pour la partie entière, seuls les IP du dernier tour sont affichés. Un serveur qui fournit uniquement les gains d’IP laisse ce seuil inconnu.
 - **Compétences** distingue les activations du Commander qui dirige l’armée, celles des pions d’élite et les déclenchements.

@@ -169,7 +169,7 @@ describe('Bilan d’un duel enregistré', () => {
     expect(html).not.toContain('passe devant');
   });
 
-  it('attribue les mesures aux bons joueurs et distingue perte nette, dégâts bruts et profondeur maximale', async () => {
+  it('lit un ancien bilan sans déduire le maximum de matchs de la profondeur ou du total', async () => {
     const { fetch, load, render } = setup();
     fetch.mockResolvedValueOnce(Response.json(fixture));
     expect(await load()).toMatchObject({ kind: 'turns', data: {
@@ -179,13 +179,52 @@ describe('Bilan d’un duel enregistré', () => {
     expect(fetch.mock.calls[1][0]).toBe('/api/analytics/v1/duels/bot-demo');
     const body = render();
     for (const text of ['heuristic-v4 perd 7 PV', 'heuristic-v5 passe devant', 'Partie entière', 'Tour 2', 'IP atteints',
-      'Matchs', 'Plus longue cascade', 'Officiers mobilisés', 'Généraux mobilisés', 'Compétences du Commander activées',
+      'Matchs', 'Suppressions de pions', 'Pions recrutés', 'Officiers mobilisés', 'Généraux mobilisés', 'Compétences du Commander activées',
       'Compétences de pion d’élite activées', '1 min 03 s', 'game-calendar']) expect(body).toContain(text);
     expect(body).not.toMatch(/Alignements|Pions posés|IP gagnés|Premières pertes de PV|[AB] · heuristic/);
     expect(body).toContain('IP atteints</th><td>—</td><td>—</td>');
+    expect(body).toContain('Maximum de matchs en une action</th><td>—</td><td>—</td>');
+    expect(body).not.toMatch(/Retraits|Plus longue cascade/);
     expect(body.match(/<strong>Tour 2<\/strong>/g)).toHaveLength(1);
     expect(body.match(/class="first-loss"/g)).toHaveLength(2);
     expect(body.replace(/datetime="[^"]*"/gi, '')).not.toMatch(/\d{2}:\d{2}:\d{2}/);
+  });
+
+  it('conserve le maximum de matchs par joueur sur les tours, y compris les cascades à une étape', async () => {
+    const { fetch, load, render } = setup();
+    fetch.mockResolvedValueOnce(reply({ ...fixture.data, turns: [
+      { ...turns[0], seats: [
+        { ...turns[0].seats[0], matches: 8, maxCascadeDepth: 1, maxMatchesInCascade: 5, removals: 1 },
+        { ...turns[0].seats[1], maxMatchesInCascade: 0 },
+      ] },
+      { ...turns[1], seats: [
+        { ...turns[1].seats[0], matches: 6, maxCascadeDepth: 2, maxMatchesInCascade: 3 },
+        { ...turns[1].seats[1], maxMatchesInCascade: 0 },
+      ] },
+    ] }));
+    expect(await load()).toMatchObject({ kind: 'turns', data: {
+      turns: [{ seats: [{ maxMatchesInCascade: 5 }, { maxMatchesInCascade: 0 }] },
+        { seats: [{ maxMatchesInCascade: 3 }, { maxMatchesInCascade: 0 }] }],
+      totals: [{ matches: 14, maxMatchesInCascade: 5 }, { matches: 0, maxMatchesInCascade: 0 }],
+    } });
+    const html = render();
+    expect(html).toContain('Maximum de matchs en une action</th><td>5</td><td>0</td>');
+    expect(html).toContain('mouvement automatique de la grille en début de tour');
+    expect(html).toContain('Suppressions de pions</th><td>1</td><td>0</td>');
+    expect(html).toContain('Pions recrutés</th><td>0</td><td>5</td>');
+  });
+
+  it('indique la couverture du maximum lorsque certains tours ne fournissent pas la mesure', async () => {
+    const { fetch, load, render } = setup();
+    fetch.mockResolvedValueOnce(reply({ ...fixture.data, turns: [
+      { ...turns[0], seats: [{ ...turns[0].seats[0], maxMatchesInCascade: 2 }, turns[0].seats[1]] },
+      { ...turns[1], seats: turns[1].seats.map(s => ({ ...s, maxMatchesInCascade: null })) },
+    ] }));
+    expect(await load()).toMatchObject({ kind: 'turns', data: {
+      totals: [{ maxMatchesInCascade: 2 }, { maxMatchesInCascade: null }],
+      coverage: [{ maxMatchesInCascade: 1 }, {}],
+    } });
+    expect(render()).toContain('Maximum de matchs en une action</th><td>2<small class="report-coverage">sur 1/2 tours</small></td><td>—</td>');
   });
 
   it('lit le dernier solde IP exact et ne compte que les poses d’élites', async () => {

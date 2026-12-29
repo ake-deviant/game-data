@@ -1,13 +1,14 @@
 export const metrics = [
   'backlineDamage', 'healthLost', 'pawnPlacements', 'commanderPlacements', 'officerPlacements',
   'removals', 'recruited', 'skillActivations', 'pawnSkillActivations', 'skillTriggers', 'matches',
-  'maxCascadeDepth', 'bonusMoves', 'spGained', 'spSpent', 'ipGained', 'ipSpent',
+  'maxCascadeDepth', 'maxMatchesInCascade', 'bonusMoves', 'spGained', 'spSpent', 'ipGained', 'ipSpent',
 ] as const;
 type RecordedMetric = typeof metrics[number];
 export type DuelMetric = RecordedMetric | 'ipReached' | 'elitePlacements';
-export type Seat = Readonly<Record<RecordedMetric | 'healthBefore' | 'healthAfter', number | null>> & {
+export type Seat = Readonly<Record<Exclude<RecordedMetric, 'maxMatchesInCascade'> | 'healthBefore' | 'healthAfter', number | null>> & {
   readonly seat: 0 | 1;
   readonly ipReached?: number | null;
+  readonly maxMatchesInCascade?: number | null;
 };
 export interface DuelTurns {
   readonly gameId: string;
@@ -31,7 +32,7 @@ function turnMetrics(seat: Seat) {
   const { officerPlacements, commanderPlacements } = seat;
   const elitePlacements = officerPlacements === null || commanderPlacements === null
     ? null : officerPlacements + commanderPlacements;
-  return { ...seat, ipReached: seat.ipReached ?? null, elitePlacements };
+  return { ...seat, ipReached: seat.ipReached ?? null, maxMatchesInCascade: seat.maxMatchesInCascade ?? null, elitePlacements };
 }
 
 export function analyseDuel(data: DuelTurns) {
@@ -72,8 +73,11 @@ export function analyseDuel(data: DuelTurns) {
     const entries = metrics.map(key => {
       const values = turns.map(t => t.seats[seat][key]).filter(v => v !== null);
       if (values.length > 0 && values.length < turns.length) coverage[seat][key] = values.length;
-      if (quality.complete && values.length !== turns.length) throw new Error('Mesures manquantes dans un journal annoncé complet.');
-      const value = !values.length ? null : key === 'maxCascadeDepth' ? Math.max(...values) : values.reduce((a, b) => a + b, 0);
+      if (quality.complete && key !== 'maxMatchesInCascade' && values.length !== turns.length) {
+        throw new Error('Mesures manquantes dans un journal annoncé complet.');
+      }
+      const maximum = key === 'maxCascadeDepth' || key === 'maxMatchesInCascade';
+      const value = !values.length ? null : maximum ? Math.max(...values) : values.reduce((a, b) => a + b, 0);
       return [key, value] as const;
     });
     // Un solde manquant au dernier tour ne peut pas être remplacé par le dernier solde connu.

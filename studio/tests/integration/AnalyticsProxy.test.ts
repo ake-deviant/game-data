@@ -36,6 +36,21 @@ describe('Proxy analytique de développement', () => {
     }
   });
 
+  it('transmet le maximum de matchs par action et refuse les valeurs invalides', async () => {
+    const fetch = vi.fn();
+    vi.stubGlobal('fetch', fetch);
+    const url = '/api/analytics/v1/duels/' + fixture.data.gameId;
+    for (const maxMatchesInCascade of [2, 0, null, '2', -1, 1.5]) {
+      const body = structuredClone(fixture);
+      Object.assign(body.data.turns[0].seats[0], { maxMatchesInCascade });
+      fetch.mockResolvedValueOnce(Response.json(body));
+      const result = await relay({ url });
+      if (maxMatchesInCascade === null || maxMatchesInCascade === 0 || maxMatchesInCascade === 2) {
+        expect(result.body).toEqual(body);
+      } else expect(result.status).toBe(502);
+    }
+  });
+
   it('préserve le solde IP de fin de tour, même inconnu, et rejette un solde mal formé', async () => {
     const fetch = vi.fn();
     vi.stubGlobal('fetch', fetch);

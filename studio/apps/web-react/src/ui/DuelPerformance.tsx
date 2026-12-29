@@ -7,15 +7,15 @@ const sourceLabels = {
   engine: 'Moteur de jeu', replay: 'Relecture', archive: 'Archive', mixed: 'Sources croisées',
   none: 'Aucune mesure disponible',
 };
-const cascadeHelp = 'Nombre maximal d’étapes avec des matchs dans une même cascade, étape initiale comprise si elle contient des matchs.';
+const cascadeHelp = 'Chaque action ou mouvement automatique de la grille en début de tour forme une cascade. Le maximum compte tous les matchs d’une même cascade, dès la première étape, même si elle est la seule.';
 const groups: { label: string; metrics: [DuelMetric, string][]; help?: string }[] = [
   { label: 'Combat', metrics: [
     ['backlineDamage', 'Dégâts bruts infligés'], ['healthLost', 'PV perdus'],
-    ['bonusMoves', 'Mouvements bonus'], ['matches', 'Matchs'], ['maxCascadeDepth', 'Plus longue cascade'],
-  ], help: 'Les dégâts bruts peuvent dépasser les PV restants. La cascade compte chaque étape avec au moins un match, y compris la première.' },
+    ['bonusMoves', 'Mouvements bonus'], ['matches', 'Matchs'], ['maxMatchesInCascade', 'Maximum de matchs en une action'],
+  ], help: 'Les dégâts bruts peuvent dépasser les PV restants. ' + cascadeHelp },
   { label: 'Pions', metrics: [
     ['elitePlacements', 'Pions d’élite mobilisés'], ['officerPlacements', 'Officiers mobilisés'], ['commanderPlacements', 'Généraux mobilisés'],
-    ['removals', 'Retraits'], ['recruited', 'Pions recrutés'],
+    ['removals', 'Suppressions de pions'], ['recruited', 'Pions recrutés'],
   ], help: 'Le total des élites additionne les poses d’officiers et de généraux. Les déplacements sont exclus.' },
   { label: 'Ressources', metrics: [
     ['spGained', 'SP gagnés'], ['spSpent', 'SP dépensés'], ['ipReached', 'IP atteints'],
@@ -147,7 +147,7 @@ function ByTurn({ data, labels }: { data: Turns; labels: readonly string[] }) {
           <table aria-label={label}>
             <thead><tr><th>Mesure</th>{labels.map((name, seat) => <th key={seat} style={{ color: seatColors[seat] }}>{name}</th>)}</tr></thead>
             <tbody>{metrics.map(([key, title]) => <tr key={key} className={key === 'officerPlacements' || key === 'commanderPlacements' ? 'elite-detail' : undefined}>
-              <th scope="row" title={key === 'maxCascadeDepth' ? cascadeHelp : undefined}>{title}</th>
+              <th scope="row" title={key === 'maxMatchesInCascade' ? cascadeHelp : undefined}>{title}</th>
               {(byTurn ? seats : totals).map((seat, j) => {
                 const covered = !byTurn && data.coverage[j][key];
                 return <td key={j}>{seat[key] ?? '—'}

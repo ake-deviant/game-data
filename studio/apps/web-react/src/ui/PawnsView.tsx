@@ -10,7 +10,7 @@ import { Icon, inputClass } from './ui-kit';
 const roleMeta: Record<string, { label: string; color: string }> = {
   soldier:   { label: 'Soldat',     color: 'text-sky-800 bg-sky-400/10 border-sky-400/20' },
   officer:   { label: 'Officier',   color: 'text-violet-800 bg-violet-400/10 border-violet-400/20' },
-  commander: { label: 'Commandant', color: 'text-teal-800 bg-teal-50 border-teal-600' },
+  commander: { label: 'Général',    color: 'text-teal-800 bg-teal-50 border-teal-600' },
 };
 
 const colorDot: Record<string, string> = {

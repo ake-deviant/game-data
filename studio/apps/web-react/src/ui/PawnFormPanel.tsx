@@ -84,7 +84,7 @@ const colors: { id: 'red' | 'blue' | 'green'; label: string; dot: string }[] = [
 ];
 
 const roleLabels: Record<PawnRole, string> = {
-  soldier: 'Soldat', officer: 'Officier', commander: 'Commandant',
+  soldier: 'Soldat', officer: 'Officier', commander: 'Général',
 };
 
 const roleBadgeColor: Record<PawnRole, string> = {
