@@ -35,6 +35,7 @@ describe('Bilans analytiques privés', () => {
     await controller.select(0);
     expect(String(fetch.mock.calls[1][0])).toBe('/api/analytics/v1/insights?' + new URLSearchParams(selection));
     const pace = render();
+    expect(pace).not.toMatch(/si[èe]ge|seat/i);
     for (const text of ['85,7 %', '300 sur 350', 'Durée inconnue · 10', '5,1 %', '100 sur 1950',
       '23,4 min', 'insights-v1', shared.generatedAt, 'DÉMONSTRATION FICTIVE']) expect(pace).toContain(text);
     await controller.changeSection('quality');
@@ -43,6 +44,7 @@ describe('Bilans analytiques privés', () => {
     await controller.changeSection('balance');
     expect(render()).toContain('25 %');
     expect(render()).toContain('turn-close');
+    expect(render()).not.toMatch(/si[èe]ge|seat/i);
     expect(render()).toContain('Inconnu');
     expect(render()).not.toContain('Lacunes de séquence');
     expect(fetch).toHaveBeenCalledTimes(2);
@@ -69,7 +71,27 @@ describe('Bilans analytiques privés', () => {
     expect(matchups.map(row => [row.decisiveA, row.globalA?.toFixed(1)])).toEqual([[55, '45.8'], [40, '33.3']]);
   });
 
-  it('isole la campagne dès la découverte, conserve les bots avec sièges inversés et laisse les durées absentes', async () => {
+  it('regroupe les confrontations avant le calcul des taux, indépendamment de l’ordre des joueurs', async () => {
+    const { reader, fetch } = setup();
+    const [a, b] = simulation.balance.matchups;
+    const load = (matchups: unknown[]) => {
+      fetch.mockResolvedValueOnce(reply({ ...simulation, balance: { ...simulation.balance, matchups } }));
+      return reader.insights(campaign);
+    };
+    const first = { ...a, winsA: 0, winsB: 3 };
+    for (const rows of [[first, b], [b, first]]) {
+      const { matchups } = await load(rows);
+      expect(matchups).toMatchObject([{ completedGames: 5, decisions: 4, winsA: 1, winsB: 3, draws: 1,
+        decisiveA: 25, decisiveB: 75, globalA: 20, globalB: 60 }]);
+      expect(matchups[0]).not.toHaveProperty('seatA');
+    }
+    for (const change of [{ grid: 'other' }, { levelA: 1 }, { levelB: 1 }, { commanderB: 'other' }]) {
+      expect((await load([first, { ...b, ...change }])).matchups).toHaveLength(2);
+    }
+    await expect(load([{ ...first, winsB: 2 }, { ...b, winsB: 1 }])).rejects.toThrow();
+  });
+
+  it('isole la campagne et conserve les résultats attribués aux bots dans les anciens bilans', async () => {
     const { controller, fetch, render } = setup();
     controller.changeSource('simulation');
     await controller.loadVersions();
@@ -80,9 +102,12 @@ describe('Bilans analytiques privés', () => {
     await controller.select(0);
     for (const [url] of fetch.mock.calls) expect(new URL(String(url), 'http://localhost').searchParams.get('campaignId')).toBe('demo-sim');
     expect(render()).toContain('4 sur 5');
-    expect(render()).toContain('Hors paires · 1');
+    expect(render()).not.toMatch(/si[èe]ge|seat|inversion|paires|appariées/i);
     expect(render()).toContain('heuristic-v1');
     expect(render()).toContain('33,3 %');
+    await controller.changeSection('balance');
+    expect(render()).toContain('<td>demo-01</td><td>demo-02</td><td>5</td><td>2</td><td>2</td><td>1</td>');
+    expect(render()).not.toMatch(/si[èe]ge|seat/i);
     await controller.changeSection('pace');
     expect(render()).toContain('Indisponible');
     expect(render()).not.toContain('Cible de 25 min');
@@ -138,11 +163,18 @@ describe('Bilans analytiques privés', () => {
   });
 
   it('accepte les miroirs de bots, distingue absence de décision et zéro victoire', async () => {
-    const { reader, fetch } = setup();
+    const { controller, render, fetch } = setup();
     const matchups = simulation.balance.matchups.map(row => ({ ...row, commanderB: row.commanderA,
       draws: row.completedGames, winsA: 0, winsB: 0 }));
-    fetch.mockResolvedValueOnce(reply({ ...simulation, balance: { ...simulation.balance, matchups } }));
-    expect((await reader.insights(campaign)).matchups[0]).toMatchObject({ globalA: 0, decisiveA: null });
+    controller.changeSource('simulation');
+    controller.changeCampaign(campaign.campaignId);
+    fetch.mockResolvedValueOnce(reply(versions)).mockResolvedValueOnce(reply({ ...simulation, balance: { ...simulation.balance, matchups } }));
+    await controller.loadVersions();
+    await controller.select(0);
+    expect(controller.getViewModel().insights?.matchups[0]).toMatchObject({ globalA: 0, decisiveA: null });
+    await controller.changeSection('balance');
+    expect(render()).toContain('Duels avec le même commandant');
+    expect(render()).not.toMatch(/Victoires [AB]|Taux hors nuls|si[èe]ge|seat/i);
   });
 
   it('contrôle le vocabulaire du client, les effectifs et l’absence de données individuelles', async () => {

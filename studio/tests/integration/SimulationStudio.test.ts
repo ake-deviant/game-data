@@ -1,8 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import type { Campaign, SimulationOptions } from '@game-data/application';
 import { campaignMatchup, matchupProblem } from '@game-data/presentation';
 import { gameStatsComposition } from '../../apps/web-react/src/composition/gameStatsComposition';
-import { gamePlayerLabel } from '../../apps/web-react/src/ui/gamePlayerLabel';
+import { readingLabel } from '../../apps/web-react/src/ui/gamePlayerLabel';
+import { BotComparisonView } from '../../apps/web-react/src/ui/BotComparisonView';
+import { SimulationView } from '../../apps/web-react/src/ui/SimulationView';
 
 const config = {
   players: [{ botId: 'heuristic-v4', commanderId: 'Safari' }, { botId: 'heuristic-v5', commanderId: 'Safari' }],
@@ -28,6 +32,52 @@ function studio() {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('Campagnes du Studio, réponses HTTP simulées', () => {
+  it('conserve les totaux des bots identiques et ne les classe que par identité de campagne', async () => {
+    const app = studio();
+    const { comparisonController, fetch } = app;
+    const player = config.players[0];
+    const matchup = campaignMatchup({ ...running, config: { ...config, players: [player, player] } });
+    const winner = { ...player, wins: 1, losses: 0, winRatePercent: 100, decisiveWinRatePercent: 100 };
+    const comparison = { mode: 'bot-vs-bot', totalGames: 1, finishedGames: 1, decidedGames: 1, draws: 0,
+      inProgressGames: 0, interruptedGames: 0, bots: [winner, { ...winner, wins: 0, losses: 1, winRatePercent: 0, decisiveWinRatePercent: 0 }] };
+    const participant = { ...player, controller: 'bot', commanderName: 'SEAT 1', healthPoints: 5, rawHealthPoints: 5 };
+    const game = { gameId: 'duel', campaignId: running.campaignId, mode: 'bot-vs-bot', status: 'finished', reason: 'combat',
+      startedAt: '', updatedAt: '', endedAt: '', durationMinutes: 1, turnCount: 2,
+      result: { outcome: 'win', winnerId: 'A', loserId: 'B' },
+      players: [{ ...participant, playerId: 'B' }, { ...participant, playerId: 'A' }] };
+    const page = { items: [game], total: 1, page: 1, pageSize: 50, totalPages: 1 };
+    fetch.mockImplementation(async url => reply(String(url).includes('/bots/compare') ? comparison : page));
+    const render = () => renderToStaticMarkup(createElement(BotComparisonView, { ...app, onGame: vi.fn() }));
+    await comparisonController.compare({ ...matchup, campaignId: undefined });
+    const all = render();
+    expect(all).toContain('Total · 1');
+    expect(all).not.toMatch(/Victoires|Hors nuls|Comment lire les taux/);
+    await comparisonController.compare(matchup);
+    const campaign = render();
+    expect(campaign).toContain('Victoires');
+    expect(campaign).toContain('100 %');
+    for (const html of [all, campaign]) {
+      expect(html).toContain('Adversaires');
+      expect(html).toContain('A · IA v4 gagne');
+      expect(html).toContain('B · IA v4 · Safari');
+      expect(html).not.toMatch(/si[èe]ge|seat|inversion|\bJ[12]\b/i);
+    }
+  });
+
+  it('ne reprend pas les anciens libellés dans les erreurs de simulation', async () => {
+    const app = studio();
+    const current = { ...running, status: 'failed', error: 'SIEGES indisponibles' };
+    app.fetch.mockResolvedValueOnce(reply({ ...options, current }));
+    await app.simulationController.load();
+    const render = () => renderToStaticMarkup(createElement(SimulationView, {
+      ...app, onCampaign: vi.fn(), onCompare: vi.fn(), onGames: vi.fn(),
+    }));
+    expect(render()).toContain('Erreur de simulation.');
+    app.fetch.mockResolvedValueOnce(Response.json({ success: false, error: { message: 'Seats' } }, { status: 400 }));
+    await app.simulationController.load();
+    expect(render()).not.toMatch(/si[èe]ge|seat/i);
+  });
+
   it('charge les références serveur sans lancement, accepte les configurations identiques et évite les doubles envois', async () => {
     const { simulationController: controller, simulationPresenter: presenter, fetch } = studio();
     fetch.mockResolvedValueOnce(reply(options));
@@ -152,7 +202,7 @@ describe('Campagnes du Studio, réponses HTTP simulées', () => {
     expect(presenter.getViewModel()).toMatchObject({ detailStatus: 'ready', selectedGame: game });
   });
 
-  it('POST de 100 parties en mode identique : exactement 4 cles, sans graine ni siege, ancienne config non renvoyee', async () => {
+  it('envoie uniquement les quatre paramètres actuels pour 100 parties avec grilles identiques', async () => {
     const { simulationController: controller, simulationPresenter: presenter, fetch } = studio();
     const oldCampaign: Campaign = { ...running, status: 'completed', completed: 2, winsA: 1, winsB: 1 };
     fetch.mockResolvedValueOnce(reply({ ...options, current: oldCampaign }));
@@ -196,7 +246,7 @@ describe('Campagnes du Studio, réponses HTTP simulées', () => {
     expect(simPosts.map(([, init]) => JSON.parse(init?.body as string).games)).toEqual([1, 101, 300]);
   });
 
-  it('lit l’historique sans campagne et distingue les mêmes bots une fois les sièges inversés', async () => {
+  it('lit l’historique sans campagne et retrouve les participants de campagne par identifiant', async () => {
     const { statsController: controller, statsPresenter: presenter, fetch } = studio();
     const player = { ...config.players[0], commanderName: null, controller: 'bot', healthPoints: 5, rawHealthPoints: 5 };
     const game = {
@@ -209,11 +259,11 @@ describe('Campagnes du Studio, réponses HTTP simulées', () => {
       .mockResolvedValueOnce(reply({ items: [{ ...game, campaignId: 'campaign-1' }], total: 1, page: 1, pageSize: 50, totalPages: 1 }));
     await controller.select(game.gameId);
     const old = presenter.getViewModel().selectedGame!;
-    expect(gamePlayerLabel(old, old.players[0])).toContain('J1');
+    expect(readingLabel(old, old.players[0])).toBe('IA v4 · Joueur 1');
     await controller.load({ campaignId: 'campaign-1' });
     expect(fetch.mock.calls[1][0]).toBe('/api/analytics/v1/duels/game-1');
     expect(fetch.mock.calls[2][0]).toBe('/api/game-stats?campaignId=campaign-1');
     const match = presenter.getViewModel().games[0];
-    expect(gamePlayerLabel(match, match.players[0])).toBe('B · heuristic-v4');
+    expect(readingLabel(match, match.players[0])).toBe('B · IA v4');
   });
 });

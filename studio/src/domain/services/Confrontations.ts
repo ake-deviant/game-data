@@ -12,7 +12,7 @@ export function percentage(wins: number, games: number): number | null {
   return games === 0 ? null : 100 * wins / games;
 }
 
-/** Une ligne par paire hors miroir. Les sièges n'interviennent pas dans l'ordre A/B. */
+/** Une ligne par paire hors miroir, ordonnée par identifiant de commandant. */
 export function analyseConfrontations(items: readonly Confrontation[], completeGames: number) {
   const seen = new Set<string>();
   let total = 0;

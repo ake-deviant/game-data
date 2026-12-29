@@ -104,14 +104,27 @@ export function analyseGameInsights(data: GameInsights) {
   check([q.withTurnFacts, q.withEngineFacts, q.withManifest, q.withExperience, q.knownAbsenceGames]
     .every(count => count <= completedGames));
 
+  type Matchup = Omit<GameInsights['balance']['matchups'][number], 'seatA'>;
+  const grouped = new Map<string, Matchup>();
   const seen = new Set<string>();
-  const matchups = balance.matchups.map(row => {
-    const { commanderA, commanderB, seatA, grid, levelA, levelB } = row;
-    const key = JSON.stringify([commanderA, commanderB, seatA, levelA, levelB, grid]);
-    check(!seen.has(key) && (commanderA < commanderB || (bots !== null && commanderA === commanderB)));
-    seen.add(key);
-    return { ...row, ...rates(row, row.completedGames) };
-  });
+  for (const { seatA, ...row } of balance.matchups) {
+    const { commanderA, commanderB, grid, levelA, levelB } = row;
+    const key = JSON.stringify([commanderA, commanderB, levelA, levelB, grid]);
+    const source = key + seatA;
+    check(!seen.has(source) && (commanderA < commanderB || (bots !== null && commanderA === commanderB)));
+    check(row.winsA + row.winsB + row.draws === row.completedGames);
+    seen.add(source);
+    // Les victoires suivent les commandants. Additionner les effectifs avant de calculer les taux.
+    const previous = grouped.get(key);
+    grouped.set(key, previous ? {
+      ...row,
+      completedGames: previous.completedGames + row.completedGames,
+      winsA: previous.winsA + row.winsA,
+      winsB: previous.winsB + row.winsB,
+      draws: previous.draws + row.draws,
+    } : row);
+  }
+  const matchups = Array.from(grouped.values(), row => ({ ...row, ...rates(row, row.completedGames) }));
   check(matchups.reduce((total, row) => total + row.completedGames, 0) === completedGames);
   const recruitment = balance.recruitment.map(row => {
     check(row.usedEligibleSeatTurns <= row.eligibleSeatTurns);

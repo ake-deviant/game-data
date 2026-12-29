@@ -1,4 +1,4 @@
-import { botLabel } from './gamePlayerLabel';
+import { botLabel, displayText } from './gamePlayerLabel';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { gameStatsComposition } from '../composition/gameStatsComposition';
 import type { BotMatchup } from '@game-data/application';
@@ -15,8 +15,8 @@ function formatRate(value: number | null): string {
 
 export function BotComparisonView({ comparisonController, comparisonPresenter, historyController, onGame }:
   Pick<Composition, 'comparisonController' | 'comparisonPresenter' | 'historyController'> & { onGame(id: string): void }) {
-  const model = useSyncExternalStore(comparisonPresenter.subscribe, comparisonPresenter.getViewModel);
-  const { campaigns } = useSyncExternalStore(historyController.subscribe, historyController.getViewModel);
+  const model = useSyncExternalStore(comparisonPresenter.subscribe, comparisonPresenter.getViewModel, comparisonPresenter.getViewModel);
+  const { campaigns } = useSyncExternalStore(historyController.subscribe, historyController.getViewModel, historyController.getViewModel);
   const known = campaigns.flatMap(game => game.players);
   const bots = [...new Set(known.flatMap(p => p.botId ? [p.botId] : []))];
   const commanders = new Map(known.map(p => [p.commanderId, p.commanderName]));
@@ -42,7 +42,7 @@ export function BotComparisonView({ comparisonController, comparisonPresenter, h
   };
 
   const { comparison, matchup } = model;
-  const identical = matchup.botA === matchup.botB && matchup.commanderA === matchup.commanderB;
+  const totalsOnly = !matchup.campaignId && matchup.botA === matchup.botB && matchup.commanderA === matchup.commanderB;
 
   return (
     <div className="space-y-5">
@@ -61,7 +61,7 @@ export function BotComparisonView({ comparisonController, comparisonPresenter, h
                 commanderA: a.commanderId, commanderB: b.commanderId });
             }} />
             <datalist id="known-bots">{bots.map(id => <option key={id} value={id}>{botLabel(id)}</option>)}</datalist>
-            <datalist id="known-commanders">{[...commanders].map(([id, name]) => <option key={id} value={id}>{name}</option>)}</datalist>
+            <datalist id="known-commanders">{[...commanders].map(([id, name]) => <option key={id} value={id}>{displayText(name ?? id, id)}</option>)}</datalist>
             {(['A', 'B'] as const).map(side => (
               <div key={side} className="grid grid-cols-2 gap-3">
                 <Field label={`Bot ${side}`}>
@@ -99,9 +99,7 @@ export function BotComparisonView({ comparisonController, comparisonPresenter, h
 
         <section className="surface p-5 space-y-4">
           <h2 className="section-title">Résultats de la comparaison</h2>
-          <p className="subtle">{matchup.campaignId ? 'Campagne sélectionnée' : 'Toutes les parties'}
-            {identical && (matchup.campaignId ? ' · Par participant A et B, même après inversion' : ' · Par siège J1 et J2')}
-          </p>
+          <p className="subtle">{matchup.campaignId ? 'Campagne sélectionnée' : 'Toutes les parties'}</p>
           {(Object.keys(filters) as (keyof BotMatchup)[]).some(key => filters[key] !== matchup[key]) &&
             <p className="notice">Cliquez sur « Comparer » pour appliquer les changements.</p>}
       {model.comparisonStatus === 'loading' && (
@@ -115,22 +113,23 @@ export function BotComparisonView({ comparisonController, comparisonPresenter, h
       )}
       {model.comparisonStatus === 'ready' && comparison && comparison.totalGames > 0 && (
         <>
-          <table className="analysis-table text-sm">
+          {totalsOnly ? <p>{botLabel(matchup.botA)} · {matchup.commanderA} — Les deux bots sont identiques.
+            Choisissez une campagne pour distinguer leurs résultats.</p> : <table className="analysis-table text-sm">
             <thead><tr><th>IA et commandant</th><th>Victoires</th><th>Défaites</th><th>Hors nuls</th><th>Nuls inclus</th></tr></thead>
             <tbody>{comparison.bots.map((bot, i) => <tr key={i}>
-              <th scope="row">{identical && !matchup.campaignId ? `Siège J${i + 1}` : i === 0 ? 'A' : 'B'} · {botLabel(bot.botId)}
+              <th scope="row">{i === 0 ? 'A' : 'B'} · {botLabel(bot.botId)}
                 <p className="font-normal">{bot.commanderId ?? 'Tous les commandants'}</p>
               </th>
               <td className="text-xl font-semibold">{bot.wins}</td><td>{bot.losses}</td>
               <td className="font-semibold">{formatRate(bot.decisiveWinRatePercent)}</td><td>{formatRate(bot.winRatePercent)}</td>
             </tr>)}</tbody>
-          </table>
+          </table>}
           <p className="text-sm">Total · {comparison.totalGames} &nbsp; Terminées · {comparison.finishedGames} &nbsp; Décisives · {comparison.decidedGames} &nbsp; Nuls · {comparison.draws}</p>
           <p className="subtle">En cours · {comparison.inProgressGames} &nbsp; Interrompues · {comparison.interruptedGames}</p>
-          <details className="report-details"><summary>Comment lire les taux ?</summary>
+          {!totalsOnly && <details className="report-details"><summary>Comment lire les taux ?</summary>
             Le taux de victoire hors nuls porte sur les parties décisives. Le second inclut toutes les parties terminées. Un tiret indique un taux indisponible.
-            {matchup.campaignId && <p className="break-all">Campagne · {matchup.campaignId}</p>}
-          </details>
+            {matchup.campaignId && <p className="break-all">Campagne · {displayText(matchup.campaignId, 'Campagne sélectionnée')}</p>}
+          </details>}
         </>
       )}
       {model.comparisonStatus === 'ready' && comparison && comparison.totalGames === 0 && (
@@ -179,7 +178,7 @@ export function BotComparisonView({ comparisonController, comparisonPresenter, h
           <>
             <div className="overflow-x-auto">
               <table className="record-table">
-                <thead><tr>{['Début et mode', 'Siège 1', 'Siège 2', 'Résultat', 'Durée', ''].map(h => <th key={h}>{h}</th>)}</tr></thead>
+                <thead><tr>{['Début et mode', 'Adversaires', 'Résultat', 'Durée', ''].map(h => <th key={h}>{h}</th>)}</tr></thead>
                 <tbody>
                   {model.matches.map(game => <GameRow key={game.gameId} game={game} onOpen={() => onGame(game.gameId)} />)}
                 </tbody>

@@ -27,7 +27,7 @@ export function formatDuration(minutes: number | null) {
 }
 
 export function gameTitle(game: RecordedGame) {
-  return game.players.map(p => [readingLabel(game, p), p.commanderName ?? p.commanderId].filter(Boolean).join(' · ')).join(' contre ');
+  return game.players.map(p => readingLabel(game, p, true)).join(' contre ');
 }
 
 export function gameOutcome(game: RecordedGame, names?: readonly string[]) {

@@ -169,7 +169,7 @@ describe('Bilan d’un duel enregistré', () => {
     expect(html).not.toContain('passe devant');
   });
 
-  it('relie les sièges aux bons joueurs et distingue perte nette, dégâts bruts et profondeur maximale', async () => {
+  it('attribue les mesures aux bons joueurs et distingue perte nette, dégâts bruts et profondeur maximale', async () => {
     const { fetch, load, render } = setup();
     fetch.mockResolvedValueOnce(Response.json(fixture));
     expect(await load()).toMatchObject({ kind: 'turns', data: {

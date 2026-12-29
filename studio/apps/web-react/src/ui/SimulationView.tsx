@@ -1,4 +1,4 @@
-import { botLabel } from './gamePlayerLabel';
+import { botLabel, displayText } from './gamePlayerLabel';
 import { useEffect, useSyncExternalStore } from 'react';
 import { simulationLimits, type Campaign, type SimulationOptions, type SimulationConfig } from '@game-data/application';
 import { campaignMatchup } from '@game-data/presentation';
@@ -37,7 +37,9 @@ function Settings({ config, options, edit }: {
               <Field label={`Commandant ${side}`}>
                 <select required className={inputClass} value={player.commanderId} onChange={event => change({ commanderId: event.target.value })}>
                   <option value="">Choisir un commandant</option>
-                  {options.commanders.map(cmd => <option key={cmd.id} value={cmd.id}>{cmd.name === cmd.id ? cmd.name : `${cmd.name} (${cmd.id})`}</option>)}
+                  {options.commanders.map(cmd => <option key={cmd.id} value={cmd.id}>
+                    {displayText(cmd.name === cmd.id ? cmd.name : `${cmd.name} (${cmd.id})`, displayText(cmd.id, 'Commandant inconnu'))}
+                  </option>)}
                 </select>
               </Field>
             </div>
@@ -82,7 +84,7 @@ function Results({ campaign, options }: { campaign: Campaign; options: Simulatio
           const commander = options.commanders.find(cmd => cmd.id === player.commanderId);
           return (
             <div key={index} className="rounded-lg bg-slate-50 p-4">
-              <p className="text-sm text-slate-700">{index === 0 ? 'A' : 'B'} · {botLabel(player.botId)} · {commander?.name ?? player.commanderId}</p>
+              <p className="text-sm text-slate-700">{index === 0 ? 'A' : 'B'} · {botLabel(player.botId)} · {displayText(commander?.name ?? player.commanderId, 'Commandant inconnu')}</p>
               <p className="mt-2 text-xl font-semibold text-slate-900">{wins} victoire{wins > 1 ? 's' : ''}
                 <span className="ml-3 text-sm text-slate-600">{completed ? (100 * wins / completed).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %' : '—'}</span>
               </p>
@@ -92,14 +94,14 @@ function Results({ campaign, options }: { campaign: Campaign; options: Simulatio
       </div>
       <p className="mt-4 text-sm text-slate-700">{completed} terminées · {draws} nulles · {interrupted} interrompues</p>
       <p className="mt-2 text-xs text-slate-600">Taux sur les parties terminées, nulles comprises. {config.budgetMs} ms · {config.initialGridMode === 'shared' ? 'Grilles identiques' : 'Grille indépendante'}</p>
-      {campaign.error && <p role="alert" className="mt-3 text-sm text-rose-800">{campaign.error}</p>}
+      {campaign.error && <p role="alert" className="mt-3 text-sm text-rose-800">{displayText(campaign.error, 'Erreur de simulation.')}</p>}
     </>
   );
 }
 
 export function SimulationView({ simulationController, simulationPresenter, statsController, comparisonController, historyController, onCampaign, onCompare, onGames }: Props) {
-  const { options, campaign, config, pending, active, error } = useSyncExternalStore(simulationPresenter.subscribe, simulationPresenter.getViewModel);
-  const { latest, error: historyError } = useSyncExternalStore(historyController.subscribe, historyController.getViewModel);
+  const { options, campaign, config, pending, active, error } = useSyncExternalStore(simulationPresenter.subscribe, simulationPresenter.getViewModel, simulationPresenter.getViewModel);
+  const { latest, error: historyError } = useSyncExternalStore(historyController.subscribe, historyController.getViewModel, historyController.getViewModel);
   useEffect(() => {
     if (campaign?.lastGameId && !active) void historyController.load();
   }, [campaign?.lastGameId, active, historyController]);
@@ -168,7 +170,7 @@ export function SimulationView({ simulationController, simulationPresenter, stat
           </form>
         )}
         {pending === 'options' && <p role="status" className="mt-2 text-sm text-slate-600">Chargement des options…</p>}
-        {error && <p role="alert" className="mt-3 text-sm text-rose-800">{error}</p>}
+        {error && <p role="alert" className="mt-3 text-sm text-rose-800">{displayText(error, 'Simulation indisponible.')}</p>}
         {error && !options && <button className={button + ' mt-3'} type="button" onClick={() => void simulationController.load()}>Réessayer</button>}
       </section>
     </div>

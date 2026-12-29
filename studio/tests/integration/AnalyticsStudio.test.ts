@@ -65,7 +65,7 @@ const reply = (data: unknown) => Response.json({ success: true, data });
 afterEach(() => vi.unstubAllGlobals());
 
 describe('Confrontations v1 du Studio', () => {
-  it('retrouve le bilan fictif depuis les résultats par partie, sièges alternés et doublons compris', async () => {
+  it('retrouve le bilan fictif malgré les variations d’ordre des joueurs et les doublons', async () => {
     const { fetch, controller } = setup();
     fetch.mockResolvedValueOnce(reply(versions)).mockResolvedValueOnce(reply(sample));
     controller.changePeriod(period);
@@ -84,6 +84,7 @@ describe('Confrontations v1 du Studio', () => {
     expect(result.rows[1].decisiveWinRateA).toBe(40);
     const markup = renderToStaticMarkup(createElement(AnalyticsView, { controller, onGame: vi.fn(), onGames: vi.fn() }));
     expect(markup).toContain('DÉMONSTRATION FICTIVE');
+    expect(markup).not.toMatch(/si[èe]ge|seat/i);
     expect(markup).toContain('55 %');
     expect(markup).toContain('45,8 %');
     const games = Array.from(new Map(syntheticResults().reverse().map(g => [g.gameId, g])).values())

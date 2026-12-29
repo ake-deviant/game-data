@@ -1,4 +1,4 @@
-import { botLabel } from './gamePlayerLabel';
+import { botLabel, displayText } from './gamePlayerLabel';
 import { useState, type ReactNode } from 'react';
 import type { JourneyReport } from '@game-data/application';
 import type { AnalyticsSection, InsightAnalysis } from '@game-data/presentation';
@@ -66,8 +66,8 @@ function Pace({ data }: { data: InsightAnalysis }) {
       <p>Médiane · {measure(p.medianMinutes, 'min')} · 90ᵉ percentile · {measure(p.p90Minutes, 'min')}</p>
       <p>Moins de 15 min · {p.below15} · Plus de 50 min · {p.above50} · Durée inconnue · {completedGames - p.durationKnown}</p>
       <h3 className="font-semibold ">Décisions et SP de clôture</h3>
-      <p>Fenêtre commune moyenne · {measure(p.meanWindowMs, 'ms')} sur {p.commonTurns} tours. Chaque tour compte une fois pour les deux sièges.</p>
-      <p>Expirations par siège · {p.expiredWithAction} avec action · {p.expiredWithoutAction} sans action</p>
+      <p>Fenêtre commune moyenne · {measure(p.meanWindowMs, 'ms')} sur {p.commonTurns} tours. Chaque tour compte une seule fois.</p>
+      <p>Décisions expirées · {p.expiredWithAction} avec action · {p.expiredWithoutAction} sans action</p>
       <p>Clôtures contrôlées · {p.spClosuresChecked} · Écarts de SP · {p.spMismatches} · Versements multiples · {p.spDuplicateGrants}</p>
     </details>
   </>;
@@ -78,7 +78,7 @@ function outcome(row: InsightAnalysis['matchups'][number] | NonNullable<InsightA
   const rates = (a: number | null, b: number | null) => <span className="pair-rates">A · {rate(a)}<br/>B · {rate(b)}</span>;
   return [row.winsA, row.winsB, row.draws, rates(row.decisiveA, row.decisiveB), <details>
     <summary>{'grid' in row ? 'Grille et taux' : 'Taux globaux'}</summary>
-    {'botA' in row && <p>{row.botA} · {row.botB}</p>}
+    {'botA' in row && <p>{displayText(row.botA, 'Bot A')} · {displayText(row.botB, 'Bot B')}</p>}
     {'grid' in row && <>
       <p>Grille · {row.grid ?? 'Inconnu'}</p>
       <p>Niveaux · A {row.levelA ?? 'Inconnu'} · B {row.levelB ?? 'Inconnu'}</p>
@@ -86,6 +86,23 @@ function outcome(row: InsightAnalysis['matchups'][number] | NonNullable<InsightA
     <p>Décisions · {row.decisions}</p>
     <p>Nuls inclus</p>{rates(row.globalA, row.globalB)}
   </details>];
+}
+
+function CommanderResults({ data, title }: { data: InsightAnalysis; title: string }) {
+  const duels = data.matchups.filter(row => row.commanderA !== row.commanderB);
+  const mirrors = data.matchups.filter(row => row.commanderA === row.commanderB);
+  return <>
+    {(duels.length > 0 || !mirrors.length) && <Rows title={title} items={duels}
+      columns={['Commandant A', 'Commandant B', 'Combats', ...outcomeColumns]}
+      cells={row => [row.commanderA, row.commanderB, row.completedGames, ...outcome(row)]}>
+      <p>A et B suivent l’ordre des identifiants des commandants. Le taux décisif exclut les nuls. Le taux global les inclut.
+        La grille est une empreinte des positions initiales.</p>
+    </Rows>}
+    {mirrors.length > 0 && <Rows title="Duels avec le même commandant" items={mirrors}
+      columns={['Commandant', 'Grille', 'Niveaux', 'Combats', 'Décisions', 'Nuls']}
+      cells={row => [row.commanderA, row.grid, [row.levelA ?? '—', row.levelB ?? '—'].join(' et '),
+        row.completedGames, row.decisions, row.draws]} />}
+  </>;
 }
 
 function Balance({ data }: { data: InsightAnalysis }) {
@@ -96,18 +113,14 @@ function Balance({ data }: { data: InsightAnalysis }) {
         aria-pressed={detail === label} onClick={() => setDetail(label)}>{label}</button>)}
     </nav>
     <div hidden={detail !== 'Commandants'}>
-    <Rows title="Confrontations par siège et grille" items={data.matchups}
-      columns={['Commandant A', 'Commandant B', 'Siège de A', 'Combats', ...outcomeColumns]}
-      cells={row => [row.commanderA, row.commanderB, row.seatA, row.completedGames, ...outcome(row)]}>
-      <p>A et B suivent l’ordre des identifiants des commandants. Le taux décisif exclut les nuls. Le taux global les inclut.
-        La grille est une empreinte des positions initiales.</p>
-    </Rows>
+    <CommanderResults data={data} title="Confrontations par commandants, grille et niveaux" />
     </div>
     <div hidden={detail !== 'Recrutement'}>
-    <Rows title="Recrutement par tour et par siège" items={data.recruitment}
+    <Rows title="Recrutement par option" items={data.recruitment}
       columns={['Option', 'Tours éligibles', 'Influence suffisante', 'Utilisations sur tours éligibles', 'Adoption']}
       cells={row => [row.option, row.eligibleSeatTurns, row.accessibleSeatTurns, row.usedEligibleSeatTurns, rate(row.adoption)]}>
-      <p>L’adoption rapporte les tours avec utilisation aux tours éligibles. L’accessibilité par influence se lit séparément.</p>
+      <p>Chaque joueur disposant de l’option compte pour un tour éligible. L’adoption mesure la part de ces tours où le joueur l’a utilisée.
+        L’influence suffisante est comptée séparément.</p>
     </Rows>
     </div>
     <div hidden={detail !== 'Ressources'}>
@@ -147,20 +160,13 @@ export function InsightsView({ data, section }: { data: InsightAnalysis; section
     {section === 'pace' && <Pace data={data} />}
     {section === 'balance' && <Balance data={data} />}
     {section === 'quality' && <Quality data={data} />}
-    {section === 'bots' && report.bots && (report.bots.pairedGames > 0
-      ? (pairs && <Rows title="Résultats des paires avec inversion des sièges"
-          columns={['Bot A', 'Bot B', 'Paires', ...outcomeColumns]} items={pairs}
-          cells={row => [botLabel(row.botA), botLabel(row.botB), row.pairs, ...outcome(row)]}>
-          <p>Manches appariées · {report.bots.pairedGames} sur {report.completedGames} · Hors paires · {report.bots.unpairedGames}</p>
-          <p>Chaque paire regroupe deux manches. A et B désignent les bots malgré le changement de siège.
-            Le taux décisif exclut les nuls. Le taux global les inclut.</p>
-        </Rows>)
-      : <Rows title="Résultats des duels individuels"
-          columns={['Commandant A', 'Commandant B', 'Combats', ...outcomeColumns]} items={data.matchups}
-          cells={row => [row.commanderA, row.commanderB, row.completedGames, ...outcome(row)]}>
-          <p>{report.bots.unpairedGames} duel{report.bots.unpairedGames !== 1 ? 's' : ''} · {report.completedGames} combat{report.completedGames !== 1 ? 's' : ''} au total</p>
-        </Rows>
-    )}
+    {section === 'bots' && report.bots && <>
+      {pairs && pairs.length > 0 ? <Rows title="Résultats par bot"
+        columns={['Bot A', 'Bot B', 'Combats', ...outcomeColumns]} items={pairs}
+        cells={row => [botLabel(row.botA), botLabel(row.botB), row.decisions + row.draws, ...outcome(row)]}>
+        <p>Combats inclus dans ces résultats · {report.bots.pairedGames} sur {report.completedGames}</p>
+      </Rows> : <CommanderResults data={data} title="Résultats des duels individuels" />}
+    </>}
   </>;
 }
 

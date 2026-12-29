@@ -1,4 +1,5 @@
 import type { RecordedGame } from '@game-data/application';
+import { displayText } from './gamePlayerLabel';
 
 // Certaines anciennes parties peuvent reprendre un identifiant dans un champ d’affichage.
 const opaqueId = /[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}|[a-f\d]{24,}|^(?:[ab]|player\s+.+|(?:player|user|bot|commander|guest)[-_:].+|heuristic-v\d+)$/i;
@@ -8,7 +9,7 @@ export function gamesHomeLabels(game: RecordedGame, pseudos?: ReadonlyMap<string
     .map(id => id?.trim().toLowerCase());
   function readable(value?: string | null) {
     if (!value || /[\p{Cc}\p{Cf}]/u.test(value)) return;
-    const text = value.trim();
+    const text = displayText(value.trim(), '');
     if (!/\p{L}/u.test(text) || opaqueId.test(text) || ids.includes(text.toLowerCase())) return;
     return text;
   }

@@ -11,7 +11,7 @@ const sources = { human: 'Duels humains en ligne', simulation: 'Campagne de bots
 const sections = { confrontations: 'Confrontations', pace: 'Rythme', balance: 'Équilibrage', bots: 'Bots', quality: 'Qualité' };
 const questions = {
   human: 'Comparer les commandants et la durée des parties.',
-  simulation: 'Étudier une série et les revanches entre IA.',
+  simulation: 'Étudier les résultats des duels entre IA.',
   client: 'Suivre les étapes et les erreurs signalées.',
 };
 
@@ -174,7 +174,7 @@ function DuelReport({ result }: { result: DuelAnalysis }) {
         {!!quality.dropped && <p className="notice">Pertes depuis le démarrage du serveur, toutes sources · {quality.dropped}</p>}
         <details className="report-details space-y-3">
           <summary>Contrôle des résultats et méthode</summary>
-          <p>A et B suivent l’ordre des identifiants des commandants, tous sièges confondus. Les parties ouvertes hors miroirs incluent les interruptions. Les totaux peuvent différer du tableau des combats vérifiés.</p>
+          <p>A et B suivent l’ordre des identifiants des commandants. Les parties ouvertes hors miroirs incluent les interruptions. Les totaux peuvent différer du tableau des combats vérifiés.</p>
           <p>{report.generatedAt} · {report.metricVersion} · format {report.schemaVersion}</p>
         <div className="overflow-x-auto">
           <table className={table}>

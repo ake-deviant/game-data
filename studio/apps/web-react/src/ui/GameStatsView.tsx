@@ -32,9 +32,9 @@ export function GameRow({ game, onOpen }: { game: RecordedGame; onOpen(): void }
   const winner = result?.outcome === 'win' ? game.players.find(p => p.playerId === result.winnerId) : null;
   return <tr className="cursor-pointer" onClick={onOpen}>
     <td className="whitespace-nowrap">{formatDate(game.startedAt)}<span>{MODE_LABELS[game.mode]}</span></td>
-    {game.players.map(p => <td key={p.playerId} className="max-w-56 wrap-anywhere">
-      <b>{readingLabel(game, p)}</b><span>{p.commanderName ?? p.commanderId}</span>
-    </td>)}
+    <td className="wrap-anywhere">{game.players.map(p => <div key={p.playerId}>
+      {readingLabel(game, p, true)}
+    </div>)}</td>
     <td data-status={game.status}>
       {winner ? <b className="result">{readingLabel(game, winner)} gagne</b> :
         result?.outcome === 'draw' ? 'Match nul' : STATUS_LABELS[game.status]}
