@@ -105,6 +105,82 @@ describe('Recuperer toutes les parties d\'une campagne', () => {
 });
 
 describe('Retrouver un duel de bots', () => {
+  const grids = ['grid-02954b18703e77fbd5918ed9', 'grid-0437fbdb1387f3248a6cab8f', 'grid-0448146b2e405d0ebe2b1f73'];
+  const games = ['A', 'B', 'A', 'B', 'A', 'A'].map((winnerId, i) => ({
+    ...game, gameId: 'duel-' + i, players: i % 2 ? [...game.players].reverse() : game.players,
+    result: { outcome: 'win', winnerId, loserId: winnerId === 'A' ? 'B' : 'A' },
+  }));
+  const version = { rulesetVersion: simulation.rulesetVersion, catalogVersion: simulation.catalogVersion };
+  const report = {
+    ...simulation, completedGames: 6, bots: { pairedGames: 0, unpairedGames: 6, items: [] },
+    period: { fromInclusive: '2026-12-02T00:00:00.000Z', toExclusive: '2026-12-03T00:00:00.000Z' },
+    balance: { ...simulation.balance, matchups: grids.map((grid, i) => ({
+      ...simulation.balance.matchups[0], grid, commanderA: 'Safari', commanderB: 'Safari', completedGames: 2,
+      winsA: i === 2 ? 1 : 0, winsB: i === 2 ? 1 : 2,
+    })) },
+  };
+  async function mirror(items: typeof games, versions = [version]) {
+    const { fetch, analyticsController: controller } = setup();
+    fetch.mockResolvedValueOnce(page(items)).mockResolvedValueOnce(reply({ items: versions, historyOnlyGames: 0 }))
+      .mockResolvedValueOnce(reply(report));
+    await controller.openCampaign('demo-sim');
+    expect(fetch).toHaveBeenCalledTimes(3);
+    const render = () => renderToStaticMarkup(createElement(AnalyticsView, { controller, onGame: vi.fn(), onGames: vi.fn() }));
+    return { controller, render, fetch };
+  }
+
+  it('réunit les six duels Safari en une ligne et attribue les victoires aux bots par leur identifiant de campagne', async () => {
+    const { render, controller } = await mirror(games);
+    const bots = render();
+    expect(bots).toContain('6 duels · 6 combats au total');
+    expect(bots).toContain('Résultats des duels individuels');
+    await controller.changeSection('balance');
+    for (const html of [bots, render()]) {
+      expect(html).not.toMatch(/grid-|grille|— et —|si[èe]ge|seat/i);
+      expect(html.match(/<td>Safari · IA v5<\/td>/g)).toHaveLength(1);
+      expect(html).toContain('<td>Safari · IA v5</td><td>Safari · IA v4</td><td>6</td><td>4</td><td>2</td><td>0</td>');
+      expect(html).toContain('Décisions · 6');
+      expect(html).toContain('Nuls inclus');
+      expect(html.match(/A · 66,7 %<br\/>B · 33,3 %/g)).toHaveLength(2);
+      for (const heading of ['Commandant A', 'Commandant B', 'Victoires A', 'Victoires B', 'Taux hors nuls', 'Détails']) {
+        expect(html).toContain(heading);
+      }
+    }
+  });
+
+  it('ne fusionne pas deux duels de bots distincts qui jouent le même commandant', async () => {
+    const changed = games.map((g, i) => i < 2 ? { ...g, players: g.players.map(p =>
+      p.playerId === 'A' ? { ...p, botId: 'heuristic-v6' } : p) } : g);
+    const { render } = await mirror(changed);
+    expect(render()).toContain('<td>Safari · IA v6</td><td>Safari · IA v4</td><td>2</td><td>1</td><td>1</td>');
+    expect(render()).toContain('<td>Safari · IA v5</td><td>Safari · IA v4</td><td>4</td><td>3</td><td>1</td>');
+  });
+
+  it('conserve les totaux sans attribuer les victoires si les combats ne correspondent pas au bilan', async () => {
+    for (const { render } of [
+      await mirror(games.slice(1)),
+      await mirror(games, [version, { ...version, catalogVersion: 'other' }]),
+      await mirror([{ ...games[0], result: { ...games[0].result, winnerId: 'inconnu' } }, ...games.slice(1)]),
+    ]) {
+      const html = render();
+      expect(html).toContain('<td>Safari</td><td>Safari</td><td>6</td><td>Indisponible</td><td>Indisponible</td><td>0</td>');
+      expect(html).toContain('Décisions · 6');
+      expect(html).not.toMatch(/grid-|%/);
+    }
+  });
+
+  it('ne reprend pas les vainqueurs de la campagne précédente quand le filtre change', async () => {
+    const { controller, render, fetch } = await mirror(games);
+    expect(render()).toContain('Safari · IA v5');
+    controller.changeCampaign('other');
+    fetch.mockResolvedValueOnce(reply({ items: [version], historyOnlyGames: 0 }))
+      .mockResolvedValueOnce(reply({ ...report, campaignId: 'other' }));
+    await controller.loadVersions();
+    await controller.select(0);
+    expect(render()).toContain('<td>Safari</td><td>Safari</td><td>6</td><td>Indisponible</td>');
+    expect(render()).not.toContain('Safari · IA v5');
+  });
+
   it('retrouve la dernière partie sans options de simulation et dédoublonne les campagnes entre pages', async () => {
     const { fetch, historyController, statsController, statsPresenter } = setup();
     fetch.mockResolvedValueOnce(page([game, { ...game, campaignId: undefined }], 1, 2))

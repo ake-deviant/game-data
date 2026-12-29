@@ -76,33 +76,25 @@ function Pace({ data }: { data: InsightAnalysis }) {
 const outcomeColumns = ['Victoires A', 'Victoires B', 'Nuls', 'Taux hors nuls', 'Détails'];
 function outcome(row: InsightAnalysis['matchups'][number] | NonNullable<InsightAnalysis['pairs']>[number]) {
   const rates = (a: number | null, b: number | null) => <span className="pair-rates">A · {rate(a)}<br/>B · {rate(b)}</span>;
-  return [row.winsA, row.winsB, row.draws, rates(row.decisiveA, row.decisiveB), <details>
-    <summary>{'grid' in row ? 'Grille et taux' : 'Taux globaux'}</summary>
+  return [row.winsA ?? 'Indisponible', row.winsB ?? 'Indisponible', row.draws, rates(row.decisiveA, row.decisiveB), <details>
+    <summary>Taux globaux</summary>
     {'botA' in row && <p>{displayText(row.botA, 'Bot A')} · {displayText(row.botB, 'Bot B')}</p>}
-    {'grid' in row && <>
-      <p>Grille · {row.grid ?? 'Inconnu'}</p>
-      <p>Niveaux · A {row.levelA ?? 'Inconnu'} · B {row.levelB ?? 'Inconnu'}</p>
-    </>}
+    {'levelA' in row && <p>Niveaux · A {row.levelA ?? 'Inconnu'} · B {row.levelB ?? 'Inconnu'}</p>}
     <p>Décisions · {row.decisions}</p>
     <p>Nuls inclus</p>{rates(row.globalA, row.globalB)}
   </details>];
 }
 
-function CommanderResults({ data, title }: { data: InsightAnalysis; title: string }) {
-  const duels = data.matchups.filter(row => row.commanderA !== row.commanderB);
-  const mirrors = data.matchups.filter(row => row.commanderA === row.commanderB);
-  return <>
-    {(duels.length > 0 || !mirrors.length) && <Rows title={title} items={duels}
-      columns={['Commandant A', 'Commandant B', 'Combats', ...outcomeColumns]}
-      cells={row => [row.commanderA, row.commanderB, row.completedGames, ...outcome(row)]}>
-      <p>A et B suivent l’ordre des identifiants des commandants. Le taux décisif exclut les nuls. Le taux global les inclut.
-        La grille est une empreinte des positions initiales.</p>
-    </Rows>}
-    {mirrors.length > 0 && <Rows title="Duels avec le même commandant" items={mirrors}
-      columns={['Commandant', 'Grille', 'Niveaux', 'Combats', 'Décisions', 'Nuls']}
-      cells={row => [row.commanderA, row.grid, [row.levelA ?? '—', row.levelB ?? '—'].join(' et '),
-        row.completedGames, row.decisions, row.draws]} />}
-  </>;
+function CommanderResults({ data, title, children }: { data: InsightAnalysis; title: string; children: ReactNode }) {
+  return <Rows title={title} items={data.matchups}
+    columns={['Commandant A', 'Commandant B', 'Combats', ...outcomeColumns]}
+    cells={row => [
+      row.participants ? row.commanderA + ' · ' + botLabel(row.participants.botA) : row.commanderA,
+      row.participants ? row.commanderB + ' · ' + botLabel(row.participants.botB) : row.commanderB,
+      row.completedGames, ...outcome(row),
+    ]}>
+    {children}
+  </Rows>;
 }
 
 function Balance({ data }: { data: InsightAnalysis }) {
@@ -113,7 +105,9 @@ function Balance({ data }: { data: InsightAnalysis }) {
         aria-pressed={detail === label} onClick={() => setDetail(label)}>{label}</button>)}
     </nav>
     <div hidden={detail !== 'Commandants'}>
-    <CommanderResults data={data} title="Confrontations par commandants, grille et niveaux" />
+    <CommanderResults data={data} title="Confrontations par commandants">
+      <p>A et B suivent l’ordre des identifiants des commandants. Le taux décisif exclut les nuls. Le taux global les inclut.</p>
+    </CommanderResults>
     </div>
     <div hidden={detail !== 'Recrutement'}>
     <Rows title="Recrutement par option" items={data.recruitment}
@@ -165,7 +159,9 @@ export function InsightsView({ data, section }: { data: InsightAnalysis; section
         columns={['Bot A', 'Bot B', 'Combats', ...outcomeColumns]} items={pairs}
         cells={row => [botLabel(row.botA), botLabel(row.botB), row.decisions + row.draws, ...outcome(row)]}>
         <p>Combats inclus dans ces résultats · {report.bots.pairedGames} sur {report.completedGames}</p>
-      </Rows> : <CommanderResults data={data} title="Résultats des duels individuels" />}
+      </Rows> : <CommanderResults data={data} title="Résultats des duels individuels">
+        <p>{report.bots.unpairedGames} duel{report.bots.unpairedGames !== 1 ? 's' : ''} · {report.completedGames} combat{report.completedGames !== 1 ? 's' : ''} au total</p>
+      </CommanderResults>}
     </>}
   </>;
 }

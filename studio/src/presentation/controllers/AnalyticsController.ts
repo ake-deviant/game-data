@@ -152,12 +152,12 @@ export class AnalyticsController {
   }
 
   private async loadSelection(index: number, section: AnalyticsSection) {
-    const { versions } = this.model;
+    const { versions, games } = this.model;
     const version = versions?.items[index];
     if (!version) return;
     const selection = { ...this.scope(), ...version };
     await this.request({ ...this.filters(), section, versions, selected: index }, async () => section === 'confrontations'
       ? { result: await this.analytics.confrontations(selection) }
-      : { insights: await this.analytics.insights(selection) });
+      : { insights: await this.analytics.insights(selection, versions.items.length === 1 ? games : undefined) });
   }
 }

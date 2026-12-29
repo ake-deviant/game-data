@@ -78,14 +78,15 @@ describe('Bilans analytiques privés', () => {
       fetch.mockResolvedValueOnce(reply({ ...simulation, balance: { ...simulation.balance, matchups } }));
       return reader.insights(campaign);
     };
-    const first = { ...a, winsA: 0, winsB: 3 };
+    const first = { ...a, grid: 'grid-first', winsA: 0, winsB: 3 };
     for (const rows of [[first, b], [b, first]]) {
       const { matchups } = await load(rows);
       expect(matchups).toMatchObject([{ completedGames: 5, decisions: 4, winsA: 1, winsB: 3, draws: 1,
         decisiveA: 25, decisiveB: 75, globalA: 20, globalB: 60 }]);
       expect(matchups[0]).not.toHaveProperty('seatA');
+      expect(matchups[0]).not.toHaveProperty('grid');
     }
-    for (const change of [{ grid: 'other' }, { levelA: 1 }, { levelB: 1 }, { commanderB: 'other' }]) {
+    for (const change of [{ levelA: 1 }, { levelB: 1 }, { commanderB: 'other' }]) {
       expect((await load([first, { ...b, ...change }])).matchups).toHaveLength(2);
     }
     await expect(load([{ ...first, winsB: 2 }, { ...b, winsB: 1 }])).rejects.toThrow();
@@ -173,8 +174,8 @@ describe('Bilans analytiques privés', () => {
     await controller.select(0);
     expect(controller.getViewModel().insights?.matchups[0]).toMatchObject({ globalA: 0, decisiveA: null });
     await controller.changeSection('balance');
-    expect(render()).toContain('Duels avec le même commandant');
-    expect(render()).not.toMatch(/Victoires [AB]|Taux hors nuls|si[èe]ge|seat/i);
+    expect(render()).toContain('<td>demo-01</td><td>demo-01</td><td>5</td><td>0</td><td>0</td><td>5</td>');
+    expect(render()).not.toMatch(/Duels avec le même commandant|grille|si[èe]ge|seat/i);
   });
 
   it('contrôle le vocabulaire du client, les effectifs et l’absence de données individuelles', async () => {

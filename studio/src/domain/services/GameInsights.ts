@@ -89,7 +89,41 @@ function rates(row: Outcome, total: number) {
   };
 }
 
-export function analyseGameInsights(data: GameInsights) {
+type Matchup = Omit<GameInsights['balance']['matchups'][number], 'seatA' | 'grid'>;
+
+interface CampaignDuel {
+  readonly players: readonly { playerId: string; commanderId: string; botId: string | null }[];
+  readonly result: { outcome: 'win'; winnerId: string; loserId: string } | { outcome: 'draw' } | null;
+}
+
+// En miroir, les compteurs par commandant ne permettent pas d'identifier le bot vainqueur.
+function mirrorResults(row: Matchup, games: readonly CampaignDuel[]) {
+  const duels = games.filter(game => game.players.every(p => p.commanderId === row.commanderA));
+  // L'historique ne précise pas les niveaux. Une sous-série ne peut pas être isolée.
+  if (!duels.length || duels.length !== row.completedGames) return;
+  const results = new Map<string, { botA: string; botB: string; winsA: number; winsB: number; draws: number }>();
+  let draws = 0;
+  for (const { players, result } of duels) {
+    const botA = players.find(p => p.playerId === 'A')?.botId;
+    const botB = players.find(p => p.playerId === 'B')?.botId;
+    if (!botA || !botB || !result) return;
+    const key = JSON.stringify([botA, botB]);
+    const counts = results.get(key) ?? { botA, botB, winsA: 0, winsB: 0, draws: 0 };
+    if (result.outcome === 'draw') {
+      counts.draws++;
+      draws++;
+    } else if (result.winnerId === 'A' && result.loserId === 'B') counts.winsA++;
+    else if (result.winnerId === 'B' && result.loserId === 'A') counts.winsB++;
+    else return;
+    results.set(key, counts);
+  }
+  if (draws !== row.draws) return;
+  return Array.from(results.values(), ({ botA, botB, ...counts }) => ({
+    ...row, ...counts, participants: { botA, botB }, completedGames: counts.winsA + counts.winsB + counts.draws,
+  }));
+}
+
+export function analyseGameInsights(data: GameInsights, games: readonly CampaignDuel[] = []) {
   const { population, completedGames, pace: p, balance, bots, quality: q } = data;
   check((population === 'bot-vs-bot') === (bots !== null));
   check(p.durationKnown === p.below15 + p.from15To50 + p.above50 && p.durationKnown <= completedGames);
@@ -104,17 +138,16 @@ export function analyseGameInsights(data: GameInsights) {
   check([q.withTurnFacts, q.withEngineFacts, q.withManifest, q.withExperience, q.knownAbsenceGames]
     .every(count => count <= completedGames));
 
-  type Matchup = Omit<GameInsights['balance']['matchups'][number], 'seatA'>;
   const grouped = new Map<string, Matchup>();
   const seen = new Set<string>();
-  for (const { seatA, ...row } of balance.matchups) {
-    const { commanderA, commanderB, grid, levelA, levelB } = row;
-    const key = JSON.stringify([commanderA, commanderB, levelA, levelB, grid]);
-    const source = key + seatA;
+  for (const { seatA, grid, ...row } of balance.matchups) {
+    const { commanderA, commanderB, levelA, levelB } = row;
+    const key = JSON.stringify([commanderA, commanderB, levelA, levelB]);
+    const source = JSON.stringify([key, grid, seatA]);
     check(!seen.has(source) && (commanderA < commanderB || (bots !== null && commanderA === commanderB)));
     check(row.winsA + row.winsB + row.draws === row.completedGames);
     seen.add(source);
-    // Les victoires suivent les commandants. Additionner les effectifs avant de calculer les taux.
+    // Additionner les effectifs avant de calculer les taux.
     const previous = grouped.get(key);
     grouped.set(key, previous ? {
       ...row,
@@ -124,7 +157,19 @@ export function analyseGameInsights(data: GameInsights) {
       draws: previous.draws + row.draws,
     } : row);
   }
-  const matchups = Array.from(grouped.values(), row => ({ ...row, ...rates(row, row.completedGames) }));
+  const matchups = [...grouped.values()].flatMap(row => {
+    const mirror = row.commanderA === row.commanderB;
+    const results = mirror ? mirrorResults(row, games) : undefined;
+    const totals = results ?? [{ ...row, participants: undefined }];
+    return totals.map(item => {
+      const stats = rates(item, item.completedGames);
+      if (mirror && !results && stats.decisions > 0) {
+        return { ...item, decisions: stats.decisions, winsA: null, winsB: null,
+          decisiveA: null, decisiveB: null, globalA: null, globalB: null };
+      }
+      return { ...item, ...stats };
+    });
+  });
   check(matchups.reduce((total, row) => total + row.completedGames, 0) === completedGames);
   const recruitment = balance.recruitment.map(row => {
     check(row.usedEligibleSeatTurns <= row.eligibleSeatTurns);

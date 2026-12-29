@@ -1,5 +1,6 @@
 import { analyseConfrontations, analyseGameInsights } from '@game-data/domain';
 import type { AnalyticsPeriod, AnalyticsReader, AnalyticsSelection, AnalyticsScope, AnalyticsVersion } from '../ports/AnalyticsReader.ts';
+import type { RecordedGame } from '../ports/GameStatsReader.ts';
 
 function checkPeriod(period: AnalyticsPeriod, expected: AnalyticsPeriod) {
   if (Date.parse(period.fromInclusive) !== Date.parse(expected.fromInclusive)
@@ -25,14 +26,21 @@ export class ReadAnalytics {
     return this.reader.versions(scope);
   }
 
-  public async insights(selection: AnalyticsScope & AnalyticsVersion) {
+  public async insights(selection: AnalyticsScope & AnalyticsVersion, games?: readonly RecordedGame[]) {
     const report = await this.reader.insights(selection);
     checkSelection(report, selection);
     if (report.campaignId !== (selection.campaignId ?? null)
       || report.population !== (selection.campaignId ? 'bot-vs-bot' : 'human-vs-human')) {
       throw new Error('La population reçue ne correspond pas à la sélection.');
     }
-    return { report, ...analyseGameInsights(report) };
+    const { fromInclusive, toExclusive } = report.period;
+    const combats = games?.filter(game => game.status === 'finished' && game.reason === 'combat');
+    const matchesReport = report.campaignId && combats?.length === report.completedGames && combats.every(game => {
+      const end = Date.parse(game.endedAt ?? '');
+      return game.campaignId === report.campaignId && game.mode === 'bot-vs-bot'
+        && end >= Date.parse(fromInclusive) && end < Date.parse(toExclusive);
+    });
+    return { report, ...analyseGameInsights(report, matchesReport ? combats : undefined) };
   }
 
   public async journeys(period: AnalyticsPeriod) {
