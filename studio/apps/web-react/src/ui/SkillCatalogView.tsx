@@ -22,17 +22,15 @@ function SkillListItem({ entry, group, active, onSelect }: {
 }) {
   const summary = skillSummary(entry, group);
   return (
-    <button type="button" aria-current={active ? 'true' : undefined} onClick={onSelect}
+    <button type="button" title={entry.id} aria-current={active ? 'true' : undefined} onClick={onSelect}
       className={`group w-full rounded-xl border px-3 py-2.5 text-left transition ${active
-        ? 'border-amber-400/35 bg-amber-400/[0.09]'
-        : 'border-transparent hover:border-white/[0.07] hover:bg-white/[0.03]'}`}>
+        ? 'border-teal-600 bg-teal-50'
+        : 'border-transparent hover:border-teal-600 hover:bg-slate-100'}`}>
       <span className="flex items-center justify-between gap-2">
-        <span className={`truncate text-sm font-medium ${active ? 'text-amber-100' : 'text-slate-200'}`}>{entry.displayName}</span>
+        <span className={`truncate text-sm font-medium ${active ? 'text-teal-800' : 'text-slate-800'}`}>{entry.displayName}</span>
         {summary.charge && <Badge tone="rose">Charge</Badge>}
       </span>
-      <span className="mt-0.5 flex items-center gap-1.5 text-[11px] text-slate-500">
-        <span className="truncate font-mono">{entry.id}</span>
-      </span>
+
       <span className="mt-1.5 flex flex-wrap gap-1">
         <Badge>{summary.timing}</Badge>
         <Badge>{summary.mode}</Badge>
@@ -101,19 +99,11 @@ export function SkillCatalogView() {
   const counts = catalog && { pawn: catalog.pawnSkillVisuals.length, player: catalog.activablePlayerSkills.length };
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6">
+    <div className="space-y-4">
       <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex items-start gap-4">
-          <div className="grid size-11 shrink-0 place-items-center rounded-xl border border-amber-300/15 bg-amber-400/10 text-amber-300">
-            <Icon name="skills" />
-          </div>
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-amber-400/70">Catalogue · data/skills.json</p>
-            <h2 className="mt-0.5 text-xl font-semibold tracking-tight text-white">Compétences</h2>
-            <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-400">
-              Créez et réglez les compétences des pions et du joueur. Chaque enregistrement est validé par le schéma du catalogue avant d’être écrit.
-            </p>
-          </div>
+        <div>
+          <h2 className="section-title">Catalogue des compétences</h2>
+          <p className="subtle">Choisissez une compétence pour régler ses effets et ses textes.</p>
         </div>
         {catalog && (
           <button type="button" className={buttonClass.primary} aria-pressed={selection?.mode === 'create'}
@@ -124,40 +114,40 @@ export function SkillCatalogView() {
       </header>
 
       {loadError && (
-        <p role="alert" className="rounded-2xl border border-rose-400/25 bg-rose-500/[0.06] p-4 text-sm text-rose-200">
+        <p role="alert" className="rounded-xl border border-rose-400/25 bg-rose-500/[0.06] p-4 text-sm text-rose-800">
           Catalogue illisible : {loadError}
         </p>
       )}
-      {!catalog && !loadError && <p role="status" className="text-sm text-slate-400">Chargement du catalogue…</p>}
+      {!catalog && !loadError && <p role="status" className="text-sm text-slate-600">Chargement du catalogue…</p>}
 
       {catalog && counts && (
-        <div className="grid items-start gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
-          <aside className="space-y-4 lg:sticky lg:top-24">
-            <div className="space-y-3 rounded-2xl border border-white/[0.07] bg-slate-900/55 p-3">
+        <div className="grid items-start gap-6 grid-cols-[310px_minmax(0,1fr)]">
+          <aside className="space-y-4 lg:sticky lg:top-22">
+            <div className="space-y-3 surface p-3">
               <label className="relative block">
                 <span className="sr-only">Rechercher une compétence</span>
-                <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-500" />
+                <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-600" />
                 <input type="search" className={inputClass + ' pl-9'} placeholder="Nom ou identifiant" value={query}
                   onChange={event => setQuery(event.target.value)} />
               </label>
-              <div className="grid grid-cols-3 gap-1 rounded-xl bg-slate-950/60 p-1" role="group" aria-label="Filtrer par type">
+              <div className="grid grid-cols-3 gap-1 rounded-xl bg-slate-50 p-1" role="group" aria-label="Filtrer par type">
                 {([['all', 'Toutes', counts.pawn + counts.player], ['pawn', 'Pion', counts.pawn], ['player', 'Joueur', counts.player]] as const)
                   .map(([value, label, count]) => (
                     <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}
                       className={`rounded-lg px-2 py-1.5 text-xs font-semibold transition ${filter === value
-                        ? 'bg-white/[0.08] text-white' : 'text-slate-500 hover:text-slate-300'}`}>
-                      {label} <span className="font-normal text-slate-500">{count}</span>
+                        ? 'bg-slate-100 text-slate-900' : 'text-slate-600 hover:text-slate-800'}`}>
+                      {label} <span className="font-normal text-slate-600">{count}</span>
                     </button>
                   ))}
               </div>
             </div>
-            <nav aria-label="Compétences" className="max-h-[calc(100vh-17rem)] space-y-4 overflow-y-auto rounded-2xl border border-white/[0.07] bg-slate-900/55 p-2">
+            <nav aria-label="Compétences" className="max-h-[calc(100vh-19rem)] space-y-4 overflow-y-auto surface p-2">
               {groups.filter(({ group }) => filter === 'all' || filter === group).map(({ group, label }) => {
                 const matches = skillEntries(catalog, group).filter(entry =>
                   (entry.displayName + ' ' + entry.id).toLocaleLowerCase().includes(search));
                 return (
                   <div key={group}>
-                    <h3 className="flex items-center justify-between px-2 pb-1.5 pt-1 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
+                    <h3 className="flex items-center justify-between px-2 pb-1.5 pt-1 text-xs font-bold uppercase tracking-[0.18em] text-slate-600">
                       {label}<span>{matches.length}</span>
                     </h3>
                     {matches.length === 0
@@ -179,8 +169,8 @@ export function SkillCatalogView() {
 
           <div className="min-w-0 space-y-4">
             {notice && (
-              <div role="status" className={`flex items-start justify-between gap-3 rounded-2xl border px-4 py-3 text-sm ${notice.tone === 'success'
-                ? 'border-emerald-400/25 bg-emerald-500/[0.07] text-emerald-100' : 'border-amber-400/25 bg-amber-400/[0.07] text-amber-100'}`}>
+              <div role="status" className={`flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${notice.tone === 'success'
+                ? 'border-emerald-400/25 bg-emerald-500/[0.07] text-emerald-800' : 'border-teal-600 bg-teal-50 text-teal-800'}`}>
                 <p className="flex items-start gap-2 whitespace-pre-line">
                   <Icon name={notice.tone === 'success' ? 'check' : 'warning'} className="mt-0.5 size-4 shrink-0" />{notice.message}
                 </p>
@@ -198,8 +188,8 @@ export function SkillCatalogView() {
                   setSelection(back ? { mode: 'edit', id: back } : undefined);
                 }} />
             ) : (
-              <div className="grid place-items-center rounded-2xl border border-dashed border-white/[0.08] py-24 text-center">
-                <p className="text-sm text-slate-400">Sélectionnez une compétence ou créez-en une nouvelle.</p>
+              <div className="grid place-items-center rounded-xl border border-dashed border-slate-200 py-24 text-center">
+                <p className="text-sm text-slate-600">Sélectionnez une compétence ou créez-en une nouvelle.</p>
               </div>
             )}
           </div>

@@ -4,3 +4,4 @@
 /tools/commander-editor/dist/
 /studio/node_modules/
 /studio/apps/web-react/dist/
+/studio/apps/web-react/node_modules/.vite/

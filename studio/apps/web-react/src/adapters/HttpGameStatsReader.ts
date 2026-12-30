@@ -14,7 +14,7 @@ const participantSchema = z.object({
 
 const recordedGameSchema = z.object({
   gameId: z.string(),
-  campaignId: z.string().optional(),
+  campaignId: z.string().nullish().transform(id => id ?? undefined),
   mode: z.enum(['local', 'online', 'human-vs-bot', 'bot-vs-bot', 'tutorial', 'restored', 'unknown']),
   status: z.enum(['in-progress', 'finished', 'interrupted']),
   reason: z.enum(['combat', 'forfeit', 'disconnect', 'removed']).nullable(),

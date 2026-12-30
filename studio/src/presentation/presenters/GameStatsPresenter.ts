@@ -1,4 +1,4 @@
-import type { RecordedGame, GameStatsFilters } from '@game-data/application';
+import type { DuelReport, RecordedGame, GameStatsFilters } from '@game-data/application';
 import type { GameStatsViewModel, GameStatsPagination } from '../models/GameStatsViewModel.ts';
 
 const DEFAULT_PAGINATION: GameStatsPagination = { page: 1, pageSize: 50, total: 0, totalPages: 0 };
@@ -32,11 +32,15 @@ export class GameStatsPresenter {
   }
 
   public loadingDetail(): void {
-    this.update({ ...this.model, detailStatus: 'loading', selectedGame: undefined, detailError: undefined });
+    this.update({ ...this.model, detailStatus: 'loading', selectedGame: undefined, detailError: undefined, report: undefined });
   }
 
   public detailLoaded(game: RecordedGame): void {
     this.update({ ...this.model, detailStatus: 'ready', selectedGame: game });
+  }
+
+  public reportLoaded(report: DuelReport): void {
+    this.update({ ...this.model, report });
   }
 
   public detailError(message: string): void {
@@ -44,7 +48,7 @@ export class GameStatsPresenter {
   }
 
   public clearDetail(): void {
-    this.update({ ...this.model, detailStatus: 'idle', selectedGame: undefined, detailError: undefined });
+    this.update({ ...this.model, detailStatus: 'idle', selectedGame: undefined, detailError: undefined, report: undefined });
   }
 
   private update(model: GameStatsViewModel): void {

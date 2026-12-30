@@ -25,7 +25,7 @@ export function SkillParamsEditor({ params, options, onChange, problems, field, 
 
   return (
     <div className="space-y-2">
-      {params.length === 0 && <p className="text-xs text-slate-500">Aucune variable : le texte est fixe.</p>}
+      {params.length === 0 && <p className="text-xs text-slate-600">Aucune variable : le texte est fixe.</p>}
       {params.map((param, index) => {
         const at = field + '.' + index;
         const known = options.some(option => option.value === param.source);
@@ -33,13 +33,13 @@ export function SkillParamsEditor({ params, options, onChange, problems, field, 
           <div key={index}>
             <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1.4fr)_auto] items-center gap-2">
               <div className="relative">
-                <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center font-mono text-sm text-slate-500">{'{'}</span>
+                <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center font-mono text-sm text-slate-600">{'{'}</span>
                 <input aria-label="Nom de la variable" disabled={disabled} value={param.name} spellCheck={false}
                   className={inputClass + ' py-2 pl-6 pr-6 font-mono' + invalidClass(problems, at + '.name')}
                   onChange={event => update(index, { name: event.target.value.trim() })} />
-                <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center font-mono text-sm text-slate-500">{'}'}</span>
+                <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center font-mono text-sm text-slate-600">{'}'}</span>
               </div>
-              <span className="text-xs text-slate-500">affiche</span>
+              <span className="text-xs text-slate-600">affiche</span>
               <select aria-label="Valeur affichée" disabled={disabled} value={param.source}
                 className={selectClass + invalidClass(problems, at + '.source')}
                 onChange={event => update(index, { source: event.target.value })}>
@@ -62,7 +62,7 @@ export function SkillParamsEditor({ params, options, onChange, problems, field, 
       })}
       <FieldError problems={problems} field={field} />
       <select aria-label="Ajouter une variable" disabled={disabled || available.length === 0} value=""
-        className={selectClass + ' w-auto text-slate-400'}
+        className={selectClass + ' w-auto text-slate-600'}
         onChange={event => {
           const source = event.target.value;
           if (source) onChange([...params, { name: suggestedParamName(source, params.map(param => param.name)), source }]);

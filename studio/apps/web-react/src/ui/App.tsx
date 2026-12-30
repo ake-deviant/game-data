@@ -1,6 +1,6 @@
 import { PuzzleTranslations } from './translations/PuzzleTranslations';
 import { TranslationsView } from './translations/TranslationsView';
-import { useState } from 'react';
+import { Activity, useEffect, useState } from 'react';
 import { createCommanderComposition } from '../composition/createCommanderComposition';
 import { updateCommanderComposition } from '../composition/updateCommanderComposition';
 import { createPawnComposition } from '../composition/createPawnComposition';
@@ -12,7 +12,9 @@ import { EditCommanderForm } from './EditCommanderForm';
 import { PublishView } from './PublishView';
 import { SkillCatalogView } from './SkillCatalogView';
 import { GridStudioView } from './GridStudioView';
+import { GameReportDialog } from './GameReport';
 import { GameStatsView } from './GameStatsView';
+import { AnalyticsView } from './AnalyticsView';
 import { BotComparisonView } from './BotComparisonView';
 import { SimulationView } from './SimulationView';
 import { AudioView, type AudioSubView } from './AudioView';
@@ -21,7 +23,7 @@ import { gridCatalogComposition } from '../composition/gridCatalogComposition';
 import { Icon, type IconName } from './ui-kit';
 
 type Module = 'commanders' | 'pawns' | 'skills' | 'grids' | 'stats' | 'audio' | 'translations' | 'puzzles';
-type StatsView = 'games' | 'compare' | 'simulations';
+type StatsView = 'games' | 'compare' | 'simulations' | 'analytics';
 type CommanderView = 'create' | 'edit' | 'publish';
 type GridView = 'new' | 'load';
 
@@ -31,38 +33,31 @@ interface ModuleDef {
   icon: IconName;
 }
 
-const modules: ModuleDef[] = [
-  { id: 'commanders', label: 'Commandants', icon: 'spark' },
-  { id: 'pawns',      label: 'Pions',       icon: 'shield' },
-  { id: 'skills',     label: 'Compétences', icon: 'skills' },
-  { id: 'puzzles', label: 'Puzzles', icon: 'grid' },
-  { id: 'translations', label: 'Traductions', icon: 'languages' },
-  { id: 'grids',      label: 'Grilles',     icon: 'grid' },
-  { id: 'stats',      label: 'Statistiques',icon: 'stats' },
-  { id: 'audio',      label: 'Audio',       icon: 'audio' },
+
+const sections: { title: string; links: ModuleDef[] }[] = [
+  { title: 'Analyse', links: [
+    { id: 'stats', label: 'Statistiques', icon: 'stats' },
+  ] },
+  { title: 'Création', links: [
+    { id: 'commanders', label: 'Commandants', icon: 'crown' },
+    { id: 'pawns', label: 'Pions', icon: 'shield' },
+    { id: 'skills', label: 'Compétences', icon: 'skills' },
+    { id: 'grids', label: 'Grilles', icon: 'grid' },
+  ] },
+  { title: 'Contenus', links: [
+    { id: 'puzzles', label: 'Puzzles', icon: 'puzzle' },
+    { id: 'translations', label: 'Traductions', icon: 'languages' },
+    { id: 'audio', label: 'Audio', icon: 'audio' },
+  ] },
 ];
 
-const commanderViews: { id: CommanderView; label: string; icon: IconName }[] = [
-  { id: 'create',  label: 'Créer',                icon: 'spark' },
-  { id: 'edit',    label: 'Modifier',              icon: 'identity' },
-  { id: 'publish', label: 'Proposer en production', icon: 'upload' },
-];
-
-function ComingSoon({ label }: { label: string }) {
-  return (
-    <div className="overflow-hidden rounded-2xl border border-white/[0.07] bg-slate-900/65 shadow-2xl shadow-black/10">
-      <div className="grid place-items-center py-24 text-center">
-        <div className="grid size-14 place-items-center rounded-2xl border border-white/[0.07] bg-white/[0.03] text-slate-600">
-          <Icon name="spark" className="size-6" />
-        </div>
-        <p className="mt-5 text-base font-semibold text-slate-300">{label}</p>
-        <p className="mt-2 text-sm text-slate-500">Cette fonctionnalité est en cours de développement.</p>
-        <span className="mt-4 inline-flex items-center rounded-full border border-amber-400/20 bg-amber-400/[0.07] px-3 py-1 text-xs font-semibold text-amber-400/70">
-          À venir
-        </span>
-      </div>
-    </div>
-  );
+function Tabs<T extends string>({ current, items, select }: {
+  current: T; items: Record<T, string>; select(id: T): void;
+}) {
+  return <nav className="workspace-tabs" aria-label="Dans ce module">
+    {(Object.keys(items) as T[]).map(id => <button key={id} type="button" aria-current={current === id ? 'page' : undefined}
+      onClick={() => { select(id); window.scrollTo(0, 0); }}>{items[id]}</button>)}
+  </nav>;
 }
 
 export function App() {
@@ -82,120 +77,67 @@ export function App() {
   const [statsView, setStatsView] = useState<StatsView>('games');
   const [audioView, setAudioView] = useState<AudioSubView>('generate');
 
-  const hasSubNav = activeModule === 'commanders' || activeModule === 'grids' || activeModule === 'stats' || activeModule === 'audio';
-  const isWide = activeModule === 'translations' || activeModule === 'grids' || activeModule === 'stats' || activeModule === 'pawns' || activeModule === 'skills';
+  useEffect(() => {
+    if (activeModule === 'stats') void statsComposition.historyController.load();
+  }, [activeModule, statsComposition]);
+  const openCampaign = (id: string) => {
+    void statsComposition.analyticsController.openCampaign(id);
+    setStatsView('analytics');
+    window.scrollTo(0, 0);
+  };
+  const openGames = (campaignId: string) => {
+    void statsComposition.statsController.load({ campaignId, page: 1, pageSize: 50 });
+    setStatsView('games');
+    window.scrollTo(0, 0);
+  };
+  const openGame = (id: string) => void statsComposition.statsController.select(id);
+
+
+  const current = sections.flatMap(s => s.links).find(m => m.id === activeModule)!;
+  const navigate = (id: Module) => {
+    if (activeModule === 'translations' && id !== 'translations' &&
+      translationDirty && !window.confirm('Quitter sans enregistrer le texte en cours ?')) return;
+    if (id !== 'translations') setTranslationDirty(false);
+    setActiveModule(id);
+    window.scrollTo(0, 0);
+  };
 
   return (
-    <div className="min-h-screen bg-[#090d18] text-slate-200">
-      <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_20%_0%,rgba(245,158,11,0.08),transparent_28%),radial-gradient(circle_at_90%_20%,rgba(56,189,248,0.05),transparent_24%)]" />
-
-      {/* Top navbar */}
-      <header className="sticky top-0 z-20 border-b border-white/[0.06] bg-[#090d18]/90 backdrop-blur-xl">
-        <div className="flex h-14 items-center gap-3 px-3 sm:gap-6 sm:px-6">
-          <div className="flex shrink-0 items-center gap-3">
-            <div className="grid size-8 place-items-center rounded-lg bg-gradient-to-br from-amber-300 to-amber-500 text-slate-950 shadow-lg shadow-amber-500/20">
-              <Icon name="spark" className="size-3.5" />
-            </div>
-            <div className="hidden sm:block">
-              <h1 className="text-sm font-bold leading-none tracking-tight text-white">Game Data Studio</h1>
-              <p className="mt-0.5 text-[10px] leading-none text-slate-500">Outil local · données de jeu</p>
-            </div>
-          </div>
-
-          <div className="h-5 w-px shrink-0 bg-white/[0.08]" />
-
-          <nav className="flex min-w-0 items-center gap-1 overflow-x-auto">
-            {modules.map((mod) => {
-              const isActive = activeModule === mod.id;
-              return (
-                <button
-                  key={mod.id}
-                  type="button"
-                  onClick={() => {
-                    if (activeModule === 'translations' && mod.id !== 'translations' &&
-                      translationDirty && !window.confirm('Quitter sans enregistrer le texte en cours ?')) return;
-                    if (mod.id !== 'translations') setTranslationDirty(false);
-                    setActiveModule(mod.id);
-                  }}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm font-semibold transition ${
-                    isActive
-                      ? 'border-amber-400/20 bg-amber-400/[0.12] text-amber-300'
-                      : 'border-transparent text-slate-400 hover:bg-white/[0.04] hover:text-slate-200'
-                  }`}
-                >
-                  <Icon name={mod.icon} className="size-4 shrink-0" />
-                  {mod.label}
-                </button>
-              );
-            })}
-          </nav>
+    <div className="studio">
+      <aside className="studio-rail">
+        <div className="studio-brand">
+          <svg width="38" height="44" viewBox="0 0 38 44" fill="none" aria-hidden="true">
+            <path d="M2 5 19 1 36 5V29L19 42 2 29Z" stroke="currentColor" strokeWidth="1.6"/>
+            <path d="m8 12 6 16 5-11 5 11 6-16M16 9h6" stroke="currentColor" strokeWidth="3" />
+          </svg>
+          <div>WHL <span>Game Data Studio</span></div>
         </div>
+        <nav aria-label="Modules">
+          {sections.map(s => <div key={s.title}>
+            <p>{s.title}</p>
+            {s.links.map(mod => <button key={mod.id} type="button" onClick={() => navigate(mod.id)}
+              aria-current={activeModule === mod.id ? 'page' : undefined}>
+              <Icon name={mod.icon} />{mod.label}
+            </button>)}
+          </div>)}
+        </nav>
+        <footer><span aria-hidden="true">●</span> Studio local</footer>
+      </aside>
 
-        {/* Sub-nav — only when module has sub-views */}
-        {hasSubNav && (
-          <div className="border-t border-white/[0.04] bg-[#05080f]">
-            <div className="flex items-center overflow-x-auto whitespace-nowrap px-6">
-              {activeModule === 'commanders' && commanderViews.map((v) => (
-                <button
-                  key={v.id}
-                  type="button"
-                  onClick={() => setCommanderView(v.id)}
-                  className={`flex items-center gap-1.5 border-b-2 px-4 py-2.5 text-xs font-medium transition-colors ${
-                    commanderView === v.id ? 'border-amber-400 text-white' : 'border-transparent text-slate-500 hover:text-slate-300'
-                  }`}
-                >
-                  <Icon name={v.icon} className="size-3" />
-                  {v.label}
-                </button>
-              ))}
-              {activeModule === 'grids' && (
-                <>
-                  <button type="button" onClick={() => { setGridView('new'); gridComposition.controller.select(''); }}
-                    className={`flex items-center gap-1.5 border-b-2 px-4 py-2.5 text-xs font-medium transition-colors ${gridView === 'new' ? 'border-amber-400 text-white' : 'border-transparent text-slate-500 hover:text-slate-300'}`}>
-                    <Icon name="spark" className="size-3" /> Nouvelle
-                  </button>
-                  <button type="button" onClick={() => setGridView('load')}
-                    className={`flex items-center gap-1.5 border-b-2 px-4 py-2.5 text-xs font-medium transition-colors ${gridView === 'load' ? 'border-amber-400 text-white' : 'border-transparent text-slate-500 hover:text-slate-300'}`}>
-                    <Icon name="upload" className="size-3" /> Gérer
-                  </button>
-                </>
-              )}
-              {activeModule === 'stats' && (
-                <>
-                  <button type="button" onClick={() => setStatsView('games')}
-                    className={`flex items-center gap-1.5 border-b-2 px-4 py-2.5 text-xs font-medium transition-colors ${statsView === 'games' ? 'border-amber-400 text-white' : 'border-transparent text-slate-500 hover:text-slate-300'}`}>
-                    <Icon name="stats" className="size-3" /> Parties
-                  </button>
-                  <button type="button" onClick={() => setStatsView('compare')}
-                    className={`flex items-center gap-1.5 border-b-2 px-4 py-2.5 text-xs font-medium transition-colors ${statsView === 'compare' ? 'border-amber-400 text-white' : 'border-transparent text-slate-500 hover:text-slate-300'}`}>
-                    <Icon name="crown" className="size-3" /> Comparaison IA
-                  </button>
-                  <button type="button" onClick={() => setStatsView('simulations')}
-                    className={`flex items-center gap-1.5 border-b-2 px-4 py-2.5 text-xs font-medium transition-colors ${statsView === 'simulations' ? 'border-amber-400 text-white' : 'border-transparent text-slate-500 hover:text-slate-300'}`}>
-                    <Icon name="grid" className="size-3" /> Simulations
-                  </button>
-                </>
-              )}
-              {activeModule === 'audio' && (
-                <>
-                  <button type="button" onClick={() => setAudioView('generate')}
-                    className={`flex items-center gap-1.5 border-b-2 px-4 py-2.5 text-xs font-medium transition-colors ${audioView === 'generate' ? 'border-amber-400 text-white' : 'border-transparent text-slate-500 hover:text-slate-300'}`}>
-                    <Icon name="audio" className="size-3" /> Générer
-                  </button>
-                  <button type="button" onClick={() => setAudioView('credits')}
-                    className={`flex items-center gap-1.5 border-b-2 px-4 py-2.5 text-xs font-medium transition-colors ${audioView === 'credits' ? 'border-amber-400 text-white' : 'border-transparent text-slate-500 hover:text-slate-300'}`}>
-                    <Icon name="check" className="size-3" /> Crédits
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
-        )}
-      </header>
-
-      {/* Content */}
-      <main className={`px-6 py-8 ${isWide ? '' : 'max-w-4xl'}`}>
+      <main className={`workspace module-${activeModule}`}>
+        <header className="workspace-header">
+          <h1>{current.label}</h1>
+          {activeModule === 'stats' && <Tabs<StatsView> current={statsView} select={setStatsView}
+            items={{ games: 'Parties', analytics: 'Bilans analytiques', compare: 'Comparaison IA', simulations: 'Simulations' }} />}
+          {activeModule === 'commanders' && <Tabs<CommanderView> current={commanderView} select={setCommanderView}
+            items={{ edit: 'Modifier', create: 'Créer', publish: 'Proposer en production' }} />}
+          {activeModule === 'grids' && <Tabs<GridView> current={gridView}
+            select={setGridView}
+            items={{ new: 'Éditeur', load: 'Grilles enregistrées' }} />}
+          {activeModule === 'audio' && <Tabs<AudioSubView> current={audioView} select={setAudioView}
+            items={{ generate: 'Générer', credits: 'Crédits' }} />}
+        </header>
+        <div className="workspace-body">
         {activeModule === 'translations' && <TranslationsView dirty={translationDirty} onDirty={setTranslationDirty} />}
         {activeModule === 'skills' && <SkillCatalogView />}
         {activeModule === 'puzzles' && <PuzzleTranslations />}
@@ -205,21 +147,25 @@ export function App() {
         {activeModule === 'grids' && <GridStudioView {...gridComposition} view={gridView} />}
         {activeModule === 'commanders' && (
           <>
-            {commanderView === 'create'  && <CommanderForm {...createComposition} />}
-            {commanderView === 'edit'    && <EditCommanderForm {...editComposition} />}
+            <Activity mode={commanderView === 'create' ? 'visible' : 'hidden'}><CommanderForm {...createComposition} /></Activity>
+            <Activity mode={commanderView === 'edit' ? 'visible' : 'hidden'}><EditCommanderForm {...editComposition} /></Activity>
             {commanderView === 'publish' && <PublishView />}
           </>
         )}
         {activeModule === 'stats' && (
           <>
-            {statsView === 'games'   && <GameStatsView statsController={statsComposition.statsController} statsPresenter={statsComposition.statsPresenter} />}
-            {statsView === 'compare' && <BotComparisonView comparisonController={statsComposition.comparisonController} comparisonPresenter={statsComposition.comparisonPresenter} />}
-            {statsView === 'simulations' && <SimulationView {...statsComposition} onNavigate={setStatsView} />}
+            <GameReportDialog {...statsComposition} onCampaign={openCampaign} />
+            {statsView === 'games' && <GameStatsView {...statsComposition} onCampaign={openCampaign} />}
+            {statsView === 'analytics' && <AnalyticsView controller={statsComposition.analyticsController} onGame={openGame} onGames={openGames} />}
+            {statsView === 'compare' && <BotComparisonView {...statsComposition} onGame={openGame} />}
+            {statsView === 'simulations' && <SimulationView {...statsComposition} onCampaign={openCampaign} onGames={openGames}
+              onCompare={() => setStatsView('compare')} />}
           </>
         )}
         {activeModule === 'audio' && (
           <AudioView audioController={audioComp.audioController} audioPresenter={audioComp.audioPresenter} view={audioView} />
         )}
+        </div>
       </main>
     </div>
   );

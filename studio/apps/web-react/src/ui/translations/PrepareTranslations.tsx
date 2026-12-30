@@ -30,9 +30,9 @@ export function PrepareTranslations({ skill = false, onCreated }: {
     } catch (reason) { setError((reason as Error).message); }
     finally { setBusy(false); }
   }
-  return <details className="rounded-xl border border-amber-400/20 bg-amber-400/5 p-3 text-sm">
-    <summary className="cursor-pointer font-semibold text-amber-200">{skill ? 'Préparer les textes d’une compétence' : 'Ajouter un titre ou un objectif'}</summary>
-    <p className="my-3 text-xs leading-5 text-slate-400">Crée les clés de traduction dans le Studio. La configuration du jeu reste inchangée.</p>
+  return <details className="rounded-xl border border-teal-600 bg-teal-50 p-3 text-sm">
+    <summary className="cursor-pointer font-semibold text-teal-800">{skill ? 'Préparer les textes d’une compétence' : 'Ajouter un titre ou un objectif'}</summary>
+    <p className="my-3 text-xs leading-5 text-slate-600">Crée les clés de traduction dans le Studio. La configuration du jeu reste inchangée.</p>
     <form onSubmit={submit}>
       <fieldset disabled={busy} className="space-y-3">
         {!skill && <Field label="Type de texte"><select className={inputClass} value={kind}
@@ -48,12 +48,12 @@ export function PrepareTranslations({ skill = false, onCreated }: {
         {skill && <Field label="Description anglaise">
           <textarea name="description" rows={3} className={inputClass} maxLength={5000} placeholder="Gain {amount} power." />
         </Field>}
-        {kind !== 'puzzle' && <p className="text-xs text-slate-400">Précisez les variables entre accolades dès la création.</p>}
+        {kind !== 'puzzle' && <p className="text-xs text-slate-600">Précisez les variables entre accolades dès la création.</p>}
         <button type="submit" className="tr-open">{busy ? 'Enregistrement…' : skill ? 'Créer les deux clés' : 'Créer la clé'}</button>
       </fieldset>
     </form>
-    {error && <p className="mt-2 text-rose-300" role="alert">{error}</p>}
-    {created && <div className="mt-3 space-y-2"><p role="status" className="break-all text-emerald-300">{created} · Textes ajoutés</p>
+    {error && <p className="mt-2 text-rose-800" role="alert">{error}</p>}
+    {created && <div className="mt-3 space-y-2"><p role="status" className="break-all text-emerald-800">{created} · Textes ajoutés</p>
       {skill && <ContentTranslations title={created} fields={[{ key: keys.name, label: 'Nom' }, { key: keys.description, label: 'Description' }]} />}
     </div>}
   </details>;

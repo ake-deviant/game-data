@@ -52,6 +52,8 @@ export type { BotComparisonViewModel, BotMatchesPagination } from './models/BotC
 export { GameStatsPresenter } from './presenters/GameStatsPresenter.ts';
 export { BotComparisonPresenter } from './presenters/BotComparisonPresenter.ts';
 export { GameStatsController } from './controllers/GameStatsController.ts';
+export { CampaignHistoryController, type CampaignGame } from './controllers/CampaignHistoryController.ts';
+export { AnalyticsController, type DuelAnalysis, type InsightAnalysis, type AnalyticsSection } from './controllers/AnalyticsController.ts';
 export { BotComparisonController, matchupProblem } from './controllers/BotComparisonController.ts';
 export { SimulationController } from './controllers/SimulationController.ts';
 export { SimulationPresenter, campaignMatchup } from './presenters/SimulationPresenter.ts';

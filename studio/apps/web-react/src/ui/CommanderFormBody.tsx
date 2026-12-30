@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import type { CommanderFormModel } from '@game-data/presentation';
 import { SkillAssignmentPicker } from './PawnSkillInitialLevels';
-import { Icon, Field, inputClass, Section } from './ui-kit';
+import { Icon, Field, inputClass, Section, EditorPages } from './ui-kit';
 
 const colors = ['red', 'blue', 'green'] as const;
 type Color = typeof colors[number];
@@ -27,11 +27,12 @@ interface Props {
 export function CommanderFormBody({ form, setField, pawns, wallVisualSets, mode, footer }: Props) {
   return (
     <div className="space-y-5">
-      <Section eyebrow="Profil" icon="identity" title="Identité du commandant" description="Informations qui identifient le commandant dans le jeu et dans les données partagées.">
+      <EditorPages pages={[
+        { name: 'Identité', content: <Section eyebrow="Profil" icon="identity" title="Identité du commandant" description="Choisissez son nom, son icône et l’apparence de ses murs.">
         <div className="grid grid-cols-2 gap-5">
-          <Field label="Identifiant" required={mode === 'create'} hint={mode === 'create' ? 'Doit être unique dans commanders.json' : undefined}>
+          <Field label="Identifiant" required={mode === 'create'} hint={mode === 'create' ? 'Identifiant unique dans le catalogue' : undefined}>
             <input
-              className={mode === 'edit' ? `${inputClass} opacity-50` : inputClass}
+              className={inputClass}
               disabled={mode === 'edit'}
               placeholder="5"
               value={form.id}
@@ -54,11 +55,10 @@ export function CommanderFormBody({ form, setField, pawns, wallVisualSets, mode,
             </select>
           </Field>
         </div>
-      </Section>
-
-      <Section eyebrow="Équilibrage" icon="stats" title="Statistiques" description="Valeurs fondamentales appliquées au commandant au début d'une partie.">
-        <div className="grid grid-cols-5 gap-4">
-          <Field label="Max pions" required>
+      </Section> },
+        { name: 'Valeurs de départ', content: <Section eyebrow="Équilibrage" icon="stats" title="Statistiques" description="Valeurs fondamentales appliquées au commandant au début d'une partie.">
+        <div className="grid grid-cols-3 gap-4">
+          <Field label="Nombre maximal de pions" required>
             <input className={inputClass} type="number" min="0" value={form.pawnMax} onChange={(e) => setField('pawnMax', e.target.valueAsNumber)} />
           </Field>
           <Field label="Points de vie" required>
@@ -67,25 +67,24 @@ export function CommanderFormBody({ form, setField, pawns, wallVisualSets, mode,
           <Field label="Défense max." required>
             <input className={inputClass} type="number" min="0" value={form.maxDefenseLevel} onChange={(e) => setField('maxDefenseLevel', e.target.valueAsNumber)} />
           </Field>
-          <Field label="Puissance / niv." required>
+          <Field label="Puissance par niveau" required>
             <input className={inputClass} type="number" min="0" value={form.defensePowerPerLevel} onChange={(e) => setField('defensePowerPerLevel', e.target.valueAsNumber)} />
           </Field>
-          <Field label="Mvt / tour" required>
+          <Field label="Mouvements par tour" required>
             <input className={inputClass} type="number" min="0" value={form.movementsPerTurn} onChange={(e) => setField('movementsPerTurn', e.target.valueAsNumber)} />
           </Field>
-        </div>
-        <div className="mt-4 max-w-xs">
+
           <Field label="Seuil recrues gratuites" hint="Laisser vide pour désactiver">
             <input className={inputClass} type="number" min="0" value={form.freeRecruitThreshold ?? ''} onChange={(e) => setField('freeRecruitThreshold', e.target.value === '' ? undefined : e.target.valueAsNumber)} />
           </Field>
         </div>
-      </Section>
-
-      <Section eyebrow="Pions standards" icon="colors" title="Soldats par couleur" description="Définissez le pion soldat associé à chaque couleur de joueur.">
+      </Section> },
+        { name: 'Armée', content: <div className="space-y-4">
+          <Section eyebrow="Pions standards" icon="colors" title="Soldats par couleur" description="Définissez le pion soldat associé à chaque couleur de joueur.">
         <div className="grid grid-cols-3 gap-4">
           {colors.map((color) => (
-            <div key={color} className={`rounded-2xl border border-white/[0.07] bg-gradient-to-b ${colorMeta[color].tint} to-transparent p-4`}>
-              <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-200">
+            <div key={color} className={`rounded-xl border border-slate-200 bg-gradient-to-b ${colorMeta[color].tint} to-transparent p-4`}>
+              <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-800">
                 <span className={`size-2.5 rounded-full ${colorMeta[color].dot}`} />
                 {colorMeta[color].label}
               </div>
@@ -101,18 +100,19 @@ export function CommanderFormBody({ form, setField, pawns, wallVisualSets, mode,
           ))}
         </div>
       </Section>
-
-      <Section eyebrow="Unités majeures" icon="crown" title="Pions commandants" description="Unités spéciales directement rattachées à ce commandant.">
+          <div className="grid gap-4 grid-cols-2">
+            <Section eyebrow="Unités majeures" icon="crown" title="Pions commandants" description="Unités spéciales directement rattachées à ce commandant.">
         <PawnMultiSelector role="commander" value={form.commanderPawnDefinitionIds} pawns={pawns} onChange={(v) => setField('commanderPawnDefinitionIds', v)} />
       </Section>
-
-      <Section eyebrow="Unités de soutien" icon="shield" title="Pions officiers" description="Unités de soutien disponibles dans la composition de ce commandant.">
+            <Section eyebrow="Unités de soutien" icon="shield" title="Pions officiers" description="Unités de soutien disponibles dans la composition de ce commandant.">
         <PawnMultiSelector role="officer" value={form.officerPawnDefinitionIds} pawns={pawns} onChange={(v) => setField('officerPawnDefinitionIds', v)} />
       </Section>
-
-      <Section eyebrow="Capacités" icon="skills" title="Compétences" description="Cochez les compétences attribuées, puis choisissez leurs niveaux initial et maximal.">
+          </div>
+        </div> },
+        { name: 'Compétences', content: <Section eyebrow="Capacités" icon="skills" title="Compétences" description="Cochez les compétences attribuées, puis choisissez leurs niveaux initial et maximal.">
         <SkillAssignmentPicker kind="player" onSelect={(skills) => setField('skills', skills)} selected={form.skills ?? []} levels={form.innateSkillLevels ?? {}} maxima={form.maxSkillLevels ?? {}} onChange={(levels) => setField('innateSkillLevels', levels)} onMaxChange={(levels) => setField('maxSkillLevels', levels)} />
-      </Section>
+      </Section> },
+      ]} />
 
       {footer}
     </div>
@@ -132,26 +132,20 @@ function PawnMultiSelector({ role, value, pawns, onChange }: {
   return (
     <div>
       {value.length === 0 ? (
-        <div className="mb-4 grid place-items-center rounded-2xl border border-dashed border-white/10 bg-slate-950/25 py-10 text-center">
-          <div className="grid size-11 place-items-center rounded-xl bg-white/[0.04] text-slate-500">
-            <Icon name={role === 'commander' ? 'crown' : 'shield'} />
-          </div>
-          <p className="mt-3 text-sm font-medium text-slate-300">Aucun pion {label}</p>
-          <p className="mt-1 text-xs text-slate-500">Ajoutez-en un ci-dessous.</p>
-        </div>
+        <p className="subtle mb-3">Aucun pion {label} sélectionné.</p>
       ) : (
         <div className="mb-4 space-y-2">
           {value.map((id) => {
             const pawn = pawns.find((p) => p.id === id);
             return (
-              <div key={id} className="flex items-center justify-between rounded-xl border border-white/[0.07] bg-slate-950/45 px-4 py-3">
+              <div key={id} className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
                 <div>
-                  <span className="text-sm font-medium text-slate-200">{pawn?.displayName ?? id}</span>
-                  <span className="ml-2 text-[11px] text-slate-500">{id}</span>
+                  <span className="text-sm font-medium text-slate-800">{pawn?.displayName ?? id}</span>
+                  <span className="ml-2 text-xs text-slate-600">{id}</span>
                 </div>
                 <button
                   aria-label="Retirer"
-                  className="rounded-lg p-1.5 text-slate-500 transition hover:bg-rose-500/10 hover:text-rose-400"
+                  className="rounded-lg p-1.5 text-slate-600 transition hover:bg-rose-500/10 hover:text-rose-800"
                   onClick={() => onChange(value.filter((item) => item !== id))}
                   type="button"
                 >
@@ -165,10 +159,10 @@ function PawnMultiSelector({ role, value, pawns, onChange }: {
       <div className="flex gap-2">
         <select className={`${inputClass} flex-1`} value={candidate} onChange={(e) => setCandidate(e.target.value)}>
           <option value="">Sélectionner un pion {label}…</option>
-          {options.map((p) => <option key={p.id} value={p.id}>{p.displayName} ({p.color})</option>)}
+          {options.map((p) => <option key={p.id} value={p.id}>{p.displayName} ({colorMeta[p.color as Color]?.label ?? p.color})</option>)}
         </select>
         <button
-          className="flex shrink-0 items-center gap-1.5 rounded-xl border border-amber-400/25 bg-amber-400/[0.06] px-4 py-2.5 text-sm font-semibold text-amber-300 transition hover:border-amber-400/45 hover:bg-amber-400/[0.12] disabled:opacity-40"
+          className="flex shrink-0 items-center gap-1.5 rounded-xl border border-teal-600 bg-teal-50 px-4 py-2.5 text-sm font-semibold text-teal-800 transition hover:border-teal-600 hover:bg-teal-100 disabled:opacity-40"
           disabled={!candidate}
           onClick={() => { onChange([...value, candidate]); setCandidate(''); }}
           type="button"

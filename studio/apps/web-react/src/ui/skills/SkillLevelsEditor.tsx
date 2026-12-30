@@ -31,23 +31,23 @@ export function SkillLevelsEditor({ draft, onChange, problems, disabled }: {
         const used = new Set(level.effects.map(effect => effect.key));
         const purchasable = level.skillPointCost.trim() !== '' && level.requiredInfluencePoints.trim() !== '';
         return (
-          <div key={index} className="overflow-hidden rounded-xl border border-white/[0.07] bg-slate-950/35">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.05] px-4 py-2.5">
+          <div key={index} className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-2.5">
               <span className="flex items-center gap-2.5">
-                <span className="grid size-6 place-items-center rounded-md bg-amber-400/15 font-mono text-xs font-bold text-amber-200">{index + 1}</span>
-                <span className="text-sm font-semibold text-slate-200">Niveau {index + 1}</span>
+                <span className="grid size-6 place-items-center rounded-md bg-teal-50 font-mono text-xs font-bold text-teal-800">{index + 1}</span>
+                <span className="text-sm font-semibold text-slate-800">Niveau {index + 1}</span>
               </span>
               {draft.group === 'pawn' && (purchasable
                 ? <Badge tone="emerald">Achetable en partie</Badge>
                 : <Badge>Niveau de départ uniquement</Badge>)}
             </div>
-            <div className="space-y-4 p-4">
-              <div className="grid gap-3 sm:grid-cols-2">
+            <div className="level-settings">
+              <div className="grid gap-3">
                 {(['skillPointCost', 'requiredInfluencePoints'] as const).map(key => (
                   <label key={key} className="block">
-                    <span className="mb-1.5 flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                    <span className="mb-1.5 flex items-center gap-1 text-xs font-bold uppercase tracking-wide text-slate-600">
                       {key === 'skillPointCost' ? 'Coût en SP' : 'Seuil d’influence'}
-                      {draft.group === 'player' && <span className="text-amber-400">*</span>}
+                      {draft.group === 'player' && <span className="text-teal-800">*</span>}
                     </span>
                     <input type="number" min="0" step="1" inputMode="numeric" disabled={disabled} value={level[key]}
                       placeholder={draft.group === 'pawn' ? 'Non achetable' : ''}
@@ -56,14 +56,14 @@ export function SkillLevelsEditor({ draft, onChange, problems, disabled }: {
                     <FieldError problems={problems} field={at + '.' + key} />
                   </label>
                 ))}
+                <FieldError problems={problems} field={at + '.costs'} />
               </div>
-              <FieldError problems={problems} field={at + '.costs'} />
 
-              <div>
-                <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">Effets réglés</p>
+              <div className="min-w-0">
+                <p className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-600">Effets réglés</p>
                 <div className="space-y-2">
                   {level.effects.length === 0 && (
-                    <p className="text-xs text-slate-500">Aucun effet chiffré : le serveur applique l’effet de la compétence tel quel.</p>
+                    <p className="text-xs text-slate-600">Aucun effet chiffré : le serveur applique l’effet de la compétence tel quel.</p>
                   )}
                   {level.effects.map((effect, effectIndex) => {
                     const option = effects.find(item => item.key === effect.key);
@@ -72,8 +72,8 @@ export function SkillLevelsEditor({ draft, onChange, problems, disabled }: {
                       <div key={effect.key + effectIndex}>
                         <div className="grid grid-cols-[minmax(0,1fr)_9rem_auto] items-center gap-2">
                           <span className="min-w-0">
-                            <span className="block truncate text-sm text-slate-200">{option?.label ?? effect.key}</span>
-                            <span className="block truncate font-mono text-[11px] text-slate-500">{effect.key}</span>
+                            <span title={effect.key} className="block text-sm text-slate-800">{option?.label ?? effect.key}</span>
+                            {option && <span className="sr-only">{effect.key}</span>}
                           </span>
                           <div className="relative">
                             <input type="number" min="0" max={option?.rule.percent ? 100 : undefined} step={option?.rule.integer ? 1 : 'any'}
@@ -82,7 +82,7 @@ export function SkillLevelsEditor({ draft, onChange, problems, disabled }: {
                               onChange={event => setLevel(index, {
                                 effects: level.effects.map((item, current) => current === effectIndex ? { ...item, value: event.target.value } : item),
                               })} />
-                            {option?.rule.percent && <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-slate-500">%</span>}
+                            {option?.rule.percent && <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-slate-600">%</span>}
                           </div>
                           <button type="button" disabled={disabled} className={buttonClass.ghost} aria-label={'Retirer ' + (option?.label ?? effect.key)}
                             onClick={() => setLevel(index, { effects: level.effects.filter((_, current) => current !== effectIndex) })}>
@@ -95,7 +95,7 @@ export function SkillLevelsEditor({ draft, onChange, problems, disabled }: {
                   })}
                   <FieldError problems={problems} field={at + '.effects'} />
                   <select aria-label={'Ajouter un effet au niveau ' + (index + 1)} disabled={disabled || used.size === effects.length} value=""
-                    className={inputClass + ' w-auto py-2 text-slate-400'}
+                    className={inputClass + ' w-auto py-2 text-slate-600'}
                     onChange={event => {
                       if (event.target.value) setLevel(index, { effects: [...level.effects, { key: event.target.value, value: '' }] });
                     }}>
@@ -108,13 +108,13 @@ export function SkillLevelsEditor({ draft, onChange, problems, disabled }: {
               </div>
 
               {draft.group === 'player' && progressive && (
-                <div className="rounded-lg border border-white/[0.05] bg-white/[0.015] p-3">
-                  <label className="flex items-start gap-2.5 text-sm text-slate-300">
-                    <input type="checkbox" className="mt-0.5 accent-amber-400" disabled={disabled} checked={level.ownDescription}
+                <div className="rounded-lg border border-slate-200 bg-slate-100 p-3">
+                  <label className="flex items-start gap-2.5 text-sm text-slate-800">
+                    <input type="checkbox" className="mt-0.5 accent-teal-700" disabled={disabled} checked={level.ownDescription}
                       onChange={event => setLevel(index, { ownDescription: event.target.checked, descriptionParams: [] })} />
                     <span>
                       Texte propre à ce niveau
-                      <span className="block text-xs text-slate-500">Remplace la description générale pour ce niveau, avec ses propres variables.</span>
+                      <span className="block text-xs text-slate-600">Remplace la description générale pour ce niveau, avec ses propres variables.</span>
                     </span>
                   </label>
                   {level.ownDescription && (
@@ -141,10 +141,10 @@ export function SkillLevelsEditor({ draft, onChange, problems, disabled }: {
             onClick={() => onChange(withoutLastLevel(draft))}>
             <Icon name="trash" className="size-4" /> Retirer le dernier niveau
           </button>
-          <p className="basis-full text-xs text-slate-500">Un nouveau niveau reprend les valeurs du précédent. Un niveau encore assigné ne peut pas être retiré.</p>
+          <p className="basis-full text-xs text-slate-600">Un nouveau niveau reprend les valeurs du précédent. Un niveau encore assigné ne peut pas être retiré.</p>
         </div>
       ) : (
-        <p className="text-xs text-slate-500">Choisissez la progression « Progressive » pour ajouter des niveaux.</p>
+        <p className="text-xs text-slate-600">Choisissez la progression « Progressive » pour ajouter des niveaux.</p>
       )}
     </div>
   );

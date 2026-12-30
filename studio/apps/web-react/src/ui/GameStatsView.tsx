@@ -1,8 +1,12 @@
-import { Fragment, useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import type { gameStatsComposition } from '../composition/gameStatsComposition';
-import type { RecordedGame, GameMode, GameReason, GameStatus } from '@game-data/application';
+import type { RecordedGame, GameMode, GameStatus } from '@game-data/application';
+import { useParticipantNames } from './useParticipantNames';
+import { CampaignSelect } from './CampaignHistory';
+import { formatDate, formatDuration, reasons } from './GameReport';
 import { Icon, inputClass, Field } from './ui-kit';
-import { gamePlayerLabel } from './gamePlayerLabel';
+import { readingLabel } from './gamePlayerLabel';
+import { gamesHomeDate, gamesHomeLabels, gamesHomeTitle } from './gamesHomeLabels';
 
 type Composition = ReturnType<typeof gameStatsComposition>;
 
@@ -22,189 +26,46 @@ const STATUS_LABELS: Record<GameStatus, string> = {
   interrupted: 'Interrompue',
 };
 
-const REASON_LABELS: Record<NonNullable<GameReason>, string> = {
-  combat: 'Combat',
-  forfeit: 'Abandon',
-  disconnect: 'Défaite par déconnexion',
-  removed: 'Interruption',
-};
 
-const STATUS_COLORS: Record<GameStatus, string> = {
-  'in-progress': 'text-sky-300 bg-sky-400/10 border-sky-400/20',
-  finished: 'text-emerald-300 bg-emerald-400/10 border-emerald-400/20',
-  interrupted: 'text-slate-400 bg-slate-400/10 border-slate-400/20',
-};
-
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+export function GameRow({ game, onOpen }: { game: RecordedGame; onOpen(): void }) {
+  const result = game.result;
+  const winner = result?.outcome === 'win' ? game.players.find(p => p.playerId === result.winnerId) : null;
+  return <tr className="cursor-pointer" onClick={onOpen}>
+    <td className="whitespace-nowrap">{formatDate(game.startedAt)}<span>{MODE_LABELS[game.mode]}</span></td>
+    <td className="wrap-anywhere">{game.players.map(p => <div key={p.playerId}>
+      {readingLabel(game, p, true)}
+    </div>)}</td>
+    <td data-status={game.status}>
+      {winner ? <b className="result">{readingLabel(game, winner)} gagne</b> :
+        result?.outcome === 'draw' ? 'Match nul' : STATUS_LABELS[game.status]}
+      {game.reason === 'disconnect' ? <span>{reasons[game.reason]}</span> : winner && <span>{winner.healthPoints} PV restants</span>}
+    </td>
+    <td className="whitespace-nowrap">{game.turnCount} tour{game.turnCount !== 1 && 's'}<span>{formatDuration(game.durationMinutes)}</span></td>
+    <td className="text-right">
+      <button type="button" className="link-button" aria-label={'Voir le duel du ' + formatDate(game.startedAt)}
+        onClick={event => { event.stopPropagation(); onOpen(); }}>Voir le duel <Icon name="arrow" className="size-4" /></button>
+    </td>
+  </tr>;
 }
 
-function formatDuration(minutes: number | null): string {
-  if (minutes === null) return '—';
-  const totalSeconds = Math.round(minutes * 60);
-  const m = Math.floor(totalSeconds / 60);
-  const s = totalSeconds % 60;
-  if (m === 0) return `${s} s`;
-  if (s === 0) return `${m} min`;
-  return `${m} min ${s} s`;
-}
-
-function StatusBadge({ status }: { status: GameStatus }) {
-  return (
-    <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ${STATUS_COLORS[status]}`}>
-      {STATUS_LABELS[status]}
-    </span>
-  );
-}
-
-function GameDetail({ game, onClose }: { game: RecordedGame; onClose: () => void }) {
-  const winResult = game.result?.outcome === 'win' ? game.result : null;
-  const winner = winResult ? game.players.find((p) => p.playerId === winResult.winnerId) : null;
-
-  return (
-    <tr>
-      <td colSpan={7} className="bg-slate-900/80 px-6 py-5">
-        <div className="flex items-start justify-between gap-4">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 flex-1">
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Identifiant</p>
-              <p className="mt-1 font-mono text-xs text-slate-300 break-all">{game.gameId}</p>
-              {game.campaignId && <p className="mt-2 text-xs text-slate-400 break-all">Campagne {game.campaignId}</p>}
-            </div>
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Début</p>
-              <p className="mt-1 text-xs text-slate-300">{formatDate(game.startedAt)}</p>
-            </div>
-            {game.endedAt && (
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Fin</p>
-                <p className="mt-1 text-xs text-slate-300">{formatDate(game.endedAt)}</p>
-              </div>
-            )}
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Durée</p>
-              <p className="mt-1 text-xs text-slate-300">{formatDuration(game.durationMinutes)}</p>
-            </div>
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Tours</p>
-              <p className="mt-1 text-xs text-slate-300">{game.turnCount}</p>
-            </div>
-            {game.reason && (
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Raison</p>
-                <p className="mt-1 text-xs text-slate-300">{REASON_LABELS[game.reason]}</p>
-              </div>
-            )}
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Résultat</p>
-              <p className="mt-1 text-xs text-slate-300">
-                {game.result === null
-                  ? '—'
-                  : game.result.outcome === 'draw'
-                    ? 'Égalité'
-                    : winner
-                      ? `Victoire de ${gamePlayerLabel(game, winner)} (${winner.healthPoints} PV)`
-                      : 'Victoire'}
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="shrink-0 rounded-lg border border-white/[0.08] p-1.5 text-slate-500 hover:border-white/[0.16] hover:text-slate-300 transition"
-            aria-label="Fermer le détail"
-          >
-            <Icon name="plus" className="size-4 rotate-45" />
-          </button>
-        </div>
-
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          {game.players.map((p, i) => {
-            const isWinner = game.result?.outcome === 'win' && p.playerId === game.result.winnerId;
-            return (
-              <div key={p.playerId} className={`rounded-xl border p-3 ${isWinner ? 'border-amber-400/25 bg-amber-400/[0.06]' : 'border-white/[0.06] bg-slate-950/40'}`}>
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Joueur {i + 1}</span>
-                  {isWinner && <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-amber-400">Gagnant</span>}
-                </div>
-                <p className="mt-1 text-sm font-medium text-slate-200">{gamePlayerLabel(game, p)}</p>
-                <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-400">
-                  <span>Commandant : <span className="text-slate-300">{p.commanderName ?? p.commanderId}</span></span>
-                  <span>Contrôle : <span className="text-slate-300">{p.controller}</span></span>
-                  <span>PV : <span className="text-slate-300">{p.healthPoints}</span></span>
-                  {p.rawHealthPoints !== null && <span>PV bruts : <span className="text-slate-300">{p.rawHealthPoints}</span></span>}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </td>
-    </tr>
-  );
-}
-
-function GameRow({ game, isSelected, onToggle }: { game: RecordedGame; isSelected: boolean; onToggle: () => void }) {
-  const winResult = game.result?.outcome === 'win' ? game.result : null;
-  const winner = winResult ? game.players.find((p) => p.playerId === winResult.winnerId) : null;
-
-  return (
-    <tr
-      className={`cursor-pointer border-b border-white/[0.04] transition hover:bg-white/[0.02] ${isSelected ? 'bg-amber-400/[0.04]' : ''}`}
-      onClick={onToggle}
-    >
-      <td className="px-4 py-3 text-xs text-slate-400 whitespace-nowrap">{formatDate(game.startedAt)}</td>
-      <td className="px-4 py-3 text-xs text-slate-300 whitespace-nowrap">
-        {MODE_LABELS[game.mode]}
-        {game.campaignId && <div title={game.campaignId} className="max-w-40 truncate text-slate-400">Campagne {game.campaignId}</div>}
-      </td>
-      <td className="px-4 py-3 text-xs">
-        {game.players.map((p) => (
-          <div key={p.playerId} className="max-w-[14rem]">
-            <div className="truncate text-slate-300">
-              {gamePlayerLabel(game, p)}
-              <span className="ml-1 text-slate-600">({p.controller})</span>
-            </div>
-            <div className="truncate text-slate-500">{p.commanderName ?? p.commanderId}</div>
-          </div>
-        ))}
-      </td>
-      <td className="px-4 py-3">
-        <StatusBadge status={game.status} />
-        {game.reason === 'disconnect' && <div className="mt-1 text-xs text-slate-400">{REASON_LABELS[game.reason]}</div>}
-      </td>
-      <td className="px-4 py-3 text-xs text-slate-300 whitespace-nowrap">
-        {game.result === null
-          ? '—'
-          : game.result.outcome === 'draw'
-            ? 'Égalité'
-            : winner
-              ? `${gamePlayerLabel(game, winner)} — ${winner.healthPoints} PV`
-              : '—'}
-      </td>
-      <td className="px-4 py-3 text-xs text-slate-400 whitespace-nowrap">{game.turnCount} tours</td>
-      <td className="px-4 py-3 text-xs text-slate-400 whitespace-nowrap">{formatDuration(game.durationMinutes)}</td>
-    </tr>
-  );
-}
-
-function Pagination({ page, totalPages, onChange }: { page: number; totalPages: number; onChange: (p: number) => void }) {
+export function Pagination({ page, totalPages, onChange }: { page: number; totalPages: number; onChange: (p: number) => void }) {
   if (totalPages <= 1) return null;
   return (
-    <div className="flex items-center justify-between px-4 py-3 border-t border-white/[0.06]">
+    <div className="flex items-center justify-between px-4 py-3 border-t border-slate-200">
       <button
         type="button"
         disabled={page <= 1}
         onClick={() => onChange(page - 1)}
-        className="rounded-lg border border-white/[0.08] px-3 py-1.5 text-xs text-slate-400 transition hover:border-white/[0.16] hover:text-slate-200 disabled:cursor-not-allowed disabled:opacity-30"
+        className="secondary"
       >
         Précédent
       </button>
-      <span className="text-xs text-slate-500">Page {page} / {totalPages}</span>
+      <span className="text-xs text-slate-600">Page {page} / {totalPages}</span>
       <button
         type="button"
         disabled={page >= totalPages}
         onClick={() => onChange(page + 1)}
-        className="rounded-lg border border-white/[0.08] px-3 py-1.5 text-xs text-slate-400 transition hover:border-white/[0.16] hover:text-slate-200 disabled:cursor-not-allowed disabled:opacity-30"
+        className="secondary"
       >
         Suivant
       </button>
@@ -212,116 +73,166 @@ function Pagination({ page, totalPages, onChange }: { page: number; totalPages: 
   );
 }
 
-export function GameStatsView({ statsController, statsPresenter }: Pick<Composition, 'statsController' | 'statsPresenter'>) {
-  const model = useSyncExternalStore(statsPresenter.subscribe, statsPresenter.getViewModel);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+function FaceOff({ game, pseudos }: { game: RecordedGame; pseudos?: ReadonlyMap<string, string> }) {
+  const { result, status, players } = game;
+  const labels = gamesHomeLabels(game, pseudos);
+  const winner = status === 'finished' && result?.outcome === 'win'
+    ? players.find(p => p.playerId === result.winnerId) : undefined;
+  const label = status !== 'finished' ? STATUS_LABELS[status] : result?.outcome === 'draw'
+    ? 'Match nul' : winner ? 'contre' : 'Résultat indisponible';
 
-  const [modeFilter, setModeFilter] = useState<GameMode | ''>(model.filters.mode ?? '');
-  const [statusFilter, setStatusFilter] = useState<GameStatus | ''>(model.filters.status ?? '');
-  const [campaign, setCampaign] = useState(model.filters.campaignId ?? '');
+  const participant = (index: 0 | 1) =>
+    <div className="face-player" data-winner={players[index] === winner || undefined}>
+      <div>
+        <div className="face-name">
+          <strong>{labels[index].name}</strong>
+          {players[index] === winner && <span className="face-badge">
+            <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M6 3h12v5c0 4-2 7-6 7s-6-3-6-7zM6 5H2c0 5 2 6 5 6m11-6h4c0 5-2 6-5 6m-5 4v5m-4 1h8"/>
+            </svg>
+            Vainqueur
+          </span>}
+        </div>
+        <span className="subtle">{labels[index].detail}</span>
+      </div>
+      <b>{players[index].healthPoints} <small>PV</small></b>
+    </div>;
+  return <div className="face-off">
+    {participant(0)}
+    <span className="face-state" data-status={winner ? 'decided' : status}>{label}</span>
+    {participant(1)}
+  </div>;
+}
+
+function GameSummary({ game, pseudos, onOpen, onCampaign }: {
+  game: RecordedGame; pseudos?: ReadonlyMap<string, string>; onOpen(): void; onCampaign?(campaign: string): void;
+}) {
+  const { startedAt, mode, reason, campaignId, turnCount } = game;
+  const date = gamesHomeDate(startedAt);
+  const openLabel = date ? 'Voir le duel du ' + date.full : 'Voir le duel · date inconnue';
+  return <article className="game-summary">
+    <div className="game-start">
+      {date ? <time dateTime={startedAt} aria-label={date.full} title={date.full}>
+        <span className="game-calendar" aria-hidden="true">
+          <strong>{date.day}</strong>
+          <span>{date.month}</span>
+          {date.year !== new Date().getFullYear() && <small>{date.year}</small>}
+        </span>
+        <span className="game-clock" aria-hidden="true">{date.time}</span>
+      </time> : <span className="subtle">Date inconnue</span>}
+      <p className="game-mode">{MODE_LABELS[mode]}</p>
+      {(reason === 'disconnect' || reason === 'forfeit') && <p className="subtle">{reasons[reason]}</p>}
+    </div>
+    <FaceOff game={game} pseudos={pseudos} />
+    <div className="game-duration">
+      {turnCount} tour{turnCount !== 1 && 's'}
+      <p className="subtle">{formatDuration(game.durationMinutes)}</p>
+    </div>
+    <div className="game-links">
+      <button type="button" className={onCampaign ? 'action' : 'link-button'}
+        aria-label={openLabel} title={openLabel} onClick={onOpen}>Voir le duel <Icon name="arrow" className="size-4" /></button>
+      {onCampaign && campaignId && <button type="button" className="link-button"
+        onClick={() => onCampaign(campaignId)}>Analyser la campagne</button>}
+    </div>
+  </article>;
+}
+
+export function GameStatsView({ statsController, statsPresenter, historyController, participantNames, onCampaign }:
+  Pick<Composition, 'statsController' | 'statsPresenter' | 'historyController' | 'participantNames'> & { onCampaign(id: string): void }) {
+  const model = useSyncExternalStore(statsPresenter.subscribe, statsPresenter.getViewModel, statsPresenter.getViewModel);
+  const history = useSyncExternalStore(historyController.subscribe, historyController.getViewModel, historyController.getViewModel);
+  const { mode, status, campaignId, page } = model.filters;
+  const filtered = !!(mode || status || campaignId);
+  const browsingHistory = filtered || (page ?? 1) > 1;
+  const [full, setFull] = useState(browsingHistory);
+  const featured = history.latest ?? model.games[0];
+  const visible = useMemo(() => {
+    if (full || !featured) return model.games;
+    return [featured, ...model.games.filter(game => game.gameId !== featured.gameId).slice(0, 4)];
+  }, [full, featured, model.games]);
+  const games = full ? visible : visible.slice(1);
+  const ready = model.status === 'ready' && (full || !history.loading);
+  const names = useParticipantNames(participantNames, ready ? visible : undefined);
 
   useEffect(() => {
     if (statsPresenter.getViewModel().status !== 'loading') void statsController.refresh();
   }, [statsController, statsPresenter]);
 
-  useEffect(() => {
-    if (model.detailStatus === 'idle') setSelectedId(null);
-  }, [model.detailStatus]);
-
-  const applyFilters = (mode: GameMode | '', status: GameStatus | '', campaignId = campaign.trim()) => {
-    setCampaign(campaignId);
-    void statsController.load({
-      page: 1,
-      pageSize: 50,
-      ...(mode ? { mode } : {}),
-      ...(status ? { status } : {}),
-      ...(campaignId ? { campaignId } : {}),
-    });
-    setSelectedId(null);
+  const open = (id: string) => void statsController.select(id);
+  const refresh = () => {
+    void statsController.refresh();
+    void historyController.load();
   };
-
-  const handleModeChange = (value: GameMode | '') => {
-    setModeFilter(value);
-    applyFilters(value, statusFilter);
-  };
-
-  const handleStatusChange = (value: GameStatus | '') => {
-    setStatusFilter(value);
-    applyFilters(modeFilter, value);
-  };
-
-  const handlePageChange = (page: number) => {
-    void statsController.load({ ...model.filters, page });
-    setSelectedId(null);
-  };
-
-  const toggleDetail = (gameId: string) => {
-    if (selectedId === gameId) {
-      setSelectedId(null);
-      statsController.clearDetail();
-    } else {
-      setSelectedId(gameId);
-      void statsController.select(gameId);
-    }
-  };
-
   return (
-    <div className="space-y-6">
-      {/* Filters */}
-      <div className="flex flex-wrap items-end gap-3">
-        <Field label="Mode" className="w-48">
-          <select className={inputClass} value={modeFilter} onChange={(e) => handleModeChange(e.target.value as GameMode | '')}>
-            <option value="">Tous les modes</option>
-            {(Object.keys(MODE_LABELS) as GameMode[]).map((m) => (
-              <option key={m} value={m}>{MODE_LABELS[m]}</option>
-            ))}
-          </select>
-        </Field>
-        <Field label="Statut" className="w-44">
-          <select className={inputClass} value={statusFilter} onChange={(e) => handleStatusChange(e.target.value as GameStatus | '')}>
-            <option value="">Tous les statuts</option>
-            {(Object.keys(STATUS_LABELS) as GameStatus[]).map((s) => (
-              <option key={s} value={s}>{STATUS_LABELS[s]}</option>
-            ))}
-          </select>
-        </Field>
-        <Field label="Campagne" className="w-72">
-          <input className={inputClass} value={campaign} placeholder="Toutes les campagnes"
-            onChange={event => setCampaign(event.target.value)}
-            onKeyDown={event => { if (event.key === 'Enter') applyFilters(modeFilter, statusFilter); }} />
-        </Field>
-        {(campaign || model.filters.campaignId) && (
-          <button type="button" className="py-2.5 text-sm text-slate-300" onClick={() => applyFilters(modeFilter, statusFilter, '')}>
-            Effacer la campagne
-          </button>
-        )}
-        <button
-          type="button"
-          onClick={() => campaign.trim() === (model.filters.campaignId ?? '') ? void statsController.refresh() : applyFilters(modeFilter, statusFilter)}
-          disabled={model.status === 'loading'}
-          className="flex items-center gap-2 rounded-xl border border-white/[0.08] px-3.5 py-2.5 text-sm text-slate-400 transition hover:border-white/[0.16] hover:text-slate-200 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          <Icon name="upload" className="size-4 rotate-180" />
-          {campaign.trim() === (model.filters.campaignId ?? '') ? 'Actualiser' : 'Filtrer'}
-        </button>
-      </div>
-
-      {/* Table */}
-      <div className="overflow-hidden rounded-2xl border border-white/[0.07] bg-slate-900/65 shadow-2xl shadow-black/10">
+    <div className="games-home space-y-5">
+      {!full && history.error && <p role="alert">{history.error}</p>}
+      {!full && featured && <section className="surface games-featured">
+        <h2 className="eyebrow">{history.latest ? 'Dernière partie de bots' : 'Dernière partie'}</h2>
+        <GameSummary game={featured} pseudos={names?.get(featured)} onOpen={() => open(featured.gameId)} onCampaign={onCampaign} />
+      </section>}
+      <section className="surface games-list">
+        <header className="games-header">
+          <h2 className="section-title">{full ? 'Historique des parties' :
+            featured && !games.length && model.status === 'ready' ? 'Historique' : 'Parties récentes'}</h2>
+          <div className="flex flex-wrap gap-4">
+            {full && filtered && <button type="button" className="link-button"
+              onClick={() => void statsController.load()}>Effacer les filtres</button>}
+            <button type="button" className="secondary" onClick={refresh} disabled={model.status === 'loading'}>
+              <Icon name="refresh" className="size-4" /> Actualiser
+            </button>
+            <button type="button" className="secondary" onClick={() => {
+              if (full && browsingHistory) void statsController.load();
+              setFull(!full);
+              window.scrollTo(0, 0);
+            }}>
+              {full ? <><Icon name="arrow" className="size-4 rotate-180" /> Retour aux parties récentes</>
+                : <>Voir tout l’historique <Icon name="arrow" className="size-4" /></>}
+            </button>
+          </div>
+        </header>
+        {full && <div className="history-filters">
+          <Field label="Mode" className="w-48">
+            <select className={inputClass} value={mode ?? ''} onChange={event => {
+              const mode = event.target.value as GameMode | '';
+              void statsController.load({ ...model.filters, page: 1, mode: mode || undefined,
+                campaignId: mode && mode !== 'bot-vs-bot' ? undefined : campaignId });
+            }}>
+              <option value="">Tous les modes</option>
+              {(Object.keys(MODE_LABELS) as GameMode[]).map((m) => (
+                <option key={m} value={m}>{MODE_LABELS[m]}</option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Statut" className="w-44">
+            <select className={inputClass} value={status ?? ''} onChange={event => {
+              void statsController.load({ ...model.filters, page: 1, status: (event.target.value as GameStatus) || undefined });
+            }}>
+              <option value="">Tous les statuts</option>
+              {(Object.keys(STATUS_LABELS) as GameStatus[]).map((s) => (
+                <option key={s} value={s}>{STATUS_LABELS[s]}</option>
+              ))}
+            </select>
+          </Field>
+          <CampaignSelect history={historyController} selected={campaignId} title={gamesHomeTitle}
+            onSelect={game => void statsController.load({ page: 1, pageSize: 50, status, mode: game ? 'bot-vs-bot' : mode, campaignId: game?.campaignId })} />
+          {campaignId && <button type="button" className="link-button"
+            onClick={() => onCampaign(campaignId)}>Analyser la campagne</button>}
+        </div>}
         {(model.status === 'idle' || model.status === 'loading') && (
           <div className="grid place-items-center py-20">
-            <p role="status" className="text-sm text-slate-400">Chargement des parties…</p>
+            <p role="status" className="text-sm text-slate-600">Chargement des parties…</p>
           </div>
         )}
 
         {model.status === 'error' && (
           <div className="grid place-items-center gap-3 py-20">
-            <Icon name="warning" className="size-8 text-rose-400/60" />
-            <p role="alert" className="text-sm text-rose-300">{model.error}</p>
+            <Icon name="warning" className="size-8 text-rose-700" />
+            <p role="alert" className="text-sm text-rose-700">{model.error}</p>
             <button
               type="button"
-              onClick={() => void statsController.refresh()}
-              className="rounded-lg border border-amber-400/30 px-3 py-2 text-sm text-amber-300 hover:border-amber-400/50 transition"
+              onClick={refresh}
+              className="secondary"
             >
               Réessayer
             </button>
@@ -330,65 +241,28 @@ export function GameStatsView({ statsController, statsPresenter }: Pick<Composit
 
         {model.status === 'ready' && model.games.length === 0 && (
           <div className="grid place-items-center py-20">
-            <p className="text-sm text-slate-500">Aucune partie enregistrée avec ces filtres.</p>
+            <p className="text-sm text-slate-600">{filtered ? 'Aucune partie ne correspond aux filtres.' : 'Aucune partie enregistrée. Actualisez après la fin de votre partie.'}</p>
+            {filtered && <button type="button" className="link-button"
+              onClick={() => void statsController.load()}>Afficher toutes les parties</button>}
           </div>
         )}
 
-        {model.status === 'ready' && model.games.length > 0 && (
-          <>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left">
-                <thead>
-                  <tr className="border-b border-white/[0.06]">
-                    {['Date', 'Mode', 'Joueurs', 'Statut', 'Résultat', 'Tours', 'Durée'].map((h) => (
-                      <th key={h} className="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">{h}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {model.games.map((game) => (
-                    <Fragment key={game.gameId}>
-                      <GameRow
-                        game={game}
-                        isSelected={selectedId === game.gameId}
-                        onToggle={() => toggleDetail(game.gameId)}
-                      />
-                      {selectedId === game.gameId && model.detailStatus === 'loading' && (
-                        <tr>
-                          <td colSpan={7} className="px-6 py-4 text-xs text-slate-500 bg-slate-900/80">
-                            Chargement du détail…
-                          </td>
-                        </tr>
-                      )}
-                      {selectedId === game.gameId && model.detailStatus === 'error' && (
-                        <tr>
-                          <td colSpan={7} className="px-6 py-4 bg-slate-900/80">
-                            <p className="text-xs text-rose-300">{model.detailError}</p>
-                          </td>
-                        </tr>
-                      )}
-                      {selectedId === game.gameId && model.selectedGame && (
-                        <GameDetail
-                          game={model.selectedGame}
-                          onClose={() => { setSelectedId(null); statsController.clearDetail(); }}
-                        />
-                      )}
-                    </Fragment>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div className="flex items-center justify-between border-t border-white/[0.06] px-4 py-2">
-              <span className="text-xs text-slate-500">{model.pagination.total} partie{model.pagination.total !== 1 ? 's' : ''}</span>
-              <Pagination
-                page={model.pagination.page}
-                totalPages={model.pagination.totalPages}
-                onChange={handlePageChange}
-              />
-            </div>
-          </>
+        {model.status === 'ready' && games.map(game =>
+          <GameSummary key={game.gameId} game={game} pseudos={names?.get(game)} onOpen={() => open(game.gameId)} />)}
+        {full && model.status === 'ready' && games.length > 0 && (
+          <div className="flex items-center justify-between border-t border-slate-200 px-4 py-2">
+            <span className="text-xs text-slate-600">{model.pagination.total} partie{model.pagination.total !== 1 ? 's' : ''}</span>
+            <Pagination
+              page={model.pagination.page}
+              totalPages={model.pagination.totalPages}
+              onChange={page => {
+                void statsController.load({ ...model.filters, page });
+                window.scrollTo(0, 0);
+              }}
+            />
+          </div>
         )}
-      </div>
+      </section>
     </div>
   );
 }

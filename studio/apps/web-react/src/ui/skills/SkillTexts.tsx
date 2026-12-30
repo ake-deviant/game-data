@@ -46,7 +46,7 @@ export function NewSkillTexts({ draft, texts, onTexts, problems, disabled }: {
     <div className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Nom français" hint="Repris du nom affiché.">
-          <input className={inputClass + ' text-slate-400'} value={draft.displayName} readOnly tabIndex={-1} />
+          <input className={inputClass + ' text-slate-600'} value={draft.displayName} readOnly tabIndex={-1} />
         </Field>
         <Field label="Nom anglais" hint="Texte de référence des autres langues.">
           <input className={inputClass + invalidClass(problems, 'texts.englishName')} maxLength={200} placeholder="Melee fusion" {...bind('englishName')} />
@@ -54,11 +54,11 @@ export function NewSkillTexts({ draft, texts, onTexts, problems, disabled }: {
         </Field>
       </div>
       {variables.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+        <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-600">
           Variables à placer dans les descriptions :
           {variables.map(name => (
             <button key={name} type="button" disabled={disabled} onClick={() => insert(name)}
-              className="rounded-md border border-amber-400/25 bg-amber-400/[0.07] px-1.5 py-0.5 font-mono text-[11px] text-amber-200 hover:bg-amber-400/[0.14]">
+              className="rounded-md border border-teal-600 bg-teal-50 px-1.5 py-0.5 font-mono text-xs text-teal-800 hover:bg-teal-100">
               {'{' + name + '}'}
             </button>
           ))}
@@ -77,7 +77,7 @@ export function NewSkillTexts({ draft, texts, onTexts, problems, disabled }: {
           <FieldError problems={problems} field="texts.frenchDescription" />
         </Field>
       </div>
-      <p className="text-xs leading-5 text-slate-500">
+      <p className="text-xs leading-5 text-slate-600">
         Ces textes sont enregistrés comme validés dans le Studio. Laissez un champ vide pour le rédiger plus tard dans Traductions :
         la publication en production attend un texte anglais et français pour chaque clé.
       </p>
@@ -137,35 +137,35 @@ export function SkillTextsStatus({ entry }: { entry: SkillCatalogEntry }) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-slate-400">Textes servis au jeu pour chaque langue publiée.</p>
+        <p className="text-xs text-slate-600">Textes servis au jeu pour chaque langue publiée.</p>
         <ContentTranslations title={entry.displayName} fields={rows} onSaved={() => setReload(value => value + 1)} />
       </div>
-      {error && <p role="alert" className="text-xs text-rose-300">{error}</p>}
-      {!data && !error && <p role="status" className="text-xs text-slate-500">Chargement des textes…</p>}
+      {error && <p role="alert" className="text-xs text-rose-800">{error}</p>}
+      {!data && !error && <p role="status" className="text-xs text-slate-600">Chargement des textes…</p>}
       {data && (
-        <div className="overflow-hidden rounded-xl border border-white/[0.06]">
+        <div className="overflow-hidden rounded-xl border border-slate-200">
           {rows.map((row, index) => {
             const state = rowState(data, row.key);
             return (
-              <div key={row.key} className={'grid gap-2 px-4 py-3 sm:grid-cols-[7rem_minmax(0,1fr)_minmax(0,1fr)] ' + (index ? 'border-t border-white/[0.05]' : '')}>
+              <div key={row.key} className={'grid gap-2 px-4 py-3 sm:grid-cols-[7rem_minmax(0,1fr)_minmax(0,1fr)] ' + (index ? 'border-t border-slate-200' : '')}>
                 <div className="space-y-1">
-                  <p className="text-sm font-medium text-slate-200">{row.label}</p>
+                  <p className="text-sm font-medium text-slate-800">{row.label}</p>
                   <Badge tone={state.tone}>{state.label}</Badge>
                 </div>
                 {(['en', 'fr'] as const).map(code => (
                   <div key={code} className="min-w-0">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">{code === 'en' ? 'Anglais' : 'Français'}</p>
-                    <p className={'mt-0.5 line-clamp-3 text-sm ' + (state[code] ? 'text-slate-300' : 'italic text-slate-600')}>{state[code] || 'Vide'}</p>
+                    <p className="text-xs font-bold uppercase tracking-wide text-slate-600">{code === 'en' ? 'Anglais' : 'Français'}</p>
+                    <p className={'mt-0.5 line-clamp-3 text-sm ' + (state[code] ? 'text-slate-800' : 'italic text-slate-600')}>{state[code] || 'Vide'}</p>
                   </div>
                 ))}
-                {state.problem && <p className="text-xs text-rose-300 sm:col-span-3">{state.problem}</p>}
+                {state.problem && <p className="text-xs text-rose-800 sm:col-span-3">{state.problem}</p>}
               </div>
             );
           })}
         </div>
       )}
       {data && frenchName.trim() && frenchName !== entry.displayName && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-400/20 bg-amber-400/[0.05] px-4 py-3 text-xs text-amber-100">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-teal-600 bg-teal-50 px-4 py-3 text-xs text-teal-800">
           <span>Le nom français « {frenchName} » diffère du nom affiché. La validation des données exige qu’ils soient identiques.</span>
           <button type="button" disabled={busy} className={buttonClass.secondary} onClick={alignName}>Reprendre le nom affiché</button>
         </div>

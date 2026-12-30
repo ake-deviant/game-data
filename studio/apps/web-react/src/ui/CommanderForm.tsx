@@ -34,23 +34,23 @@ export function CommanderForm({ controller, presenter }: Props) {
         wallVisualSets={wallVisualSets}
         mode="create"
         footer={
-          <div className="flex items-center justify-between rounded-2xl border border-amber-400/15 bg-gradient-to-r from-amber-400/[0.07] to-transparent p-5">
+          <div className="editor-save surface">
             <div>
-              <p className="text-sm font-semibold text-slate-200">Prêt à enregistrer ?</p>
+              <p className="text-sm font-semibold text-slate-800">Catalogue interne · Création</p>
               {viewModel.message && (
-                <p className={`mt-1 text-xs ${viewModel.status === 'error' ? 'text-rose-400' : 'text-emerald-400'}`}>
+                <p role="status" className={`mt-1 text-sm ${viewModel.status === 'error' ? 'text-rose-800' : 'text-emerald-800'}`}>
                   {viewModel.message}
                 </p>
               )}
             </div>
             {created && created.id === form.id && <CommanderTranslations id={created.id} name={created.name} />}
             <button
-              className="flex items-center gap-2 rounded-xl bg-amber-400 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-amber-500/15 transition hover:bg-amber-300 active:translate-y-px disabled:opacity-50"
+              className="action"
               disabled={viewModel.status === 'saving'}
               type="submit"
             >
               <Icon className="size-4" name="spark" />
-              {viewModel.status === 'saving' ? 'Enregistrement…' : 'Créer le commander'}
+              {viewModel.status === 'saving' ? 'Enregistrement…' : 'Créer le commandant'}
             </button>
           </div>
         }

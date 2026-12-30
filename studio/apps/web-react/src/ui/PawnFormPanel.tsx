@@ -84,25 +84,25 @@ const colors: { id: 'red' | 'blue' | 'green'; label: string; dot: string }[] = [
 ];
 
 const roleLabels: Record<PawnRole, string> = {
-  soldier: 'Soldat', officer: 'Officier', commander: 'Commandant',
+  soldier: 'Soldat', officer: 'Officier', commander: 'Général',
 };
 
 const roleBadgeColor: Record<PawnRole, string> = {
-  soldier:   'text-sky-400 bg-sky-400/10 border-sky-400/20',
-  officer:   'text-violet-400 bg-violet-400/10 border-violet-400/20',
-  commander: 'text-amber-400 bg-amber-400/10 border-amber-400/20',
+  soldier:   'text-sky-800 bg-sky-400/10 border-sky-400/20',
+  officer:   'text-violet-800 bg-violet-400/10 border-violet-400/20',
+  commander: 'text-teal-800 bg-teal-50 border-teal-600',
 };
 
 const toggleClass = (active: boolean) =>
   `rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
     active
-      ? 'border-amber-400/40 bg-amber-400/15 text-amber-200'
-      : 'border-white/[0.07] bg-slate-950/40 text-slate-400 hover:border-white/[0.14] hover:text-slate-200'
+      ? 'border-teal-600 bg-teal-50 text-teal-800'
+      : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-teal-600 hover:text-slate-800'
   }`;
 
 function GroupLabel({ children }: { children: ReactNode }) {
   return (
-    <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-amber-400/60">
+    <p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-teal-800">
       {children}
     </p>
   );
@@ -210,7 +210,7 @@ export function PawnFormPanel({
 
   const panelTabs: { id: PanelTab; label: string }[] = [
     { id: 'identity', label: 'Identité' },
-    { id: 'stats',    label: 'Stats & Visuel' },
+    { id: 'stats',    label: 'Valeurs et visuel' },
     ...(isSoldier ? [] : [{ id: 'skills' as PanelTab, label: 'Compétences' }]),
   ];
 
@@ -218,21 +218,21 @@ export function PawnFormPanel({
     <form onSubmit={handleSubmit} className="flex flex-col h-full">
 
       {/* Sticky header + sub-nav */}
-      <div className="sticky top-0 z-10 shrink-0 bg-slate-900/95 backdrop-blur-sm">
+      <div className="sticky top-0 z-10 shrink-0 bg-white backdrop-blur-sm">
 
         {/* Title row */}
         <div className="flex items-start justify-between gap-3 px-5 pt-4 pb-3">
           <div className="min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-amber-400/70">
+            <p className="text-xs font-bold uppercase tracking-wider text-teal-800">
               {mode === 'create' ? 'Créer' : 'Modifier'}
             </p>
-            <h2 className="mt-0.5 truncate text-base font-semibold text-white">{title}</h2>
+            <h2 className="mt-0.5 truncate text-base font-semibold text-slate-900">{title}</h2>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Fermer"
-            className="shrink-0 rounded-lg p-1.5 text-slate-500 transition hover:bg-white/[0.06] hover:text-slate-200"
+            className="shrink-0 rounded-lg p-1.5 text-slate-600 transition hover:bg-slate-100 hover:text-slate-800"
           >
             <Icon name="close" className="size-4" />
           </button>
@@ -249,23 +249,24 @@ export function PawnFormPanel({
               ))}
             </div>
           ) : (
-            <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-semibold ${roleBadgeColor[role]}`}>
+            <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold ${roleBadgeColor[role]}`}>
               {roleLabels[role]}
             </span>
           )}
         </div>
 
         {/* Sub-nav tabs */}
-        <div className="flex items-center border-y border-white/[0.06] bg-[#05080f] px-5">
+        <div className="flex items-center border-y border-slate-200 bg-white px-5">
           {panelTabs.map((tab) => (
             <button
               key={tab.id}
               type="button"
+              aria-pressed={activeTab === tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`border-b-2 px-4 py-2.5 text-xs font-medium transition-colors ${
+              className={`border-b-2 px-3 py-2.5 text-sm font-medium transition-colors ${
                 activeTab === tab.id
-                  ? 'border-amber-400 text-white'
-                  : 'border-transparent text-slate-500 hover:text-slate-300'
+                  ? 'border-teal-600 text-slate-900'
+                  : 'border-transparent text-slate-600 hover:text-slate-800'
               }`}
             >
               {tab.label}
@@ -299,7 +300,7 @@ export function PawnFormPanel({
               </Field>
             </div>
             {mode === 'create' ? (
-              <div className="rounded-xl border border-white/[0.07] bg-slate-950/40 p-3">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
                 <div className="grid grid-cols-2 gap-4">
                   {nameLanguages.map(({ code, label, placeholder }) => (
                     <Field key={code} label={label} required>
@@ -309,7 +310,7 @@ export function PawnFormPanel({
                     </Field>
                   ))}
                 </div>
-                <p className="mt-2 text-[11px] leading-5 text-slate-500">
+                <p className="mt-2 text-xs leading-5 text-slate-600">
                   Repris du nom affiché tant que vous ne le modifiez pas, puis marqué « À relire ».
                   Traduisez-le s’il ne s’agit pas d’un nom propre.
                 </p>
@@ -353,7 +354,7 @@ export function PawnFormPanel({
               </div>
               {!isSoldier && (
                 <div className="mt-3 grid grid-cols-2 gap-4">
-                  <Field label="Nb pions" required>
+                  <Field label="Nombre de pions" required>
                     <input className={inputClass} type="number" min={0} value={form.countPawns}
                       onChange={(e) => setField('countPawns', Number(e.target.value))} />
                   </Field>
@@ -372,11 +373,11 @@ export function PawnFormPanel({
             <div>
               <GroupLabel>Visuel</GroupLabel>
               <div className="grid grid-cols-2 gap-4">
-                <Field label="Visual Key" required>
+                <Field label="Clé du visuel" required>
                   <input className={inputClass} placeholder="ex : soldier_axe" value={form.visualKey}
                     onChange={(e) => setField('visualKey', e.target.value)} />
                 </Field>
-                <Field label="Weapon Key" required>
+                <Field label="Clé de l’arme" required>
                   <WeaponKeySelect type={form.type} value={form.weaponKey}
                     onChange={(weaponKey) => setField('weaponKey', weaponKey)} />
                 </Field>
@@ -414,9 +415,9 @@ export function PawnFormPanel({
       </div>
 
       {/* Footer */}
-      <div className="sticky bottom-0 shrink-0 border-t border-white/[0.06] bg-slate-900/95 px-5 py-4 backdrop-blur-sm">
-        {problem ? <p role="alert" className="mb-3 text-xs text-rose-400">{problem}</p> : viewModel.message && (
-          <p className={`mb-3 text-xs ${viewModel.status === 'error' ? 'text-rose-400' : 'text-emerald-400'}`}>
+      <div className="sticky bottom-0 shrink-0 border-t border-slate-200 bg-white px-5 py-4 backdrop-blur-sm">
+        {problem ? <p role="alert" className="mb-3 text-xs text-rose-800">{problem}</p> : viewModel.message && (
+          <p className={`mb-3 text-xs ${viewModel.status === 'error' ? 'text-rose-800' : 'text-emerald-800'}`}>
             {viewModel.message}
           </p>
         )}
@@ -424,14 +425,14 @@ export function PawnFormPanel({
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 rounded-xl border border-white/[0.08] px-4 py-2.5 text-sm font-semibold text-slate-400 transition hover:border-white/[0.14] hover:text-slate-200"
+            className="flex-1 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:border-teal-600 hover:text-slate-800"
           >
             Annuler
           </button>
           <button
             type="submit"
             disabled={viewModel.status === 'saving' || writingNames}
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-bold text-slate-950 shadow-lg shadow-amber-500/15 transition hover:bg-amber-300 active:translate-y-px disabled:opacity-50"
+            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-teal-800 active:translate-y-px disabled:opacity-50"
           >
             <Icon name="spark" className="size-4" />
             {viewModel.status === 'saving' || writingNames

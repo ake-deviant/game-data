@@ -16,8 +16,8 @@ function ServerBanner({ status, onRetry }: { status: 'unknown' | 'online' | 'off
   return (
     <div className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${
       status === 'offline'
-        ? 'border-rose-400/20 bg-rose-400/[0.06] text-rose-300'
-        : 'border-slate-700 bg-slate-900/50 text-slate-400'
+        ? 'border-rose-400/20 bg-rose-400/[0.06] text-rose-800'
+        : 'border-slate-300 bg-white text-slate-600'
     }`}>
       <div className="flex items-center gap-2.5">
         <Icon name="warning" className="size-4 shrink-0" />
@@ -29,7 +29,7 @@ function ServerBanner({ status, onRetry }: { status: 'unknown' | 'online' | 'off
         <button
           type="button"
           onClick={onRetry}
-          className="shrink-0 rounded-lg border border-rose-400/20 px-3 py-1 text-xs text-rose-300 transition hover:border-rose-400/40"
+          className="shrink-0 rounded-lg border border-rose-400/20 px-3 py-1 text-xs text-rose-800 transition hover:border-rose-400/40"
         >
           Reconnecter
         </button>
@@ -45,10 +45,10 @@ function LicenseBadge({ voice }: { voice: VoiceInfo }) {
       title={voice.attribution_required
         ? `Attribution requise dans les crédits : ${voice.attribution_text ?? ''}`
         : 'Aucune attribution requise (CC0)'}
-      className={`ml-1.5 inline-flex items-center rounded-full border px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide cursor-help ${
+      className={`ml-1.5 inline-flex items-center rounded-full border px-1.5 py-0.5 text-xs font-bold uppercase tracking-wide cursor-help ${
         isCC0
-          ? 'border-emerald-400/20 bg-emerald-400/[0.08] text-emerald-400'
-          : 'border-amber-400/20 bg-amber-400/[0.08] text-amber-400'
+          ? 'border-emerald-400/20 bg-emerald-400/[0.08] text-emerald-800'
+          : 'border-teal-600 bg-teal-50 text-teal-800'
       }`}
     >
       {isCC0 ? 'CC0' : 'CC-BY'}
@@ -130,9 +130,10 @@ function GenerateView({ audioController, audioPresenter }: Composition) {
     <div className="space-y-6">
       <ServerBanner status={model.serverStatus} onRetry={() => void audioController.initialize()} />
 
-      <div className="overflow-hidden rounded-2xl border border-white/[0.07] bg-slate-900/65 shadow-2xl shadow-black/10">
-        <div className="space-y-5 p-6">
-          <div className="grid gap-4 sm:grid-cols-2">
+      <div className="surface overflow-hidden">
+        <div className="audio-editor">
+          <div className="space-y-5">
+            <h2 className="section-title">Choisir une voix</h2>
             <Field label="Langue">
               <select
                 className={inputClass}
@@ -174,7 +175,7 @@ function GenerateView({ audioController, audioPresenter }: Composition) {
               {model.voicesStatus === 'ready' && selectedVoice && (() => {
                 const v = model.voices.find((v: VoiceInfo) => v.id === selectedVoice);
                 return v ? (
-                  <div className="mt-1.5 flex items-center gap-1 text-xs text-slate-500">
+                  <div className="mt-1.5 flex items-center gap-1 text-xs text-slate-600">
                     <LicenseBadge voice={v} />
                     <span>{v.attribution_required ? 'Attribution requise dans les crédits' : 'Aucune attribution requise'}</span>
                   </div>
@@ -183,8 +184,10 @@ function GenerateView({ audioController, audioPresenter }: Composition) {
             </Field>
           </div>
 
+          <div className="space-y-4">
+          <h2 className="section-title">Préparer la réplique</h2>
           <Field
-            label="Texte"
+            label="Texte à prononcer"
             hint={`${textLength} / 2 000 caractères`}
             required
           >
@@ -202,7 +205,7 @@ function GenerateView({ audioController, audioPresenter }: Composition) {
               type="button"
               disabled={!canGenerate}
               onClick={handleGenerate}
-              className="flex items-center gap-2 rounded-xl border border-amber-400/30 bg-amber-400/[0.08] px-4 py-2.5 text-sm font-semibold text-amber-300 transition hover:border-amber-400/50 hover:bg-amber-400/[0.14] disabled:cursor-not-allowed disabled:opacity-40"
+              className="action"
             >
               <Icon name="spark" className="size-4" />
               {isGenerating ? 'Génération en cours…' : 'Générer'}
@@ -210,26 +213,27 @@ function GenerateView({ audioController, audioPresenter }: Composition) {
           </div>
 
           {isGenerating && (
-            <div className="flex items-center gap-2 text-xs text-slate-500">
-              <span className="inline-block size-3.5 animate-spin rounded-full border-2 border-slate-700 border-t-amber-400" />
+            <div className="flex items-center gap-2 text-xs text-slate-600">
+              <span className="inline-block size-3.5 animate-spin rounded-full border-2 border-slate-300 border-t-amber-400" />
               Génération audio en cours, veuillez patienter…
             </div>
           )}
 
           {model.generationStatus === 'error' && model.error && (
-            <div className="flex items-center gap-2 rounded-xl border border-rose-400/20 bg-rose-400/[0.06] px-4 py-3 text-sm text-rose-300">
+            <div className="flex items-center gap-2 rounded-xl border border-rose-400/20 bg-rose-400/[0.06] px-4 py-3 text-sm text-rose-800">
               <Icon name="warning" className="size-4 shrink-0" />
               {model.error}
             </div>
           )}
         </div>
+        </div>
       </div>
 
       {model.lastResult && (
-        <div className="overflow-hidden rounded-2xl border border-white/[0.07] bg-slate-900/65 shadow-2xl shadow-black/10">
-          <div className="flex items-center justify-between border-b border-white/[0.06] px-6 py-4">
-            <p className="text-sm font-semibold text-white">Résultat</p>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+        <div className="surface overflow-hidden">
+          <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+            <p className="text-sm font-semibold text-slate-900">Résultat</p>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
               <span>{formatMs(model.lastResult.audioDurationMs)} d'audio</span>
               <span>·</span>
               <span>généré en {formatMs(model.lastResult.generationTimeMs)}</span>
@@ -241,16 +245,16 @@ function GenerateView({ audioController, audioPresenter }: Composition) {
           <div className="space-y-4 p-6">
             <audio ref={audioRef} controls className="w-full" />
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
-                <span>Voix : <span className="text-slate-300">{model.lastResult.voice}</span></span>
-                <span>Langue : <span className="text-slate-300">{model.lastResult.language}</span></span>
-                <span>Variante : <span className="text-slate-300">{model.lastResult.variant}</span></span>
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
+                <span>Voix : <span className="text-slate-800">{model.lastResult.voice}</span></span>
+                <span>Langue : <span className="text-slate-800">{model.lastResult.language}</span></span>
+                <span>Variante : <span className="text-slate-800">{model.lastResult.variant}</span></span>
                 <span>{model.lastResult.sampleRate} Hz · PCM 16 bits mono</span>
               </div>
               <button
                 type="button"
                 onClick={handleSave}
-                className="flex items-center gap-2 rounded-xl border border-white/[0.08] px-3.5 py-2 text-sm text-slate-400 transition hover:border-white/[0.16] hover:text-slate-200"
+                className="flex items-center gap-2 rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-600 transition hover:border-teal-600 hover:text-slate-800"
               >
                 <Icon name="upload" className="size-4" />
                 Télécharger .wav
@@ -268,22 +272,22 @@ function CreditsView({ audioPresenter }: Pick<Composition, 'audioPresenter'>) {
   const ccByVoices = model.voices.filter((v: VoiceInfo) => v.attribution_required);
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/[0.07] bg-slate-900/65 shadow-2xl shadow-black/10">
-      <div className="border-b border-white/[0.06] px-6 py-5">
-        <h2 className="text-base font-semibold text-white">Voix avec attribution obligatoire</h2>
-        <p className="mt-1 text-sm text-slate-400">
+    <div className="surface overflow-hidden">
+      <div className="border-b border-slate-200 px-6 py-5">
+        <h2 className="text-base font-semibold text-slate-900">Voix avec attribution obligatoire</h2>
+        <p className="mt-1 text-sm text-slate-600">
           Les voix sous licence CC-BY nécessitent une mention dans les crédits du jeu publiés sur Steam. Copiez le texte d'attribution correspondant.
         </p>
       </div>
       <div className="p-6">
         {(model.voicesStatus === 'idle' || model.voicesStatus === 'loading') && (
-          <p className="text-sm text-slate-500">Chargement des voix…</p>
+          <p className="text-sm text-slate-600">Chargement des voix…</p>
         )}
         {model.voicesStatus === 'error' && (
-          <p className="text-sm text-rose-300">Impossible de charger les voix. Vérifiez que le serveur audio est démarré.</p>
+          <p className="text-sm text-rose-800">Impossible de charger les voix. Vérifiez que le serveur audio est démarré.</p>
         )}
         {model.voicesStatus === 'ready' && ccByVoices.length === 0 && (
-          <div className="flex items-center gap-2.5 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.06] px-4 py-3 text-sm text-emerald-300">
+          <div className="flex items-center gap-2.5 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.06] px-4 py-3 text-sm text-emerald-800">
             <Icon name="check" className="size-4 shrink-0" />
             Toutes les voix disponibles pour cette langue sont CC0 — aucune attribution requise.
           </div>
@@ -291,13 +295,13 @@ function CreditsView({ audioPresenter }: Pick<Composition, 'audioPresenter'>) {
         {ccByVoices.length > 0 && (
           <ul className="space-y-3">
             {ccByVoices.map((v: VoiceInfo) => (
-              <li key={v.id} className="rounded-xl border border-amber-400/15 bg-amber-400/[0.04] p-4">
+              <li key={v.id} className="rounded-xl border border-teal-600 bg-teal-50 p-4">
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-semibold text-slate-200">{v.display_name}</span>
+                  <span className="text-sm font-semibold text-slate-800">{v.display_name}</span>
                   <LicenseBadge voice={v} />
                 </div>
                 {v.attribution_text && (
-                  <p className="mt-2 font-mono text-xs leading-relaxed text-slate-400 break-words">
+                  <p className="mt-2 font-mono text-xs leading-relaxed text-slate-600 break-words">
                     {v.attribution_text}
                   </p>
                 )}
@@ -311,8 +315,8 @@ function CreditsView({ audioPresenter }: Pick<Composition, 'audioPresenter'>) {
 }
 
 export function AudioView({ audioController, audioPresenter, view }: Composition & { view: AudioSubView }) {
-  if (view === 'credits') {
-    return <CreditsView audioPresenter={audioPresenter} />;
-  }
-  return <GenerateView audioController={audioController} audioPresenter={audioPresenter} />;
+  return <>
+    <div hidden={view !== 'generate'}><GenerateView audioController={audioController} audioPresenter={audioPresenter} /></div>
+    {view === 'credits' && <CreditsView audioPresenter={audioPresenter} />}
+  </>;
 }

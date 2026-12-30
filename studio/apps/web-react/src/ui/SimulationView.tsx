@@ -1,14 +1,16 @@
+import { botLabel, displayText } from './gamePlayerLabel';
 import { useEffect, useSyncExternalStore } from 'react';
 import { simulationLimits, type Campaign, type SimulationOptions, type SimulationConfig } from '@game-data/application';
 import { campaignMatchup } from '@game-data/presentation';
 import type { gameStatsComposition } from '../composition/gameStatsComposition';
-import { Field, inputClass, Section } from './ui-kit';
+import { LatestGame, reportButton } from './CampaignHistory';
+import { Field, inputClass } from './ui-kit';
 
-type Props = ReturnType<typeof gameStatsComposition> & { onNavigate(view: 'games' | 'compare'): void };
+type Props = ReturnType<typeof gameStatsComposition> & { onCampaign(id: string): void; onGames(id: string): void; onCompare(): void };
 const statusNames: Record<Campaign['status'], string> = {
   running: 'En cours', stopping: 'Arrêt demandé', stopped: 'Arrêtée', failed: 'Échec', completed: 'Terminée',
 };
-const button = 'rounded-xl border border-white/15 px-4 py-2.5 text-sm font-medium hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-40';
+const button = 'secondary';
 
 function Settings({ config, options, edit }: {
   config: SimulationConfig;
@@ -17,7 +19,7 @@ function Settings({ config, options, edit }: {
 }) {
   return (
     <>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="space-y-3 mt-4">
         {config.players.map((player, index) => {
           const side = index === 0 ? 'A' : 'B';
           const change = (patch: Partial<typeof player>) => {
@@ -25,47 +27,41 @@ function Settings({ config, options, edit }: {
             edit({ ...config, players: index === 0 ? [updated, config.players[1]] : [config.players[0], updated] });
           };
           return (
-            <div key={side} className="grid gap-3 rounded-xl border border-white/10 bg-slate-950/30 p-4 sm:grid-cols-2">
+            <div key={side} className="grid gap-4 grid-cols-2">
               <Field label={`Bot ${side}`}>
                 <select required className={inputClass} value={player.botId} onChange={event => change({ botId: event.target.value })}>
                   <option value="">Choisir un bot</option>
-                  {options.bots.map(bot => <option key={bot.id} value={bot.id}>{bot.id}</option>)}
+                  {options.bots.map(bot => <option key={bot.id} value={bot.id}>{botLabel(bot.id)}</option>)}
                 </select>
               </Field>
               <Field label={`Commandant ${side}`}>
                 <select required className={inputClass} value={player.commanderId} onChange={event => change({ commanderId: event.target.value })}>
                   <option value="">Choisir un commandant</option>
-                  {options.commanders.map(cmd => <option key={cmd.id} value={cmd.id}>{cmd.name === cmd.id ? cmd.name : `${cmd.name} (${cmd.id})`}</option>)}
+                  {options.commanders.map(cmd => <option key={cmd.id} value={cmd.id}>
+                    {displayText(cmd.name === cmd.id ? cmd.name : `${cmd.name} (${cmd.id})`, displayText(cmd.id, 'Commandant inconnu'))}
+                  </option>)}
                 </select>
               </Field>
             </div>
           );
         })}
       </div>
-      <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {([['games', 'Nombre de parties'], ['budgetMs', 'Temps par bot et par tour (ms)'], ['seed', 'Graine']] as const).map(([key, label]) => (
-          <Field key={key} label={label}>
+      <div className="mt-5 grid gap-4 grid-cols-2 border-t border-slate-200 pt-4">
+        {([['games', 'Nombre de parties'], ['budgetMs', 'Temps par bot et par tour (ms)']] as const).map(([key, label]) => (
+          <Field key={key} label={label} hint={key === 'budgetMs' ? '1 000 ms = 1 seconde.' : undefined}>
             <input required className={inputClass} type="number" step={1} {...simulationLimits[key]}
               value={Number.isNaN(config[key]) ? '' : config[key]}
               onChange={event => edit({ ...config, [key]: event.target.valueAsNumber })} />
           </Field>
         ))}
-        <Field label="Grille de départ">
+        <Field label="Grille de départ" hint="Une nouvelle grille est tirée pour chaque partie.">
           <select className={inputClass} value={config.initialGridMode}
             onChange={event => edit({ ...config, initialGridMode: event.target.value === 'shared' ? 'shared' : 'independent' })}>
-            <option value="shared">Partagée</option>
+            <option value="shared">Grilles identiques pour les deux joueurs</option>
             <option value="independent">Indépendante</option>
           </select>
         </Field>
       </div>
-      <label className="mt-5 flex items-center gap-2 text-sm text-slate-300">
-        <input type="checkbox" className="size-4 accent-amber-400" checked={config.swapSeats}
-          onChange={event => edit({ ...config, swapSeats: event.target.checked })} />
-        Inverser les sièges une partie sur deux
-      </label>
-      {config.swapSeats && config.games % 2 === 1 && (
-        <p className="mt-2 text-xs text-amber-300">La dernière partie n’aura pas de revanche.</p>
-      )}
     </>
   );
 }
@@ -76,36 +72,39 @@ function Results({ campaign, options }: { campaign: Campaign; options: Simulatio
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="break-all font-mono text-xs text-slate-300">{campaign.campaignId}</h3>
-        <p role="status" className="text-sm font-semibold text-amber-300">
+        <h3 className="text-sm text-slate-700">{config.games} partie{config.games > 1 && 's'} prévue{config.games > 1 && 's'}</h3>
+        <p role="status" className="text-sm font-semibold text-teal-800">
           {statusNames[campaign.status]} · {processed} / {config.games}
         </p>
       </div>
-      <progress className="my-3 h-2 w-full accent-amber-400" aria-label="Parties traitées" max={config.games} value={processed} />
+      <progress className="my-3 h-2 w-full accent-teal-700" aria-label="Parties traitées" max={config.games} value={processed} />
       <div className="grid gap-3 sm:grid-cols-2">
         {config.players.map((player, index) => {
           const wins = index === 0 ? winsA : winsB;
           const commander = options.commanders.find(cmd => cmd.id === player.commanderId);
           return (
-            <div key={index} className="rounded-xl border border-white/10 bg-slate-950/40 p-4">
-              <p className="text-sm text-slate-300">{index === 0 ? 'A' : 'B'} · {player.botId} · {commander?.name ?? player.commanderId}</p>
-              <p className="mt-2 text-xl font-semibold text-white">{wins} victoire{wins > 1 ? 's' : ''}
-                <span className="ml-3 text-sm text-slate-400">{completed ? (100 * wins / completed).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %' : '—'}</span>
+            <div key={index} className="rounded-lg bg-slate-50 p-4">
+              <p className="text-sm text-slate-700">{index === 0 ? 'A' : 'B'} · {botLabel(player.botId)} · {displayText(commander?.name ?? player.commanderId, 'Commandant inconnu')}</p>
+              <p className="mt-2 text-xl font-semibold text-slate-900">{wins} victoire{wins > 1 ? 's' : ''}
+                <span className="ml-3 text-sm text-slate-600">{completed ? (100 * wins / completed).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %' : '—'}</span>
               </p>
             </div>
           );
         })}
       </div>
-      <p className="mt-4 text-sm text-slate-300">{completed} terminées · {draws} nulles · {interrupted} interrompues</p>
-      <p className="mt-2 text-xs text-slate-400">Taux sur les parties terminées, nulles comprises. {config.budgetMs} ms · Graine {config.seed} · Grille {config.initialGridMode === 'shared' ? 'partagée' : 'indépendante'} · {config.swapSeats ? 'Sièges alternés' : 'Sièges fixes'}</p>
-      {campaign.lastGameId && <p className="mt-2 break-all text-xs text-slate-400">Dernière partie {campaign.lastGameId}</p>}
-      {campaign.error && <p role="alert" className="mt-3 text-sm text-rose-300">{campaign.error}</p>}
+      <p className="mt-4 text-sm text-slate-700">{completed} terminées · {draws} nulles · {interrupted} interrompues</p>
+      <p className="mt-2 text-xs text-slate-600">Taux sur les parties terminées, nulles comprises. {config.budgetMs} ms · {config.initialGridMode === 'shared' ? 'Grilles identiques' : 'Grille indépendante'}</p>
+      {campaign.error && <p role="alert" className="mt-3 text-sm text-rose-800">{displayText(campaign.error, 'Erreur de simulation.')}</p>}
     </>
   );
 }
 
-export function SimulationView({ simulationController, simulationPresenter, statsController, comparisonController, onNavigate }: Props) {
-  const { options, campaign, config, pending, active, error } = useSyncExternalStore(simulationPresenter.subscribe, simulationPresenter.getViewModel);
+export function SimulationView({ simulationController, simulationPresenter, statsController, comparisonController, historyController, onCampaign, onCompare, onGames }: Props) {
+  const { options, campaign, config, pending, active, error } = useSyncExternalStore(simulationPresenter.subscribe, simulationPresenter.getViewModel, simulationPresenter.getViewModel);
+  const { latest, error: historyError } = useSyncExternalStore(historyController.subscribe, historyController.getViewModel, historyController.getViewModel);
+  useEffect(() => {
+    if (campaign?.lastGameId && !active) void historyController.load();
+  }, [campaign?.lastGameId, active, historyController]);
   useEffect(() => { void simulationController.load(); }, [simulationController]);
   useEffect(() => {
     if (!active) return;
@@ -114,22 +113,54 @@ export function SimulationView({ simulationController, simulationPresenter, stat
   }, [active, simulationController]);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
-      <Section icon="grid" eyebrow="Simulations" title="Duel de bots"
-        description="Le serveur joue sans Unity et enregistre les parties dans l’historique. Les deux participants peuvent utiliser le même bot et le même commandant.">
+    <div className="task-columns simulation">
+      <section className="surface space-y-4 p-6">
+      {campaign && options && (
+        <>
+          <h2 className="section-title">{active ? 'Campagne en cours' : 'Dernière campagne'}</h2>
+          <Results campaign={campaign} options={options} />
+          <p className="subtle">A et B désignent les participants.</p>
+          <div className="flex flex-wrap gap-4 items-center border-t border-slate-200 pt-4">
+            {campaign.lastGameId ? <>
+              <button type="button" className={reportButton}
+                onClick={() => void statsController.select(campaign.lastGameId!)}>
+                {campaign.config.games === 1 ? 'Voir le duel' : 'Voir le dernier duel'}
+              </button>
+              <button type="button" className="link-button"
+                onClick={() => onCampaign(campaign.campaignId)}>Analyser la campagne</button>
+            </> : <p className="text-sm text-slate-700">{active ? 'Le bilan apparaîtra à la fin de la première partie.' : 'Aucune partie enregistrée pour cette campagne.'}</p>}
+          </div>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <button type="button" className={button} onClick={() => onGames(campaign.campaignId)}>Voir les parties</button>
+            <button type="button" className={button} onClick={() => {
+              void comparisonController.compare(campaignMatchup(campaign));
+              onCompare();
+            }}>Comparer cette campagne</button>
+          </div>
+        </>
+      )}
+      {!campaign && latest && <LatestGame game={latest} onGame={id => void statsController.select(id)} onCampaign={onCampaign} />}
+      {!campaign && historyError && <p role="alert" className="text-sm text-rose-800">{historyError}</p>}
+      {!campaign && !latest && !historyError && <p className="subtle">Les résultats apparaîtront ici dès qu’une campagne sera disponible.</p>}
+      </section>
+      <section className="surface p-6">
+        <h2 className="section-title">{active ? 'Paramètres du duel' : 'Nouvelle campagne'}</h2>
+        <p className="subtle mt-1">Le serveur joue sans Unity et enregistre les parties. Les participants peuvent être identiques.</p>
         {options && config && (
-          <form onSubmit={event => { event.preventDefault(); void simulationController.start(); }}>
+          <form onSubmit={event => event.preventDefault()}>
             <fieldset disabled={active || !!pending}>
               <Settings options={options} config={config} edit={value => simulationPresenter.edit(value)} />
             </fieldset>
             <div className="mt-5 flex flex-wrap items-center gap-3">
               {active ? (
-                <button type="button" className={button + ' border-rose-400/40 text-rose-300'}
+                <button type="button" className={button + ' border-rose-400/40 text-rose-800'}
                   disabled={!!pending || campaign?.status !== 'running'} onClick={() => void simulationController.stop()}>
                   {pending === 'stop' || campaign?.status === 'stopping' ? 'Arrêt demandé…' : 'Arrêter la campagne'}
                 </button>
               ) : (
-                <button type="submit" className="rounded-xl bg-amber-400 px-5 py-2.5 text-sm font-bold text-slate-950 hover:bg-amber-300 disabled:opacity-40"
+                <button type="button" onClick={event => {
+                  if (event.currentTarget.form?.reportValidity()) void simulationController.start();
+                }} className="action"
                   disabled={!!pending || config.players.some(p => !p.botId || !p.commanderId)}>
                   {pending === 'start' ? 'Démarrage…' : 'Démarrer la campagne'}
                 </button>
@@ -138,26 +169,10 @@ export function SimulationView({ simulationController, simulationPresenter, stat
             </div>
           </form>
         )}
-        {pending === 'options' && <p role="status" className="mt-2 text-sm text-slate-400">Chargement des options…</p>}
-        {error && <p role="alert" className="mt-3 text-sm text-rose-300">{error}</p>}
+        {pending === 'options' && <p role="status" className="mt-2 text-sm text-slate-600">Chargement des options…</p>}
+        {error && <p role="alert" className="mt-3 text-sm text-rose-800">{displayText(error, 'Simulation indisponible.')}</p>}
         {error && !options && <button className={button + ' mt-3'} type="button" onClick={() => void simulationController.load()}>Réessayer</button>}
-      </Section>
-      {campaign && options && (
-        <Section icon="stats" eyebrow="Résultats" title={active ? 'Campagne en cours' : 'Dernière campagne'}
-          description="A et B désignent les participants, quel que soit leur siège.">
-          <Results campaign={campaign} options={options} />
-          <div className="mt-5 flex flex-wrap gap-3">
-            <button type="button" className={button} onClick={() => {
-              void statsController.load({ campaignId: campaign.campaignId, page: 1, pageSize: 50 });
-              onNavigate('games');
-            }}>Voir les parties</button>
-            <button type="button" className={button} onClick={() => {
-              void comparisonController.compare(campaignMatchup(campaign));
-              onNavigate('compare');
-            }}>Comparer cette campagne</button>
-          </div>
-        </Section>
-      )}
+      </section>
     </div>
   );
 }

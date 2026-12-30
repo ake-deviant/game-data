@@ -324,5 +324,131 @@
         "version": 1
       }
     }
+  },
+  "pawns.commander.TestingPawns_Enzo.name": {
+    "context": "Général · TestingPawns_Enzo · Enzo",
+    "variables": [],
+    "states": {
+      "en": {
+        "reviewed": false,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      },
+      "fr": {
+        "reviewed": false,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      }
+    }
+  },
+  "pawns.commander.TestingPawns_Orso.name": {
+    "context": "Général · TestingPawns_Orso · Orso",
+    "variables": [],
+    "states": {
+      "en": {
+        "reviewed": false,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      },
+      "fr": {
+        "reviewed": false,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      }
+    }
+  },
+  "pawns.commander.TestingPawns_Aldo.name": {
+    "context": "Général · TestingPawns_Aldo · Aldo",
+    "variables": [],
+    "states": {
+      "en": {
+        "reviewed": false,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      },
+      "fr": {
+        "reviewed": false,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      }
+    }
+  },
+  "pawns.commander.TestingPawns_Oberto.name": {
+    "context": "Général · TestingPawns_Oberto · Oberto",
+    "variables": [],
+    "states": {
+      "en": {
+        "reviewed": false,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      },
+      "fr": {
+        "reviewed": false,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      }
+    }
+  },
+  "pawns.officer.TestingPawns_Esteban.name": {
+    "context": "Officier · TestingPawns_Esteban · Esteban",
+    "variables": [],
+    "states": {
+      "en": {
+        "reviewed": false,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      },
+      "fr": {
+        "reviewed": false,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      }
+    }
+  },
+  "pawns.officer.TestingPawns_Nala.name": {
+    "context": "Officier · TestingPawns_Nala · Nala",
+    "variables": [],
+    "states": {
+      "en": {
+        "reviewed": false,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      },
+      "fr": {
+        "reviewed": false,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      }
+    }
+  },
+  "pawns.officer.TestingPawns_Sybille.name": {
+    "context": "Officier · TestingPawns_Sybille · Sybille",
+    "variables": [],
+    "states": {
+      "en": {
+        "reviewed": false,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      },
+      "fr": {
+        "reviewed": false,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      }
+    }
   }
 }

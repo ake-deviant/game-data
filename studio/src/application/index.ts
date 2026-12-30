@@ -97,9 +97,14 @@ export type {
   GameStatsReader,
 } from './ports/GameStatsReader.ts';
 export { ListRecordedGames } from './use-cases/ListRecordedGames.ts';
+export { ReadParticipantNames, type ParticipantNames, type ParticipantNamesReader } from './use-cases/ReadParticipantNames.ts';
 export { GetRecordedGame } from './use-cases/GetRecordedGame.ts';
 export { CompareBots } from './use-cases/CompareBots.ts';
 export type * from './ports/SimulationGateway.ts';
+export type * from './ports/AnalyticsReader.ts';
+export { ReadAnalytics } from './use-cases/ReadAnalytics.ts';
+export { ReadDuel, type DuelReport } from './use-cases/ReadDuel.ts';
+export type { DuelMetric } from '@game-data/domain';
 export { ManageSimulations, simulationLimits } from './use-cases/ManageSimulations.ts';
 export type {
   TtsRequest,

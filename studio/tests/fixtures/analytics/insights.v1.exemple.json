@@ -1,0 +1,92 @@
+{
+  "schemaVersion": "1.0.0",
+  "metricVersion": "insights-v1",
+  "synthetic": true,
+  "generatedAt": "2026-12-08T06:00:00Z",
+  "period": {
+    "fromInclusive": "2026-12-01T00:00:00Z",
+    "toExclusive": "2026-12-08T00:00:00Z"
+  },
+  "rulesetVersion": "demo-rules-1",
+  "catalogVersion": "demo-catalog-1",
+  "campaignId": null,
+  "population": "human-vs-human",
+  "completedGames": 360,
+  "pace": {
+    "durationKnown": 350,
+    "meanMinutes": 25,
+    "medianMinutes": 24,
+    "p90Minutes": 42,
+    "below15": 40,
+    "from15To50": 300,
+    "above50": 10,
+    "activeKnown": 300,
+    "meanActiveMinutes": 23.4,
+    "commonTurns": 1000,
+    "meanWindowMs": 38000,
+    "timedSeatTurns": 1950,
+    "expiredWithAction": 80,
+    "expiredWithoutAction": 20,
+    "spClosuresChecked": 1900,
+    "spMismatches": 2,
+    "spDuplicateGrants": 1
+  },
+  "balance": {
+    "matchups": [
+      {
+        "commanderA": "demo-01",
+        "commanderB": "demo-02",
+        "seatA": 1,
+        "grid": "demo-grid",
+        "completedGames": 120,
+        "winsA": 55,
+        "winsB": 45,
+        "draws": 20,
+        "levelA": null,
+        "levelB": null
+      },
+      {
+        "commanderA": "demo-01",
+        "commanderB": "demo-03",
+        "seatA": 2,
+        "grid": null,
+        "completedGames": 240,
+        "winsA": 80,
+        "winsB": 120,
+        "draws": 40,
+        "levelA": null,
+        "levelB": null
+      }
+    ],
+    "recruitment": [
+      {
+        "option": "demo-unit",
+        "eligibleSeatTurns": 80,
+        "accessibleSeatTurns": 70,
+        "usedEligibleSeatTurns": 20
+      }
+    ],
+    "resources": [
+      {
+        "resource": "SP",
+        "cause": "turn-close",
+        "gained": 400,
+        "spent": 0,
+        "changes": 120
+      }
+    ]
+  },
+  "bots": null,
+  "quality": {
+    "withTurnFacts": 320,
+    "withEngineFacts": 300,
+    "withManifest": 360,
+    "withExperience": 280,
+    "absenceEpisodes": 12,
+    "resumedEpisodes": 10,
+    "meanBlockedMs": 200,
+    "sequenceGaps": 3,
+    "knownAbsenceGames": 300,
+    "blockedSamples": 330
+  }
+}

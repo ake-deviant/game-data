@@ -7,7 +7,7 @@ import {
 } from '@game-data/presentation';
 import { skillCatalogClient } from '../../adapters/HttpSkillCatalog';
 import { writeTexts } from '../../adapters/HttpTranslations';
-import { Field, Icon, inputClass } from '../ui-kit';
+import { EditorPages, Field, Icon, inputClass } from '../ui-kit';
 import { SkillLevelsEditor } from './SkillLevelsEditor';
 import { SkillParamsEditor } from './SkillParamsEditor';
 import { NewSkillTexts, SkillTextsStatus } from './SkillTexts';
@@ -40,6 +40,14 @@ function where(field: string): string {
   } as Record<string, string>)[head] ?? head;
 }
 
+function problemPage(field: string) {
+  const key = field.split('.')[0];
+  if (['id', 'displayName', 'visualKey'].includes(key)) return 0;
+  if (key === 'levels') return 2;
+  if (key === 'texts' || key === 'descriptionParams') return 3;
+  return 1;
+}
+
 export function SkillEditor({ target, catalog, onSaved, onDeleted, onDirty, onCancel }: {
   target: SkillEditorTarget;
   catalog: SkillCatalogData;
@@ -52,6 +60,7 @@ export function SkillEditor({ target, catalog, onSaved, onDeleted, onDirty, onCa
   const initial = useMemo(() => target.mode === 'edit' ? skillToDraft(target.entry, target.group) : emptySkillDraft(target.group), [target]);
   const [draft, setDraft] = useState<SkillDraft>(initial);
   const [texts, setTexts] = useState<SkillTextsDraft>(emptySkillTexts);
+  const [page, setPage] = useState(0);
   const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -64,6 +73,7 @@ export function SkillEditor({ target, catalog, onSaved, onDeleted, onDirty, onCa
     ...(creating ? skillTextsProblems(texts, draft) : []),
   ];
   const shown = submitted ? problems : undefined;
+  const singleFieldError = problems.length === 1 && ['displayName', 'id', 'visualKey'].includes(problems[0].field);
   const dirty = JSON.stringify(draft) !== JSON.stringify(initial) || (creating && Object.values(texts).some(value => value.trim()));
   const names = (list: SkillDraft['descriptionParams']) => list.map(param => param.name).sort().join();
   const variablesChanged = !creating && (names(draft.descriptionParams) !== names(initial.descriptionParams)
@@ -84,7 +94,14 @@ export function SkillEditor({ target, catalog, onSaved, onDeleted, onDirty, onCa
     event.preventDefault();
     setSubmitted(true);
     if (problems.length) {
-      setError(problems.length === 1 ? 'Un point est à corriger avant d’enregistrer.' : problems.length + ' points sont à corriger avant d’enregistrer.');
+      setPage(problemPage(problems[0].field));
+      requestAnimationFrame(() => {
+        const firstError = document.getElementById('skill-errors') ?? document.querySelector<HTMLElement>('.editor-pages [data-field-error]');
+        const input = firstError?.closest('label')?.querySelector('input, textarea, select');
+        if (input instanceof HTMLElement) input.focus();
+        else firstError?.focus();
+      });
+      setError('');
       return;
     }
     setSaving(true);
@@ -153,10 +170,10 @@ export function SkillEditor({ target, catalog, onSaved, onDeleted, onDirty, onCa
   return (
     <form onSubmit={save} noValidate className="space-y-5">
       {target.mode === 'create' ? (
-        <div className="rounded-2xl border border-amber-400/15 bg-gradient-to-br from-amber-400/[0.07] via-slate-900/40 to-slate-900/40 p-5">
-          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-amber-400/80">Nouvelle compétence</p>
-          <h2 className="mt-1 text-xl font-semibold tracking-tight text-white">{draft.displayName.trim() || 'Compétence sans nom'}</h2>
-          <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-400">
+        <div className="rounded-xl border border-teal-600 bg-gradient-to-br from-teal-50 via-white to-white p-5">
+          <p className="text-xs font-bold uppercase tracking-wider text-teal-800">Nouvelle compétence</p>
+          <h2 className="mt-1 text-xl font-semibold tracking-tight text-slate-900">{draft.displayName.trim() || 'Compétence sans nom'}</h2>
+          <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">
             Déclarez les données d’une compétence. Son effet est exécuté par le serveur de jeu, qui l’enregistre sous le même identifiant.
           </p>
           <div className="mt-4">
@@ -166,11 +183,11 @@ export function SkillEditor({ target, catalog, onSaved, onDeleted, onDirty, onCa
           </div>
         </div>
       ) : (
-        <div className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-white/[0.07] bg-slate-900/55 p-5">
+        <div className="flex flex-wrap items-start justify-between gap-4 surface p-5">
           <div className="min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-amber-400/80">{groupLabels[target.group].label}</p>
-            <h2 className="mt-1 truncate text-xl font-semibold tracking-tight text-white">{target.entry.displayName}</h2>
-            <p className="mt-0.5 break-all font-mono text-xs text-slate-500">{target.entry.id}</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-teal-800">{groupLabels[target.group].label}</p>
+            <h2 className="mt-1 truncate text-xl font-semibold tracking-tight text-slate-900">{target.entry.displayName}</h2>
+
             {summary && (
               <div className="mt-3 flex flex-wrap gap-1.5">
                 <Badge tone={target.group === 'pawn' ? 'sky' : 'amber'}>{target.group === 'pawn' ? 'Pion' : 'Joueur'}</Badge>
@@ -195,34 +212,49 @@ export function SkillEditor({ target, catalog, onSaved, onDeleted, onDirty, onCa
         </div>
       )}
 
-      <Panel icon="identity" title="Identité" description="Nom et repères partagés avec le client et le serveur de jeu.">
+      {shown && problems.length > 0 && !singleFieldError && (
+        <div id="skill-errors" tabIndex={-1} role="alert" className="rounded-xl border border-rose-400/25 bg-rose-500/[0.06] p-4">
+          <p className="flex items-center gap-2 text-sm font-semibold text-rose-800"><Icon name="warning" className="size-4" /> À corriger</p>
+          <ul className="mt-2 space-y-1 text-xs text-rose-800">
+            {problems.map((problem, index) => <li key={index}><button type="button" className="text-left underline" onClick={() => {
+              setPage(problemPage(problem.field));
+              requestAnimationFrame(() => document.querySelector('.editor-pages')?.scrollIntoView({ block: 'center' }));
+            }}>{where(problem.field)} · {problem.message}</button></li>)}
+          </ul>
+        </div>
+      )}
+
+      <EditorPages selection={[page, setPage]} pages={[
+        { name: 'Identité', errors: shown?.filter(p => problemPage(p.field) === 0).length, content: <Panel icon="identity" title="Identité" description="Nom et repères partagés avec le client et le serveur de jeu.">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Nom affiché" required hint="Nom français, repris comme traduction française du nom.">
+          <Field label="Nom affiché" className="col-span-full" required hint="Utilisé dans la traduction française.">
             <input className={inputClass + invalidClass(shown, 'displayName')} maxLength={120} disabled={saving} value={draft.displayName}
               placeholder="Fusion des attaques de mêlée" onChange={event => change({ ...draft, displayName: event.target.value })} />
             <FieldError problems={shown} field="displayName" />
           </Field>
+          <details className="report-details col-span-full space-y-3" open={creating || !!shown?.some(p => ['id', 'visualKey'].includes(p.field))}>
+            <summary>Identifiant et clé visuelle</summary>
           <Field label="Identifiant" required={creating}
             hint={creating ? 'Le serveur enregistre le handler sous cet ID exact. Il ne pourra plus changer.' : 'Fixé à la création : le serveur et les assignations s’y réfèrent.'}>
             {creating ? (
               <input className={inputClass + ' font-mono' + invalidClass(shown, 'id')} maxLength={120} disabled={saving} value={draft.id} spellCheck={false}
                 placeholder="melee-attack-fusion" onChange={event => change(withSkillId(draft, event.target.value.trim()))} />
             ) : (
-              <div className={inputClass + ' flex items-center gap-2 font-mono text-slate-400'}>
+              <div className={inputClass + ' flex items-center gap-2 font-mono text-slate-600'}>
                 <Icon name="shield" className="size-4 shrink-0 text-slate-600" /><span className="truncate">{draft.id}</span>
               </div>
             )}
             <FieldError problems={shown} field="id" />
           </Field>
-          <Field label="Clé visuelle" required hint="Asset de l’icône côté client. Par défaut, l’identifiant.">
+          <Field label="Clé visuelle" required hint="Clé de l’icône dans le jeu. Par défaut, l’identifiant.">
             <input className={inputClass + ' font-mono' + invalidClass(shown, 'visualKey')} maxLength={120} disabled={saving} value={draft.visualKey}
               spellCheck={false} onChange={event => change({ ...draft, visualKey: event.target.value.trim() })} />
             <FieldError problems={shown} field="visualKey" />
           </Field>
+          </details>
         </div>
-      </Panel>
-
-      <Panel icon={draft.group === 'pawn' ? 'shield' : 'crown'} title="Comportement"
+      </Panel> },
+        { name: 'Comportement', errors: shown?.filter(p => problemPage(p.field) === 1).length, content: <Panel icon={draft.group === 'pawn' ? 'shield' : 'crown'} title="Comportement"
         description={draft.group === 'pawn' ? 'Moment où le serveur déclenche la compétence et forme de sa progression.'
           : 'Progression et disponibilité de la compétence une fois activée par le joueur.'}>
         {draft.group === 'pawn' && (
@@ -238,12 +270,12 @@ export function SkillEditor({ target, catalog, onSaved, onDeleted, onDirty, onCa
           onChange={activationType => change(withActivationType(draft, activationType))} />
         {draft.group === 'pawn' && (
           <div className="grid items-start gap-4 sm:grid-cols-2">
-            <label className="flex items-start gap-3 rounded-xl border border-white/[0.07] bg-slate-950/40 px-3 py-2.5 text-sm text-slate-200">
-              <input type="checkbox" className="mt-0.5 accent-amber-400" disabled={saving} checked={draft.charge}
+            <label className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800">
+              <input type="checkbox" className="mt-0.5 accent-teal-700" disabled={saving} checked={draft.charge}
                 onChange={event => change({ ...draft, charge: event.target.checked })} />
               <span>
                 Compétence de charge
-                <span className="block text-xs text-slate-500">Enregistrée avec <code className="text-slate-400">kind: "charge"</code>, comme les charges lourde et pénétrante.</span>
+                <span className="block text-xs text-slate-600">Enregistrée avec <code className="text-slate-600">kind: "charge"</code>, comme les charges lourde et pénétrante.</span>
               </span>
             </label>
             {(draft.charge || draft.chargeBonusPercent !== '') && (
@@ -257,7 +289,7 @@ export function SkillEditor({ target, catalog, onSaved, onDeleted, onDirty, onCa
           </div>
         )}
         {draft.group === 'player' && (draft.activationType === 'progressive' ? (
-          <p className="rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2.5 text-xs text-slate-400">
+          <p className="rounded-xl border border-slate-200 bg-slate-100 px-3 py-2.5 text-xs text-slate-600">
             Une compétence progressive est permanente : chaque niveau acheté reste actif jusqu’à la fin de la partie.
           </p>
         ) : (
@@ -278,22 +310,20 @@ export function SkillEditor({ target, catalog, onSaved, onDeleted, onDirty, onCa
             )}
           </div>
         ))}
-      </Panel>
-
-      <Panel icon="stats" title="Niveaux"
+      </Panel> },
+        { name: 'Niveaux', errors: shown?.filter(p => problemPage(p.field) === 2).length, content: <Panel icon="stats" title="Niveaux"
         description={draft.group === 'pawn'
           ? 'Un coût et un seuil d’influence rendent le niveau achetable en partie. Sans eux, il peut seulement être attribué au départ.'
           : 'Chaque niveau s’achète avec des SP une fois le seuil d’influence atteint.'}
         aside={<Badge>{draft.levels.length} niveau{draft.levels.length > 1 ? 'x' : ''}</Badge>}>
         <SkillLevelsEditor draft={draft} onChange={change} problems={shown} disabled={saving} />
-      </Panel>
-
-      <Panel icon="languages" title="Textes"
+      </Panel> },
+        { name: 'Textes', errors: shown?.filter(p => problemPage(p.field) === 3).length, content: <Panel icon="languages" title="Textes"
         description="Une variable {nom} placée dans la description affiche une valeur de la compétence. Les textes doivent utiliser exactement ces variables.">
         <div>
-          <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">Variables de la description</p>
+          <p className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-600">Variables de la description</p>
           {ownTextsOnly && draft.descriptionParams.length === 0
-            ? <p className="text-xs text-slate-500">Chaque niveau a son propre texte : la description générale n’est pas affichée.</p>
+            ? <p className="text-xs text-slate-600">Chaque niveau a son propre texte : la description générale n’est pas affichée.</p>
             : <SkillParamsEditor params={draft.descriptionParams} options={skillSourceOptions(draft)} field="descriptionParams"
                 problems={shown} disabled={saving} onChange={descriptionParams => change({ ...draft, descriptionParams })} />}
         </div>
@@ -301,7 +331,7 @@ export function SkillEditor({ target, catalog, onSaved, onDeleted, onDirty, onCa
           ? <NewSkillTexts draft={draft} texts={texts} onTexts={value => { setTexts(value); setError(''); }} problems={shown} disabled={saving} />
           : <>
             {variablesChanged && (
-              <p className="flex items-start gap-2 rounded-xl border border-amber-400/20 bg-amber-400/[0.05] px-3 py-2.5 text-xs text-amber-100">
+              <p className="flex items-start gap-2 rounded-xl border border-teal-600 bg-teal-50 px-3 py-2.5 text-xs text-teal-800">
                 <Icon name="warning" className="mt-px size-3.5 shrink-0" />
                 Les variables changent : après l’enregistrement, adaptez les descriptions dans Traductions
                 ({draft.descriptionParams.length ? draft.descriptionParams.map(param => '{' + param.name + '}').join(', ') : 'aucune variable'}).
@@ -309,19 +339,11 @@ export function SkillEditor({ target, catalog, onSaved, onDeleted, onDirty, onCa
             )}
             <SkillTextsStatus entry={target.entry} />
           </>}
-      </Panel>
+      </Panel> },
+      ]} />
 
-      {submitted && problems.length > 0 && (
-        <div role="alert" className="rounded-2xl border border-rose-400/25 bg-rose-500/[0.06] p-4">
-          <p className="flex items-center gap-2 text-sm font-semibold text-rose-200"><Icon name="warning" className="size-4" /> À corriger</p>
-          <ul className="mt-2 space-y-1 text-xs text-rose-100/90">
-            {problems.map((problem, index) => <li key={index}><span className="text-rose-300">{where(problem.field)} :</span> {problem.message}</li>)}
-          </ul>
-        </div>
-      )}
-
-      <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.08] bg-[#0d1424]/95 px-4 py-3 shadow-2xl shadow-black/40 backdrop-blur">
-        <p role={error ? 'alert' : 'status'} className={'min-w-0 flex-1 whitespace-pre-line text-xs ' + (error ? 'text-rose-300' : dirty ? 'text-amber-200' : 'text-slate-500')}>
+      <div className="sticky bottom-2 z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-md backdrop-blur">
+        <p role={error ? 'alert' : 'status'} className={'min-w-0 flex-1 whitespace-pre-line text-xs ' + (error ? 'text-rose-800' : dirty ? 'text-teal-800' : 'text-slate-600')}>
           {error || (dirty ? 'Modifications non enregistrées.' : creating ? 'Remplissez la fiche puis créez la compétence.' : 'Aucune modification.')}
         </p>
         <div className="flex gap-2">

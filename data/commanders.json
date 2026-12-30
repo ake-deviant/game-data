@@ -936,5 +936,174 @@
       "commanderPawns": [],
       "officerPawns": []
     }
+  },
+  {
+    "id": "TestingPawns",
+    "name": "TestingPawns",
+    "icon": "TestingPawns",
+    "nameKey": "commanders.TestingPawns.name",
+    "baseStats": {
+      "pawnMax": 42,
+      "health": 100,
+      "maxDefenseLevel": 2,
+      "wallVisualSet": "default",
+      "defensePowerPerLevel": 7,
+      "movementsPerTurn": 3,
+      "soldierPawns": [
+        {
+          "id": "Pawn1002",
+          "displayName": "spearer red",
+          "color": "red",
+          "type": "melee",
+          "turnCount": 2,
+          "power": 9,
+          "nonePower": 2,
+          "visualKey": "Pawn1002",
+          "weaponKey": "spear",
+          "displayNameKey": "pawns.soldier.Pawn1002.name"
+        },
+        {
+          "id": "Pawn1000",
+          "displayName": "arrow blue",
+          "color": "blue",
+          "type": "ranged",
+          "turnCount": 2,
+          "power": 9,
+          "nonePower": 2,
+          "visualKey": "Pawn1000",
+          "weaponKey": "arrow",
+          "displayNameKey": "pawns.soldier.Pawn1000.name"
+        },
+        {
+          "id": "Pawn1001",
+          "displayName": "soldier green",
+          "color": "green",
+          "type": "melee",
+          "turnCount": 2,
+          "power": 10,
+          "nonePower": 2,
+          "visualKey": "Pawn1001",
+          "weaponKey": "spear",
+          "displayNameKey": "pawns.soldier.Pawn1001.name"
+        }
+      ],
+      "commanderPawns": [
+        {
+          "id": "TestingPawns_Enzo",
+          "displayName": "Enzo",
+          "color": "red",
+          "type": "ranged",
+          "turnCount": 6,
+          "power": {
+            "startPower": 20
+          },
+          "countPawns": 3,
+          "moveCount": 1,
+          "visualKey": "TestingPawns_Enzo",
+          "weaponKey": "arrow",
+          "requiredInfluencePoints": 2,
+          "displayNameKey": "pawns.commander.TestingPawns_Enzo.name"
+        },
+        {
+          "id": "TestingPawns_Orso",
+          "displayName": "Orso",
+          "color": "green",
+          "type": "ranged",
+          "turnCount": 6,
+          "power": {
+            "startPower": 20
+          },
+          "countPawns": 3,
+          "moveCount": 1,
+          "visualKey": "TestingPawns_Orso",
+          "weaponKey": "arrow",
+          "requiredInfluencePoints": 2,
+          "displayNameKey": "pawns.commander.TestingPawns_Orso.name"
+        },
+        {
+          "id": "TestingPawns_Aldo",
+          "displayName": "Aldo",
+          "color": "red",
+          "type": "melee",
+          "turnCount": 7,
+          "power": {
+            "startPower": 115
+          },
+          "countPawns": 5,
+          "moveCount": 1,
+          "visualKey": "TestingPawns_Aldo",
+          "weaponKey": "sword",
+          "requiredInfluencePoints": 2,
+          "displayNameKey": "pawns.commander.TestingPawns_Aldo.name"
+        },
+        {
+          "id": "TestingPawns_Oberto",
+          "displayName": "Oberto",
+          "color": "blue",
+          "type": "ranged",
+          "turnCount": 6,
+          "power": {
+            "startPower": 30
+          },
+          "countPawns": 4,
+          "moveCount": 1,
+          "visualKey": "TestingPawns_Oberto",
+          "weaponKey": "arrow",
+          "requiredInfluencePoints": 2,
+          "displayNameKey": "pawns.commander.TestingPawns_Oberto.name"
+        }
+      ],
+      "officerPawns": [
+        {
+          "id": "TestingPawns_Esteban",
+          "displayName": "Esteban",
+          "color": "green",
+          "type": "melee",
+          "turnCount": 4,
+          "power": {
+            "startPower": 16
+          },
+          "countPawns": 2,
+          "moveCount": 1,
+          "visualKey": "TestingPawns_Esteban",
+          "weaponKey": "sword",
+          "requiredInfluencePoints": 2,
+          "displayNameKey": "pawns.officer.TestingPawns_Esteban.name"
+        },
+        {
+          "id": "TestingPawns_Nala",
+          "displayName": "Nala",
+          "color": "blue",
+          "type": "ranged",
+          "turnCount": 4,
+          "power": {
+            "startPower": 10
+          },
+          "countPawns": 3,
+          "moveCount": 1,
+          "visualKey": "TestingPawns_Nala",
+          "weaponKey": "arrow",
+          "requiredInfluencePoints": 2,
+          "displayNameKey": "pawns.officer.TestingPawns_Nala.name"
+        },
+        {
+          "id": "TestingPawns_Sybille",
+          "displayName": "Sybille",
+          "color": "green",
+          "type": "ranged",
+          "turnCount": 4,
+          "power": {
+            "startPower": 6
+          },
+          "countPawns": 3,
+          "moveCount": 1,
+          "visualKey": "TestingPawns_Sybille",
+          "weaponKey": "arrow",
+          "requiredInfluencePoints": 2,
+          "displayNameKey": "pawns.officer.TestingPawns_Sybille.name"
+        }
+      ],
+      "freeRecruitThreshold": 21
+    }
   }
 ]

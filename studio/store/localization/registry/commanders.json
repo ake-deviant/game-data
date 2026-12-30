@@ -112,5 +112,23 @@
   "commanders.Safari.name": {
     "context": "Commandant · Safari (Safari) · Nom",
     "variables": []
+  },
+  "commanders.TestingPawns.name": {
+    "context": "Commandant · TestingPawns (TestingPawns) · Nom",
+    "variables": [],
+    "states": {
+      "en": {
+        "reviewed": false,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      },
+      "fr": {
+        "reviewed": false,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      }
+    }
   }
 }

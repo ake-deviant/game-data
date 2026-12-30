@@ -35,6 +35,9 @@ import { SavedGridApiHandler } from './vite/SavedGridApiHandler.ts';
 import { SkillCatalogApiHandler } from './vite/SkillCatalogApiHandler.ts';
 import { createSkillUsage } from './vite/SkillUsage.ts';
 import { gameStatsProxy } from './vite/gameStatsProxy.ts';
+import { gameStatsReadsProxy } from './vite/gameStatsReadsProxy.ts';
+import { analyticsProxy } from './vite/analyticsProxy.ts';
+import { participantsProxy } from './vite/participantsProxy.ts';
 
 const catalogPath = fileURLToPath(
   new URL('../../store/catalog/commanders.json', import.meta.url),
@@ -121,15 +124,19 @@ const publishHandler = new PublishApiHandler(
 const savedGridHandler = new SavedGridApiHandler(savedGrids);
 
 const gameStatsTarget = process.env['GAME_STATS_SERVER_URL'] ?? 'http://localhost:3000';
+const simulationTarget = process.env['SIMULATION_SERVER_URL'] ?? 'http://127.0.0.1:3001';
 const audioAiTarget = process.env['AUDIO_AI_SERVER_URL'] ?? 'http://127.0.0.1:8000';
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), translationsPlugin(translations), commanderCatalogApiPlugin(handler, pawnHandler, pawnApiHandler, wallVisualSetHandler, publishHandler, savedGridHandler, skillCatalogHandler, translations)],
+  plugins: [react(), tailwindcss(), analyticsProxy(gameStatsTarget, process.env['SBA_ANALYTICS_TOKEN']),
+    participantsProxy(gameStatsTarget),
+    translationsPlugin(translations), commanderCatalogApiPlugin(handler, pawnHandler, pawnApiHandler, wallVisualSetHandler, publishHandler, savedGridHandler, skillCatalogHandler, translations)],
   server: {
     host: '127.0.0.1',
     port: 5174,
     proxy: {
-      '/api/game-stats': gameStatsProxy(gameStatsTarget, process.env['SBA_SIMULATION_TOKEN']),
+      '/api/game-stats/simulations': gameStatsProxy(simulationTarget, process.env['SBA_SIMULATION_TOKEN']),
+      '/api/game-stats': gameStatsReadsProxy(gameStatsTarget),
       '/api/audio': {
         target: audioAiTarget,
         changeOrigin: true,

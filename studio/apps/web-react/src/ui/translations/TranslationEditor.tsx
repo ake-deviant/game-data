@@ -48,7 +48,7 @@ export function TranslationEditor({ row, language, busy, onDirty, onSave, onNext
   }}>
     <div className="tr-editor-top">
       <div className="tr-line">
-        <h3>Éditeur</h3>
+        <h3>{language}</h3>
         {changed && <span className="tr-tag review">Non enregistré</span>}
         <div className="tr-end">
           <button type="button" aria-label="Clé précédente" disabled={!onPrevious || busy} onClick={onPrevious}>↑</button>
@@ -62,7 +62,7 @@ export function TranslationEditor({ row, language, busy, onDirty, onSave, onNext
       {codes.map(lang => {
         const cell = draft[lang];
         const problem = textProblem(entry, cell.value);
-        const label = lang === 'en' ? 'English' : language;
+        const label = lang === 'en' ? 'Anglais' : language;
         return <div key={lang} className="tr-cell">
           <div className="tr-line">
             <label htmlFor={'tr-' + lang}><b>{lang.toUpperCase()}</b> {label}</label>
@@ -70,7 +70,7 @@ export function TranslationEditor({ row, language, busy, onDirty, onSave, onNext
             <small className="tr-end">{cell.value.length} / 5000</small>
           </div>
           <textarea id={'tr-' + lang} lang={lang} dir="auto" maxLength={5000} disabled={busy}
-            rows={Math.min(7, Math.max(3, Math.ceil(cell.value.length / 43)))} value={cell.value}
+            rows={Math.min(7, Math.max(2, Math.ceil(cell.value.length / 43)))} value={cell.value}
             placeholder="Saisir le texte…" aria-invalid={!!problem}
             onChange={event => update(lang, { value: event.target.value })} />
           {problem && <p role="alert">{problem}</p>}
@@ -100,7 +100,7 @@ export function TranslationEditor({ row, language, busy, onDirty, onSave, onNext
     <footer>
       <button type="button" disabled={!changed || busy} onClick={() => { setDraft(initial); onDirty(false); }}>Annuler</button>
       <button type="button" className="tr-end" disabled={!canSave || !onNext} onClick={() => save(true)}
-        title="Enregistrer et passer à la clé suivante (Ctrl + Maj + Entrée)">Enregistrer + ↓</button>
+        title="Enregistrer et passer à la clé suivante (Ctrl + Maj + Entrée)">Enregistrer et avancer</button>
       <button type="button" className="primary" disabled={!canSave} onClick={() => save(false)} title="Ctrl + Entrée">
         <Icon name="check" className="size-4" />Enregistrer</button>
     </footer>

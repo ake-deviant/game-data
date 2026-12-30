@@ -34,3 +34,6 @@ export { buildPawnSkillsFromParams } from './services/BuildPawnSkills.ts';
 export * from './entities/TranslationCatalog.ts';
 export * from './services/ContentTranslationKeys.ts';
 export * from './services/SkillCatalogRules.ts';
+export { analyseConfrontations, type Confrontation } from './services/Confrontations.ts';
+export { analyseGameInsights, type GameInsights } from './services/GameInsights.ts';
+export { analyseDuel, type DuelTurns, type DuelMetric } from './services/DuelPerformance.ts';

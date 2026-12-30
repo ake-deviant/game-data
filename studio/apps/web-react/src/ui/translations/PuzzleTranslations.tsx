@@ -25,9 +25,9 @@ export function PuzzleTranslations() {
   }, []);
   const rows = data ? new TranslationsPresenter(data).rows('fr', query, 'puzzles') : [];
   const visible = rows.filter(row => category(row.entry.key) === tab);
-  return <Section icon="grid" eyebrow="Textes du jeu" title="Puzzles"
+  return <Section icon="puzzle" eyebrow="Textes du jeu" title="Titres et objectifs des puzzles"
     description="Modifiez les titres et les objectifs partagés. Les règles et les conditions de victoire sont définies côté serveur.">
-    <div className="space-y-4">
+    <div className="puzzle-library">
       <PrepareTranslations onCreated={updated => {
         setData(updated);
         setQuery('');
@@ -35,20 +35,19 @@ export function PuzzleTranslations() {
       }} />
       <input className={inputClass} aria-label="Rechercher un texte de puzzle" placeholder="Rechercher un titre, un objectif ou une clé…"
         type="search" value={query} onChange={e => setQuery(e.target.value)} />
-      <div className="flex flex-wrap gap-2">
-        {categories.map((name, i) => <button key={name} type="button" onClick={() => setTab(i)} aria-pressed={tab === i}
-          className={'rounded-lg px-3 py-2 text-sm font-medium ' + (tab === i ? 'bg-amber-400/10 text-amber-300' : 'text-slate-400 hover:text-white')}>
+      <div className="segmented">
+        {categories.map((name, i) => <button key={name} type="button" onClick={() => setTab(i)} aria-pressed={tab === i}>
           {name} · {rows.filter(row => category(row.entry.key) === i).length}
         </button>)}
       </div>
-      {error && <p role="alert" className="text-rose-300">{error}</p>}
-      {!error && !visible.length && <p className="text-sm text-slate-400">{data ? 'Aucun texte dans cette sélection.' : 'Chargement…'}</p>}
-      <div className="divide-y divide-white/10">
+      {error && <p role="alert" className="text-rose-800">{error}</p>}
+      {!error && !visible.length && <p className="text-sm text-slate-600">{data ? 'Aucun texte dans cette sélection.' : 'Chargement…'}</p>}
+      <div className="divide-y divide-slate-200">
         {visible.map(({ entry }) => <article key={entry.key} className="flex flex-wrap items-center justify-between gap-3 py-4">
           <div className="min-w-0 flex-1">
-            <code className="break-all text-xs text-amber-300">{entry.key}</code>
-            <p className="mt-1 text-sm font-medium text-slate-100">{entry.texts.fr?.value || 'Français à compléter'}</p>
-            <p className="text-xs text-slate-400">{entry.texts.en?.value || 'Anglais à compléter'}</p>
+            <p className="font-semibold">{entry.texts.fr?.value || 'Français à compléter'}</p>
+            <p className="subtle" lang="en">{entry.texts.en?.value || 'Anglais à compléter'}</p>
+            <code className="break-all text-xs text-teal-800">{entry.key}</code>
           </div>
           <ContentTranslations title={entry.texts.fr?.value || entry.key} onSaved={setData}
             fields={[{ key: entry.key, label: ['Titre', 'Objectif', 'Texte'][tab] }]} />

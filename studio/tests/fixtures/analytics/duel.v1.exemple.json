@@ -1,0 +1,114 @@
+{
+  "success": true,
+  "data": {
+    "gameId": "bot-demo",
+    "campaignId": "campaign-demo",
+    "turnCount": 2,
+    "quality": {
+      "complete": true,
+      "observedTurns": 2,
+      "sequenceGaps": 0,
+      "unreconciled": 0
+    },
+    "turns": [
+      {
+        "turnNumber": 1,
+        "seats": [
+          {
+            "seat": 0,
+            "healthBefore": 10,
+            "healthAfter": 6,
+            "healthLost": 4,
+            "backlineDamage": 3,
+            "pawnPlacements": 1,
+            "commanderPlacements": 0,
+            "officerPlacements": 0,
+            "removals": 0,
+            "recruited": 0,
+            "skillActivations": 1,
+            "pawnSkillActivations": 0,
+            "skillTriggers": 1,
+            "matches": 2,
+            "maxCascadeDepth": 2,
+            "spGained": 0,
+            "spSpent": 3,
+            "ipGained": 0,
+            "ipSpent": 0,
+            "bonusMoves": 2
+          },
+          {
+            "seat": 1,
+            "healthBefore": 10,
+            "healthAfter": 7,
+            "healthLost": 3,
+            "backlineDamage": 4,
+            "pawnPlacements": 0,
+            "commanderPlacements": 0,
+            "officerPlacements": 0,
+            "removals": 0,
+            "recruited": 5,
+            "skillActivations": 0,
+            "pawnSkillActivations": 0,
+            "skillTriggers": 0,
+            "matches": 0,
+            "maxCascadeDepth": 0,
+            "spGained": 0,
+            "spSpent": 0,
+            "ipGained": 0,
+            "ipSpent": 0,
+            "bonusMoves": 0
+          }
+        ]
+      },
+      {
+        "turnNumber": 2,
+        "seats": [
+          {
+            "seat": 0,
+            "healthBefore": 6,
+            "healthAfter": 5,
+            "healthLost": 1,
+            "backlineDamage": 8,
+            "pawnPlacements": 0,
+            "commanderPlacements": 1,
+            "officerPlacements": 0,
+            "removals": 0,
+            "recruited": 0,
+            "skillActivations": 0,
+            "pawnSkillActivations": 0,
+            "skillTriggers": 1,
+            "matches": 0,
+            "maxCascadeDepth": 0,
+            "spGained": 0,
+            "spSpent": 0,
+            "ipGained": 0,
+            "ipSpent": 0,
+            "bonusMoves": 0
+          },
+          {
+            "seat": 1,
+            "healthBefore": 7,
+            "healthAfter": 0,
+            "healthLost": 7,
+            "backlineDamage": 1,
+            "pawnPlacements": 0,
+            "commanderPlacements": 0,
+            "officerPlacements": 1,
+            "removals": 0,
+            "recruited": 0,
+            "skillActivations": 0,
+            "pawnSkillActivations": 0,
+            "skillTriggers": 0,
+            "matches": 0,
+            "maxCascadeDepth": 0,
+            "spGained": 0,
+            "spSpent": 0,
+            "ipGained": 0,
+            "ipSpent": 0,
+            "bonusMoves": 0
+          }
+        ]
+      }
+    ]
+  }
+}

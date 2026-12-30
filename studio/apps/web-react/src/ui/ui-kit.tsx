@@ -1,12 +1,16 @@
+import { useState } from 'react';
 import type { ReactNode } from 'react';
 
 export type IconName =
   | 'spark' | 'identity' | 'stats' | 'colors' | 'skills'
   | 'crown' | 'shield' | 'upload' | 'plus' | 'trash' | 'check' | 'warning' | 'grid'
-  | 'search' | 'close' | 'audio' | 'languages';
+  | 'search' | 'close' | 'audio' | 'languages' | 'puzzle' | 'refresh' | 'arrow';
 
 export function Icon({ name, className = 'size-5' }: { name: IconName; className?: string }) {
   const paths: Record<IconName, ReactNode> = {
+    puzzle: <path d="M4 4h6a2.5 2.5 0 1 1 4 0h6v6a2.5 2.5 0 1 0 0 4v6h-6a2.5 2.5 0 1 0-4 0H4v-6a2.5 2.5 0 1 1 0-4Z" />,
+    refresh: <path d="M20 5v6h-6M4 19v-6h6M4.6 9a8 8 0 0 1 14.8 0L20 11M4 13l.6 2a8 8 0 0 0 14.8 0" />,
+    arrow: <path d="M4 12h16m-6-6 6 6-6 6" />,
     languages: <><circle cx="12" cy="12" r="9" /><ellipse cx="12" cy="12" rx="4" ry="9" /><path d="M3 12h18" /></>,
     grid:     <><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M9 3v18M15 3v18M3 9h18M3 15h18" /></>,
     spark:    <path d="m12 3-1.7 5.3L5 10l5.3 1.7L12 17l1.7-5.3L19 10l-5.3-1.7L12 3Z" />,
@@ -32,8 +36,7 @@ export function Icon({ name, className = 'size-5' }: { name: IconName; className
   );
 }
 
-export const inputClass =
-  'w-full rounded-xl border border-white/[0.08] bg-slate-950/70 px-3.5 py-2.5 text-sm text-slate-100 outline-none transition placeholder:text-slate-600 hover:border-white/[0.14] focus:border-amber-400/60 focus:ring-2 focus:ring-amber-400/10';
+export const inputClass = 'studio-input';
 
 export function Field({ label, hint, required, children, className = '' }: {
   label: string;
@@ -44,12 +47,12 @@ export function Field({ label, hint, required, children, className = '' }: {
 }) {
   return (
     <label className={`block ${className}`}>
-      <span className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
+      <span className="studio-label">
         {label}
-        {required && <span className="text-amber-400">*</span>}
+        {required && <span className="text-rose-700">*</span>}
       </span>
       {children}
-      {hint && <span className="mt-1.5 block text-xs text-slate-500">{hint}</span>}
+      {hint && <span className="mt-1.5 block text-xs text-slate-600">{hint}</span>}
     </label>
   );
 }
@@ -63,18 +66,16 @@ export function Section({ id, icon, eyebrow, title, description, children }: {
   children: ReactNode;
 }) {
   return (
-    <section className="overflow-hidden rounded-2xl border border-white/[0.07] bg-slate-900/65 shadow-2xl shadow-black/10" id={id}>
-      <div className="flex items-start gap-4 border-b border-white/[0.06] px-6 py-5">
-        <div className="grid size-10 shrink-0 place-items-center rounded-xl border border-amber-300/15 bg-amber-400/10 text-amber-300">
-          <Icon name={icon} />
-        </div>
+    <section className="surface form-section" id={id}>
+      <header>
+        <Icon name={icon} />
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-amber-400/70">{eyebrow}</p>
-          <h2 className="mt-0.5 text-lg font-semibold tracking-tight text-white">{title}</h2>
-          <p className="mt-1 text-sm leading-6 text-slate-400">{description}</p>
+          <span className="sr-only">{eyebrow}</span>
+          <h2 className="section-title">{title}</h2>
+          <p className="subtle">{description}</p>
         </div>
-      </div>
-      <div className="p-6">{children}</div>
+      </header>
+      <div className="p-5">{children}</div>
     </section>
   );
 }
@@ -90,7 +91,7 @@ export function SkillPicker({ skills, selected, unavailable = [], onChange, rend
     return <p className="text-xs text-slate-600">Aucune compétence disponible.</p>;
   }
   return (
-    <div className="grid grid-cols-1 gap-2">
+    <div className="skill-options grid gap-2">
       {skills.map((skill) => {
         const active = selected.includes(skill.id);
         const disabled = unavailable.includes(skill.id);
@@ -99,22 +100,22 @@ export function SkillPicker({ skills, selected, unavailable = [], onChange, rend
             <button
               className={`flex w-full items-center gap-3 rounded-xl border px-3 py-3 text-left transition ${
                 active
-                  ? 'border-amber-400/35 bg-amber-400/10 text-amber-100'
+                  ? 'border-teal-600 bg-teal-50 text-teal-800'
                   : disabled
-                    ? 'cursor-not-allowed border-white/[0.04] bg-slate-950/20 text-slate-600 opacity-55'
-                    : 'border-white/[0.07] bg-slate-950/45 text-slate-400 hover:border-white/[0.14] hover:text-slate-200'
+                    ? 'cursor-not-allowed border-slate-200 bg-slate-50 text-slate-600 opacity-55'
+                    : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-teal-600 hover:text-slate-800'
               }`}
               aria-pressed={active}
               disabled={disabled}
               onClick={() => onChange(active ? selected.filter((id) => id !== skill.id) : [...selected, skill.id])}
               type="button"
             >
-              <span className={`grid size-5 shrink-0 place-items-center rounded-md border ${active ? 'border-amber-400 bg-amber-400 text-slate-950' : 'border-slate-600'}`}>
+              <span className={`grid size-5 shrink-0 place-items-center rounded-md border ${active ? 'border-teal-600 bg-teal-700 text-white' : 'border-slate-300'}`}>
                 {active && <Icon className="size-3.5" name="check" />}
               </span>
               <span className="min-w-0">
                 <span className="block truncate text-sm font-medium">{skill.displayName}</span>
-                <span className="block truncate text-[11px] text-slate-500">{skill.id}</span>
+                <span className="block truncate text-xs text-slate-600">{skill.id}</span>
               </span>
             </button>
             {active && renderDetails?.(skill.id)}
@@ -123,4 +124,28 @@ export function SkillPicker({ skills, selected, unavailable = [], onChange, rend
       })}
     </div>
   );
+}
+
+/** Keep each panel mounted so unsaved fields and nested editors survive navigation. */
+export function EditorPages({ pages, selection }: {
+  pages: { name: string; content: ReactNode; errors?: number }[];
+  selection?: [number, (page: number) => void];
+}) {
+  const local = useState(0);
+  const [selected, setSelected] = selection ?? local;
+  return <div className="editor-pages">
+    <nav className="segmented" aria-label="Sections de la fiche">
+      {pages.map(({ name, errors }, i) => <button key={name} type="button" aria-pressed={i === selected}
+        onClick={() => setSelected(i)}>{name}{!!errors && i !== selected && <span className="text-rose-800"> · {errors} à corriger</span>}</button>)}
+    </nav>
+    {pages.map(({ name, content }, i) => <div key={name} hidden={i !== selected}
+      onInvalidCapture={event => {
+        const input = event.target as HTMLInputElement;
+        if (input.form?.querySelector(':invalid') === input && i !== selected) {
+          event.preventDefault();
+          setSelected(i);
+          requestAnimationFrame(() => input.focus());
+        }
+      }}>{content}</div>)}
+  </div>;
 }

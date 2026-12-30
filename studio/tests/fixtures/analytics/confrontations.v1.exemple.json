@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.0.0",
+  "metricVersion": "decisive-win-rate-v1",
+  "synthetic": true,
+  "generatedAt": "2026-12-08T06:00:00Z",
+  "period": {
+    "fromInclusive": "2026-12-01T00:00:00Z",
+    "toExclusive": "2026-12-08T00:00:00Z"
+  },
+  "mode": "online",
+  "population": "human-vs-human",
+  "rulesetVersion": "demo-rules-1",
+  "catalogVersion": "demo-catalog-1",
+  "includedEndReasons": ["combat"],
+  "seatScope": "both",
+  "items": [
+    {
+      "commanderA": "demo-01",
+      "commanderB": "demo-02",
+      "completedGames": 120,
+      "winsA": 55,
+      "winsB": 45,
+      "draws": 20,
+      "decisiveGames": 100
+    },
+    {
+      "commanderA": "demo-01",
+      "commanderB": "demo-03",
+      "completedGames": 240,
+      "winsA": 80,
+      "winsB": 120,
+      "draws": 40,
+      "decisiveGames": 200
+    }
+  ]
+}

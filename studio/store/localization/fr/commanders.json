@@ -24,5 +24,6 @@
   "commanders.Erwan.name": "Erwan",
   "commanders.tutorial.name": "Warden",
   "commanders.tutorial.description": "Utilisé pour les tutoriels.",
-  "commanders.Safari.name": "Safari"
+  "commanders.Safari.name": "Safari",
+  "commanders.TestingPawns.name": "TestingPawns"
 }
