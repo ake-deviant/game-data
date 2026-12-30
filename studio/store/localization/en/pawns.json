@@ -55,5 +55,12 @@
   "pawns.officer.Officer3077.name": "Kera",
   "pawns.commander.General6446.name": "Ménandre",
   "pawns.officer.Officer5780.name": "Bakary",
-  "pawns.officer.Officer7369.name": "Andrea"
+  "pawns.officer.Officer7369.name": "Andrea",
+  "pawns.commander.TestingPawns_Enzo.name": "Enzo",
+  "pawns.commander.TestingPawns_Orso.name": "Orso",
+  "pawns.commander.TestingPawns_Aldo.name": "Aldo",
+  "pawns.commander.TestingPawns_Oberto.name": "Oberto",
+  "pawns.officer.TestingPawns_Esteban.name": "Esteban",
+  "pawns.officer.TestingPawns_Nala.name": "Nala",
+  "pawns.officer.TestingPawns_Sybille.name": "Sybille"
 }

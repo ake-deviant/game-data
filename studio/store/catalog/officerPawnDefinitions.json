@@ -615,5 +615,44 @@
     "implicitSkillParams": {
       "powerBonusPerDecrement": 8
     }
+  },
+  {
+    "id": "TestingPawns_Esteban",
+    "displayName": "Esteban",
+    "color": "green",
+    "type": "melee",
+    "turnCount": 4,
+    "power": 16,
+    "countPawns": 2,
+    "moveCount": 1,
+    "visualKey": "TestingPawns_Esteban",
+    "weaponKey": "sword",
+    "requiredInfluencePoints": 2
+  },
+  {
+    "id": "TestingPawns_Nala",
+    "displayName": "Nala",
+    "color": "blue",
+    "type": "ranged",
+    "turnCount": 4,
+    "power": 10,
+    "countPawns": 3,
+    "moveCount": 1,
+    "visualKey": "TestingPawns_Nala",
+    "weaponKey": "arrow",
+    "requiredInfluencePoints": 2
+  },
+  {
+    "id": "TestingPawns_Sybille",
+    "displayName": "Sybille",
+    "color": "green",
+    "type": "ranged",
+    "turnCount": 4,
+    "power": 6,
+    "countPawns": 3,
+    "moveCount": 1,
+    "visualKey": "TestingPawns_Sybille",
+    "weaponKey": "arrow",
+    "requiredInfluencePoints": 2
   }
 ]

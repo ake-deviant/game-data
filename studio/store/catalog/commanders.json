@@ -203,5 +203,35 @@
       ],
       "freeRecruitThreshold": 21
     }
+  },
+  {
+    "id": "TestingPawns",
+    "name": "TestingPawns",
+    "icon": "TestingPawns",
+    "baseStats": {
+      "pawnMax": 42,
+      "health": 100,
+      "maxDefenseLevel": 2,
+      "wallVisualSet": "default",
+      "defensePowerPerLevel": 7,
+      "pawnDefinitionIdByColor": {
+        "red": "Pawn1002",
+        "blue": "Pawn1000",
+        "green": "Pawn1001"
+      },
+      "commanderPawnDefinitionIds": [
+        "TestingPawns_Enzo",
+        "TestingPawns_Orso",
+        "TestingPawns_Aldo",
+        "TestingPawns_Oberto"
+      ],
+      "officerPawnDefinitionIds": [
+        "TestingPawns_Esteban",
+        "TestingPawns_Nala",
+        "TestingPawns_Sybille"
+      ],
+      "movementsPerTurn": 3,
+      "freeRecruitThreshold": 21
+    }
   }
 ]

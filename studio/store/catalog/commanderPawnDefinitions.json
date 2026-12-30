@@ -447,5 +447,57 @@
         "maxLevel": 1
       }
     ]
+  },
+  {
+    "id": "TestingPawns_Enzo",
+    "displayName": "Enzo",
+    "color": "red",
+    "type": "ranged",
+    "turnCount": 6,
+    "power": 20,
+    "countPawns": 3,
+    "moveCount": 1,
+    "visualKey": "TestingPawns_Enzo",
+    "weaponKey": "arrow",
+    "requiredInfluencePoints": 2
+  },
+  {
+    "id": "TestingPawns_Orso",
+    "displayName": "Orso",
+    "color": "green",
+    "type": "ranged",
+    "turnCount": 6,
+    "power": 20,
+    "countPawns": 3,
+    "moveCount": 1,
+    "visualKey": "TestingPawns_Orso",
+    "weaponKey": "arrow",
+    "requiredInfluencePoints": 2
+  },
+  {
+    "id": "TestingPawns_Aldo",
+    "displayName": "Aldo",
+    "color": "red",
+    "type": "melee",
+    "turnCount": 7,
+    "power": 115,
+    "countPawns": 5,
+    "moveCount": 1,
+    "visualKey": "TestingPawns_Aldo",
+    "weaponKey": "sword",
+    "requiredInfluencePoints": 2
+  },
+  {
+    "id": "TestingPawns_Oberto",
+    "displayName": "Oberto",
+    "color": "blue",
+    "type": "ranged",
+    "turnCount": 6,
+    "power": 30,
+    "countPawns": 4,
+    "moveCount": 1,
+    "visualKey": "TestingPawns_Oberto",
+    "weaponKey": "arrow",
+    "requiredInfluencePoints": 2
   }
 ]
