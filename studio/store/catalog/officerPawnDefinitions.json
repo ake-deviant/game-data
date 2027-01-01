@@ -679,5 +679,94 @@
         "maxLevel": 3
       }
     ]
+  },
+  {
+    "id": "Livia_id",
+    "displayName": "Livia",
+    "color": "red",
+    "type": "melee",
+    "turnCount": 4,
+    "power": 22,
+    "countPawns": 2,
+    "moveCount": 2,
+    "visualKey": "Livia_id",
+    "weaponKey": "sword",
+    "requiredInfluencePoints": 6,
+    "skills": [
+      {
+        "id": "liaison-power-bonus",
+        "initialLevel": 1,
+        "maxLevel": 3
+      }
+    ]
+  },
+  {
+    "id": "Quintus_id",
+    "displayName": "Quintus",
+    "color": "blue",
+    "type": "ranged",
+    "turnCount": 4,
+    "power": 12,
+    "countPawns": 3,
+    "moveCount": 2,
+    "visualKey": "Quintus_id",
+    "weaponKey": "crossbow",
+    "requiredInfluencePoints": 8,
+    "skills": [
+      {
+        "id": "targeted-shot",
+        "initialLevel": 1,
+        "maxLevel": 3
+      }
+    ],
+    "implicitSkillParams": {
+      "powerBonusPerDecrement": 8
+    }
+  },
+  {
+    "id": "Tullia_id",
+    "displayName": "Tullia",
+    "color": "green",
+    "type": "ranged",
+    "turnCount": 4,
+    "power": 8,
+    "countPawns": 3,
+    "moveCount": 2,
+    "visualKey": "Tullia_id",
+    "weaponKey": "arrow",
+    "requiredInfluencePoints": 8,
+    "skills": [
+      {
+        "id": "piercing-arrows",
+        "initialLevel": 1,
+        "maxLevel": 1
+      }
+    ],
+    "implicitSkillParams": {
+      "powerBonusPerDecrement": 5
+    }
+  },
+  {
+    "id": "Vibia_id",
+    "displayName": "Vibia",
+    "color": "green",
+    "type": "ranged",
+    "turnCount": 3,
+    "power": 7,
+    "countPawns": 2,
+    "moveCount": 2,
+    "visualKey": "Vibia_id",
+    "weaponKey": "weighted_dart",
+    "requiredInfluencePoints": 2,
+    "skills": [
+      {
+        "id": "increase-power-column-when-decrementing",
+        "initialLevel": 1,
+        "maxLevel": 3
+      }
+    ],
+    "implicitSkillParams": {
+      "powerBonusPerDecrement": 3
+    }
   }
 ]

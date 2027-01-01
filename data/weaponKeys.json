@@ -4,10 +4,15 @@
     "spear",
     "wooden_spiked_club",
     "woodcutter_poleaxe",
-    "short_iron_katana"
+    "short_iron_katana",
+    "trident",
+    "curved_greatsword"
   ],
   "ranged": [
     "arrow",
-    "shuriken"
+    "shuriken",
+    "staff_sling",
+    "crossbow",
+    "weighted_dart"
   ]
 }
