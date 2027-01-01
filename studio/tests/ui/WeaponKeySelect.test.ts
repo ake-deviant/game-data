@@ -12,15 +12,25 @@ describe('WeaponKeySelect', () => {
       'wooden_spiked_club',
       'woodcutter_poleaxe',
       'short_iron_katana',
+      'trident',
+      'curved_greatsword',
     ]);
   });
 
-  it('propose uniquement les projectiles pour un pion ranged', () => {
-    expect(weaponKeysForType('ranged')).toEqual(['arrow', 'shuriken']);
+  it('propose uniquement les armes à distance pour un pion ranged', () => {
+    expect(weaponKeysForType('ranged')).toEqual([
+      'arrow',
+      'shuriken',
+      'staff_sling',
+      'crossbow',
+      'weighted_dart',
+    ]);
   });
 
   it('retire une arme devenue incompatible après un changement de type', () => {
     expect(weaponKeyAfterTypeChange('sword', 'ranged')).toBe('');
     expect(weaponKeyAfterTypeChange('arrow', 'ranged')).toBe('arrow');
+    expect(weaponKeyAfterTypeChange('staff_sling', 'melee')).toBe('');
+    expect(weaponKeyAfterTypeChange('trident', 'melee')).toBe('trident');
   });
 });
