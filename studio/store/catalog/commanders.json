@@ -151,7 +151,7 @@
       "pawnMax": 42,
       "health": 100,
       "maxDefenseLevel": 2,
-      "wallVisualSet": "default",
+      "wallVisualSet": "training_walls",
       "defensePowerPerLevel": 7,
       "pawnDefinitionIdByColor": {
         "red": "Pawn1002",
