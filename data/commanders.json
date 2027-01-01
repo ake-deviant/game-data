@@ -1166,5 +1166,275 @@
       ],
       "freeRecruitThreshold": 21
     }
+  },
+  {
+    "id": "Magnus",
+    "name": "Magnus",
+    "icon": "Magnus",
+    "nameKey": "commanders.Magnus.name",
+    "baseStats": {
+      "pawnMax": 42,
+      "health": 100,
+      "maxDefenseLevel": 2,
+      "wallVisualSet": "default",
+      "defensePowerPerLevel": 7,
+      "movementsPerTurn": 3,
+      "soldierPawns": [
+        {
+          "id": "Pawn1002",
+          "displayName": "spearer red",
+          "color": "red",
+          "type": "melee",
+          "turnCount": 2,
+          "power": 9,
+          "nonePower": 2,
+          "visualKey": "Pawn1002",
+          "weaponKey": "spear",
+          "displayNameKey": "pawns.soldier.Pawn1002.name"
+        },
+        {
+          "id": "Pawn1000",
+          "displayName": "arrow blue",
+          "color": "blue",
+          "type": "ranged",
+          "turnCount": 2,
+          "power": 9,
+          "nonePower": 2,
+          "visualKey": "Pawn1000",
+          "weaponKey": "arrow",
+          "displayNameKey": "pawns.soldier.Pawn1000.name"
+        },
+        {
+          "id": "Pawn1001",
+          "displayName": "soldier green",
+          "color": "green",
+          "type": "melee",
+          "turnCount": 2,
+          "power": 10,
+          "nonePower": 2,
+          "visualKey": "Pawn1001",
+          "weaponKey": "spear",
+          "displayNameKey": "pawns.soldier.Pawn1001.name"
+        }
+      ],
+      "commanderPawns": [
+        {
+          "id": "Fabius_id",
+          "displayName": "Fabius",
+          "color": "red",
+          "type": "melee",
+          "turnCount": 6,
+          "power": {
+            "startPower": 90
+          },
+          "countPawns": 4,
+          "moveCount": 3,
+          "visualKey": "Fabius_id",
+          "weaponKey": "sword",
+          "requiredInfluencePoints": 10,
+          "displayNameKey": "pawns.commander.Fabius_id.name"
+        },
+        {
+          "id": "Corvin_id",
+          "displayName": "Corvin",
+          "color": "blue",
+          "type": "melee",
+          "turnCount": 5,
+          "power": {
+            "startPower": 64
+          },
+          "countPawns": 4,
+          "moveCount": 3,
+          "visualKey": "Corvin_id",
+          "weaponKey": "trident",
+          "requiredInfluencePoints": 10,
+          "skills": [
+            {
+              "id": "anti-charge",
+              "initialLevel": 1,
+              "maxLevel": 1
+            }
+          ],
+          "displayNameKey": "pawns.commander.Corvin_id.name"
+        },
+        {
+          "id": "Torquatus_id",
+          "displayName": "Torquatus",
+          "color": "green",
+          "type": "melee",
+          "turnCount": 6,
+          "power": {
+            "startPower": 78
+          },
+          "countPawns": 5,
+          "moveCount": 3,
+          "visualKey": "Torquatus_id",
+          "weaponKey": "curved_greatsword",
+          "requiredInfluencePoints": 12,
+          "skills": [
+            {
+              "id": "penetrating-charge",
+              "initialLevel": 1,
+              "maxLevel": 3
+            }
+          ],
+          "displayNameKey": "pawns.commander.Torquatus_id.name"
+        },
+        {
+          "id": "Drusa_id",
+          "displayName": "Drusa",
+          "color": "red",
+          "type": "ranged",
+          "turnCount": 5,
+          "power": {
+            "startPower": 20,
+            "powerBonusPerDecrement": 9
+          },
+          "countPawns": 4,
+          "moveCount": 3,
+          "visualKey": "Drusa_id",
+          "weaponKey": "staff_sling",
+          "requiredInfluencePoints": 12,
+          "skills": [
+            {
+              "id": "increase-enemy-elite-cooldown-on-hit",
+              "initialLevel": 1,
+              "maxLevel": 1
+            }
+          ],
+          "displayNameKey": "pawns.commander.Drusa_id.name"
+        }
+      ],
+      "officerPawns": [
+        {
+          "id": "Livia_id",
+          "displayName": "Livia",
+          "color": "red",
+          "type": "melee",
+          "turnCount": 4,
+          "power": {
+            "startPower": 22
+          },
+          "countPawns": 2,
+          "moveCount": 2,
+          "visualKey": "Livia_id",
+          "weaponKey": "sword",
+          "requiredInfluencePoints": 6,
+          "skills": [
+            {
+              "id": "liaison-power-bonus",
+              "initialLevel": 1,
+              "maxLevel": 3
+            }
+          ],
+          "displayNameKey": "pawns.officer.Livia_id.name"
+        },
+        {
+          "id": "Quintus_id",
+          "displayName": "Quintus",
+          "color": "blue",
+          "type": "ranged",
+          "turnCount": 4,
+          "power": {
+            "startPower": 12,
+            "powerBonusPerDecrement": 8
+          },
+          "countPawns": 3,
+          "moveCount": 2,
+          "visualKey": "Quintus_id",
+          "weaponKey": "crossbow",
+          "requiredInfluencePoints": 8,
+          "skills": [
+            {
+              "id": "targeted-shot",
+              "initialLevel": 1,
+              "maxLevel": 3
+            }
+          ],
+          "displayNameKey": "pawns.officer.Quintus_id.name"
+        },
+        {
+          "id": "Tullia_id",
+          "displayName": "Tullia",
+          "color": "green",
+          "type": "ranged",
+          "turnCount": 4,
+          "power": {
+            "startPower": 8,
+            "powerBonusPerDecrement": 5
+          },
+          "countPawns": 3,
+          "moveCount": 2,
+          "visualKey": "Tullia_id",
+          "weaponKey": "arrow",
+          "requiredInfluencePoints": 8,
+          "skills": [
+            {
+              "id": "piercing-arrows",
+              "initialLevel": 1,
+              "maxLevel": 1
+            }
+          ],
+          "displayNameKey": "pawns.officer.Tullia_id.name"
+        },
+        {
+          "id": "Vibia_id",
+          "displayName": "Vibia",
+          "color": "green",
+          "type": "ranged",
+          "turnCount": 3,
+          "power": {
+            "startPower": 7,
+            "powerBonusPerDecrement": 3
+          },
+          "countPawns": 2,
+          "moveCount": 2,
+          "visualKey": "Vibia_id",
+          "weaponKey": "weighted_dart",
+          "requiredInfluencePoints": 2,
+          "skills": [
+            {
+              "id": "increase-power-column-when-decrementing",
+              "initialLevel": 1,
+              "maxLevel": 3
+            }
+          ],
+          "displayNameKey": "pawns.officer.Vibia_id.name"
+        }
+      ],
+      "skills": [
+        {
+          "id": "free-recruits",
+          "initialLevel": 0,
+          "maxLevel": 3
+        },
+        {
+          "id": "expand-pawn-capacity",
+          "initialLevel": 0,
+          "maxLevel": 3
+        },
+        {
+          "id": "defense-upgrade",
+          "initialLevel": 0,
+          "maxLevel": 2
+        },
+        {
+          "id": "tactical-demolition",
+          "initialLevel": 0,
+          "maxLevel": 1
+        },
+        {
+          "id": "destroy-defense-pawns",
+          "initialLevel": 0,
+          "maxLevel": 1
+        },
+        {
+          "id": "melee-attack-fusion",
+          "initialLevel": 0,
+          "maxLevel": 1
+        }
+      ],
+      "freeRecruitThreshold": 21
+    }
   }
 ]
