@@ -6,5 +6,13 @@
       "2": "default_wall_1",
       "3": "default_wall_2"
     }
+  },
+  {
+    "id": "training_walls",
+    "keyByLevel": {
+      "1": "training_wall_0",
+      "2": "training_wall_1",
+      "3": "training_wall_2"
+    }
   }
 ]
