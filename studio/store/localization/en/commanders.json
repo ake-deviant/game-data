@@ -25,5 +25,6 @@
   "commanders.tutorial.name": "Warden",
   "commanders.tutorial.description": "Used in tutorials.",
   "commanders.Safari.name": "Safari",
-  "commanders.TestingPawns.name": "TestingPawns"
+  "commanders.TestingPawns.name": "TestingPawns",
+  "commanders.Magnus.name": "Magnus"
 }

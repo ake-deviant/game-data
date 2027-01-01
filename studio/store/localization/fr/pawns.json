@@ -63,5 +63,13 @@
   "pawns.officer.TestingPawns_Esteban.name": "Esteban",
   "pawns.officer.TestingPawns_Nala.name": "Nala",
   "pawns.officer.TestingPawns_Sybille.name": "Sybille",
-  "pawns.officer.Officer4710.name": "Bohdan"
+  "pawns.officer.Officer4710.name": "Bohdan",
+  "pawns.officer.Livia_id.name": "Livia",
+  "pawns.officer.Quintus_id.name": "Quintus",
+  "pawns.officer.Tullia_id.name": "Tullia",
+  "pawns.officer.Vibia_id.name": "Vibia",
+  "pawns.commander.Fabius_id.name": "Fabius",
+  "pawns.commander.Corvin_id.name": "Corvin",
+  "pawns.commander.Torquatus_id.name": "Torquatus",
+  "pawns.commander.Drusa_id.name": "Drusa"
 }

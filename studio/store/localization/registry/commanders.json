@@ -130,5 +130,23 @@
         "version": 1
       }
     }
+  },
+  "commanders.Magnus.name": {
+    "context": "Commandant · Magnus (Magnus) · Nom",
+    "variables": [],
+    "states": {
+      "en": {
+        "reviewed": true,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      },
+      "fr": {
+        "reviewed": true,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      }
+    }
   }
 }

@@ -468,5 +468,149 @@
         "version": 1
       }
     }
+  },
+  "pawns.officer.Livia_id.name": {
+    "context": "Officier · Livia_id · Livia",
+    "variables": [],
+    "states": {
+      "en": {
+        "reviewed": true,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      },
+      "fr": {
+        "reviewed": true,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      }
+    }
+  },
+  "pawns.officer.Quintus_id.name": {
+    "context": "Officier · Quintus_id · Quintus",
+    "variables": [],
+    "states": {
+      "en": {
+        "reviewed": true,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      },
+      "fr": {
+        "reviewed": true,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      }
+    }
+  },
+  "pawns.officer.Tullia_id.name": {
+    "context": "Officier · Tullia_id · Tullia",
+    "variables": [],
+    "states": {
+      "en": {
+        "reviewed": true,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      },
+      "fr": {
+        "reviewed": true,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      }
+    }
+  },
+  "pawns.officer.Vibia_id.name": {
+    "context": "Officier · Vibia_id · Vibia",
+    "variables": [],
+    "states": {
+      "en": {
+        "reviewed": true,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      },
+      "fr": {
+        "reviewed": true,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      }
+    }
+  },
+  "pawns.commander.Fabius_id.name": {
+    "context": "Général · Fabius_id · Fabius",
+    "variables": [],
+    "states": {
+      "en": {
+        "reviewed": true,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      },
+      "fr": {
+        "reviewed": true,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      }
+    }
+  },
+  "pawns.commander.Corvin_id.name": {
+    "context": "Général · Corvin_id · Corvin",
+    "variables": [],
+    "states": {
+      "en": {
+        "reviewed": true,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      },
+      "fr": {
+        "reviewed": true,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      }
+    }
+  },
+  "pawns.commander.Torquatus_id.name": {
+    "context": "Général · Torquatus_id · Torquatus",
+    "variables": [],
+    "states": {
+      "en": {
+        "reviewed": true,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      },
+      "fr": {
+        "reviewed": true,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      }
+    }
+  },
+  "pawns.commander.Drusa_id.name": {
+    "context": "Général · Drusa_id · Drusa",
+    "variables": [],
+    "states": {
+      "en": {
+        "reviewed": true,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      },
+      "fr": {
+        "reviewed": true,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      }
+    }
   }
 }
