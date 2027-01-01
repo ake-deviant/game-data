@@ -654,5 +654,30 @@
     "visualKey": "TestingPawns_Sybille",
     "weaponKey": "arrow",
     "requiredInfluencePoints": 2
+  },
+  {
+    "id": "Officer4710",
+    "displayName": "Bohdan",
+    "color": "red",
+    "type": "melee",
+    "turnCount": 3,
+    "power": 12,
+    "countPawns": 2,
+    "moveCount": 1,
+    "visualKey": "Officer4710",
+    "weaponKey": "sword",
+    "requiredInfluencePoints": 4,
+    "skills": [
+      {
+        "id": "increase-SP-by-attack-group-when-spawning",
+        "initialLevel": 1,
+        "maxLevel": 1
+      },
+      {
+        "id": "liaison-power-bonus",
+        "initialLevel": 1,
+        "maxLevel": 3
+      }
+    ]
   }
 ]
