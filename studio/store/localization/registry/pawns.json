@@ -450,5 +450,23 @@
         "version": 1
       }
     }
+  },
+  "pawns.officer.Officer4710.name": {
+    "context": "Officier · Officer4710 · Bohdan",
+    "variables": [],
+    "states": {
+      "en": {
+        "reviewed": false,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      },
+      "fr": {
+        "reviewed": false,
+        "locked": false,
+        "origin": "manual",
+        "version": 1
+      }
+    }
   }
 }
