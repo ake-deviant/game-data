@@ -540,7 +540,7 @@
       "pawnMax": 42,
       "health": 100,
       "maxDefenseLevel": 2,
-      "wallVisualSet": "default",
+      "wallVisualSet": "training_walls",
       "defensePowerPerLevel": 7,
       "movementsPerTurn": 3,
       "soldierPawns": [
